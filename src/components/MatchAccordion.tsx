@@ -196,6 +196,13 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
     }
     setDragX(0);
   };
+  // Fermeture : la tuile revient tout de suite (en même temps que la page s'efface), et vite
+  const [returning, setReturning] = useState(false);
+  const tileBack = () => {
+    setReturning(true);
+    setSlidOut(false);
+    setTimeout(() => setReturning(false), 200);
+  };
   const closePickers = () => {
     setShowPickers(false);
     setSlidOut(false);
@@ -253,10 +260,10 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
       onTouchEnd={onTouchEnd}
       onTouchCancel={onTouchEnd}
       style={
-        pickers && (dragging || slidOut || dragX)
+        pickers && (dragging || slidOut || dragX || returning)
           ? {
               transform: `translateX(${slidOut ? "-110%" : `${dragX}px`})`,
-              transition: dragging ? "none" : "transform 300ms ease-out",
+              transition: dragging ? "none" : returning ? "transform 160ms ease-out" : "transform 300ms ease-out",
               touchAction: "pan-y",
             }
           : pickers
@@ -341,7 +348,7 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
           </span>
         </>
       )}
-      {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={closePickers} />}
+      {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={closePickers} onClosing={tileBack} />}
       {/* Ouverture : la hauteur se déploie, puis les rubriques apparaissent l'une après l'autre (dévoilement progressif) */}
       {!href && (
       <div className={`grid transition-all duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`} inert={!open}>

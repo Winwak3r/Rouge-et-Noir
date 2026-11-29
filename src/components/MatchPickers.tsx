@@ -42,7 +42,18 @@ function Hidden({ state }: { state: PickerState }) {
  * Ordinateur : fenêtre au centre ; téléphone : page plein écran qui glisse depuis la droite.
  * Cliquer en dehors (ou sur ✕) ferme.
  */
-export function MatchPickersDialog({ matchId, title, onClose }: { matchId: string; title: string; onClose: () => void }) {
+export function MatchPickersDialog({
+  matchId,
+  title,
+  onClose,
+  onClosing,
+}: {
+  matchId: string;
+  title: string;
+  onClose: () => void;
+  /** Appelé dès le début de la fermeture (la tuile du match peut revenir sans attendre) */
+  onClosing?: () => void;
+}) {
   const [leagues, setLeagues] = useState<PickersLeague[] | null>(null);
   const [sel, setSel] = useState<string | null>(null);
   const [shown, setShown] = useState(false);
@@ -66,6 +77,7 @@ export function MatchPickersDialog({ matchId, title, onClose }: { matchId: strin
   }, [matchId]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => {
     setShown(false);
+    onClosing?.();
     setTimeout(onClose, 300);
   };
   const league = leagues?.find((l) => l.id === sel) ?? leagues?.[0];
