@@ -567,3 +567,8 @@ body::before {
   100% { transform: scale(1); opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .swipe-hint, .swipe-hint-ring { animation: none; } }
+
+/* Fenêtre « Qui a pronostiqué ? » sur ordinateur, thème sombre : un peu plus claire que la page pour s'en détacher */
+@media (min-width: 640px) {
+  :root[data-theme="dark"] .pickers-dialog { background-color: #262626; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
+}

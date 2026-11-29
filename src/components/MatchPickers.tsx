@@ -93,7 +93,7 @@ export function MatchPickersDialog({
         aria-modal="true"
         aria-label={`Qui a pronostiqué ${title}`}
         onClick={(e) => e.stopPropagation()}
-        className={`flex h-full w-full flex-col bg-[var(--color-surface)] shadow-2xl transition-transform duration-300 ease-out sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl ${
+        className={`pickers-dialog flex h-full w-full flex-col bg-[var(--color-surface)] shadow-2xl transition-transform duration-300 ease-out sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl ${
           shown ? "translate-x-0 sm:scale-100" : "translate-x-full sm:translate-x-0 sm:scale-95"
         }`}
       >
@@ -169,9 +169,9 @@ export function MatchPickersButton({ matchId, title, className = "" }: { matchId
         }}
         title="Qui a pronostiqué ce match dans mes ligues ?"
         aria-label="Qui a pronostiqué ce match ?"
-        className={`grid h-7 w-7 place-items-center rounded-full border border-neutral-300 bg-[var(--color-surface)] text-neutral-600 shadow-sm transition-colors hover:border-rouge hover:text-rouge ${className}`}
+        className={`grid h-9 w-9 place-items-center rounded-full border border-neutral-300 bg-[var(--color-surface)] text-neutral-600 shadow-sm transition-colors hover:border-rouge hover:text-rouge ${className}`}
       >
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="9" cy="8" r="3.2" />
           <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
           <circle cx="17" cy="9" r="2.5" />
