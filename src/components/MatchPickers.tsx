@@ -66,14 +66,14 @@ export function MatchPickersDialog({ matchId, title, onClose }: { matchId: strin
   }, [matchId]); // eslint-disable-line react-hooks/exhaustive-deps
   const close = () => {
     setShown(false);
-    setTimeout(onClose, 250);
+    setTimeout(onClose, 300);
   };
   const league = leagues?.find((l) => l.id === sel) ?? leagues?.[0];
   const done = league?.players.filter((p) => p.state !== "none").length ?? 0;
 
   return createPortal(
     <div
-      className={`fixed inset-0 z-[95] bg-black/50 transition-opacity duration-250 sm:grid sm:place-items-center sm:p-4 ${shown ? "opacity-100" : "opacity-0"}`}
+      className={`fixed inset-0 z-[95] bg-black/50 transition-opacity duration-300 sm:grid sm:place-items-center sm:p-4 ${shown ? "opacity-100" : "opacity-0"}`}
       onClick={close}
     >
       <div
@@ -81,7 +81,7 @@ export function MatchPickersDialog({ matchId, title, onClose }: { matchId: strin
         aria-modal="true"
         aria-label={`Qui a pronostiqué ${title}`}
         onClick={(e) => e.stopPropagation()}
-        className={`flex h-full w-full flex-col bg-[var(--color-surface)] shadow-2xl transition-transform duration-250 ease-out sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl ${
+        className={`flex h-full w-full flex-col bg-[var(--color-surface)] shadow-2xl transition-transform duration-300 ease-out sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl ${
           shown ? "translate-x-0 sm:scale-100" : "translate-x-full sm:translate-x-0 sm:scale-95"
         }`}
       >

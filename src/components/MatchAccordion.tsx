@@ -167,17 +167,38 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
   // Match à venir : « Qui a pronostiqué ? » (bouton sur ordinateur, glissement vers la gauche sur téléphone)
   const pickers = !!href && !h.cancelled;
   const [showPickers, setShowPickers] = useState(false);
-  const touch = useRef<{ x: number; y: number } | null>(null);
+  // Glissement : la tuile suit le doigt vers la gauche ; au-delà du seuil elle sort de l'écran par la gauche
+  // pendant que la page des pronostiqueurs arrive par la droite ; elle revient à la fermeture.
+  const touch = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [dragging, setDragging] = useState(false);
+  const [slidOut, setSlidOut] = useState(false);
   const onTouchStart = (e: TouchEvent) => {
-    touch.current = pickers ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+    touch.current = pickers ? { x: e.touches[0].clientX, y: e.touches[0].clientY, horizontal: null } : null;
   };
-  const onTouchEnd = (e: TouchEvent) => {
+  const onTouchMove = (e: TouchEvent) => {
+    const t = touch.current;
+    if (!t) return;
+    const dx = e.touches[0].clientX - t.x;
+    const dy = e.touches[0].clientY - t.y;
+    if (t.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t.horizontal = Math.abs(dx) > Math.abs(dy);
+    if (!t.horizontal) return;
+    setDragging(true);
+    setDragX(Math.min(0, dx));
+  };
+  const onTouchEnd = () => {
     const t = touch.current;
     touch.current = null;
-    if (!t) return;
-    const dx = e.changedTouches[0].clientX - t.x;
-    const dy = e.changedTouches[0].clientY - t.y;
-    if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) setShowPickers(true); // balayage vers la gauche
+    setDragging(false);
+    if (t?.horizontal && dragX < -60) {
+      setSlidOut(true);
+      setShowPickers(true);
+    }
+    setDragX(0);
+  };
+  const closePickers = () => {
+    setShowPickers(false);
+    setSlidOut(false);
   };
   const wasOpen = useRef(open);
   // À l'ouverture par un clic, on recadre sur le match (pas au chargement de la page).
@@ -228,7 +249,20 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
       ref={ref}
       id={`match-${h.id}`}
       onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
       onTouchEnd={onTouchEnd}
+      onTouchCancel={onTouchEnd}
+      style={
+        pickers && (dragging || slidOut || dragX)
+          ? {
+              transform: `translateX(${slidOut ? "-110%" : `${dragX}px`})`,
+              transition: dragging ? "none" : "transform 300ms ease-out",
+              touchAction: "pan-y",
+            }
+          : pickers
+            ? { touchAction: "pan-y" }
+            : undefined
+      }
       className={`relative scroll-mt-40 rounded-lg border-y border-r border-l-[6px] bg-surface shadow-sm transition-[scale,transform,box-shadow] duration-[850ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
         open ? "" : "hover:z-10 hover:scale-[1.04] hover:shadow-2xl"
       } ${BORDER[h.competition]} ${
@@ -302,16 +336,12 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
             <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
           </span>
           {/* Téléphone : main qui invite à glisser vers la gauche */}
-          <span
-            aria-hidden
-            title="Glisse vers la gauche pour voir qui a pronostiqué"
-            className="swipe-hint pointer-events-none absolute bottom-1.5 right-2 z-10 text-lg leading-none sm:hidden"
-          >
-            👈
+          <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-2 z-10 text-neutral-500 sm:hidden">
+            <SwipeLeftIcon />
           </span>
         </>
       )}
-      {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={() => setShowPickers(false)} />}
+      {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={closePickers} />}
       {/* Ouverture : la hauteur se déploie, puis les rubriques apparaissent l'une après l'autre (dévoilement progressif) */}
       {!href && (
       <div className={`grid transition-all duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`} inert={!open}>
@@ -352,6 +382,20 @@ function PickStateIcon({ mine }: { mine: MatchHeader["mine"] }) {
         {conf.path}
       </svg>
     </span>
+  );
+}
+
+/** Main qui appuie, avec deux chevrons vers la gauche : « glisse vers la gauche ». Une seule animation, puis figée. */
+function SwipeLeftIcon() {
+  return (
+    <svg viewBox="0 0 48 48" width="30" height="30" fill="currentColor" className="swipe-hint">
+      {/* chevrons */}
+      <path d="M3 13.5 9.5 9v9zM10.5 13.5 17 9v9z" />
+      {/* onde autour du doigt */}
+      <circle className="swipe-hint-ring" cx="28" cy="13.5" r="8" fill="none" stroke="currentColor" strokeWidth="2.4" />
+      {/* main : index tendu, trois doigts repliés, pouce */}
+      <path d="M25 14a3 3 0 0 1 6 0v11.2a2.7 2.7 0 0 1 5.2 1v.6a2.6 2.6 0 0 1 5 .9v.8a2.5 2.5 0 0 1 4.8.9v7.1c0 5.6-3.9 9.5-9.3 9.5h-4.6c-3 0-5.1-1.3-6.9-3.7l-6-8.3a2.8 2.8 0 0 1 4.3-3.5l1.5 1.7z" />
+    </svg>
   );
 }
 
