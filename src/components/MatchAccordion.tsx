@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode, type TouchEvent } from "react";
+import { MatchPickersButton, MatchPickersDialog } from "./MatchPickers";
 import { BonusIcon } from "./BonusIcon";
 import { LeagueAvatar } from "./LeagueAvatar";
 import { PlayerPhoto } from "./PlayerPhoto";
@@ -163,6 +164,21 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
   // Un match à pronostiquer ouvre sa page dédiée : son accordéon ne s'ouvre jamais (même via #match-… dans l'adresse)
   const open = !h.cancelled && !href && group?.openId === h.id;
   const ref = useRef<HTMLElement>(null);
+  // Match à venir : « Qui a pronostiqué ? » (bouton sur ordinateur, glissement vers la gauche sur téléphone)
+  const pickers = !!href && !h.cancelled;
+  const [showPickers, setShowPickers] = useState(false);
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: TouchEvent) => {
+    touch.current = pickers ? { x: e.touches[0].clientX, y: e.touches[0].clientY } : null;
+  };
+  const onTouchEnd = (e: TouchEvent) => {
+    const t = touch.current;
+    touch.current = null;
+    if (!t) return;
+    const dx = e.changedTouches[0].clientX - t.x;
+    const dy = e.changedTouches[0].clientY - t.y;
+    if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.5) setShowPickers(true); // balayage vers la gauche
+  };
   const wasOpen = useRef(open);
   // À l'ouverture par un clic, on recadre sur le match (pas au chargement de la page).
   useEffect(() => {
@@ -211,6 +227,8 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
     <section
       ref={ref}
       id={`match-${h.id}`}
+      onTouchStart={onTouchStart}
+      onTouchEnd={onTouchEnd}
       className={`relative scroll-mt-40 rounded-lg border-y border-r border-l-[6px] bg-surface shadow-sm transition-[scale,transform,box-shadow] duration-[850ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
         open ? "" : "hover:z-10 hover:scale-[1.04] hover:shadow-2xl"
       } ${BORDER[h.competition]} ${
@@ -222,7 +240,7 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
         onClick={onHeaderClick}
         aria-expanded={open}
         disabled={h.cancelled}
-        className={`relative flex w-full items-start gap-3 p-3 text-left transition-colors sm:p-4 ${
+        className={`relative flex w-full items-start gap-3 p-3 text-left transition-colors sm:p-4 ${pickers ? "sm:pb-12" : ""} ${
           open
             ? `rounded-tr-lg text-white ${OPEN[h.competition].bg}`
             : h.cancelled
@@ -277,6 +295,12 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
           </span>
         )}
       </button>
+      {pickers && (
+        <span className="absolute bottom-3 right-4 z-10 hidden sm:block">
+          <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
+        </span>
+      )}
+      {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={() => setShowPickers(false)} />}
       {/* Ouverture : la hauteur se déploie, puis les rubriques apparaissent l'une après l'autre (dévoilement progressif) */}
       {!href && (
       <div className={`grid transition-all duration-300 ${open ? "grid-rows-[1fr]" : "grid-rows-[0fr]"}`} inert={!open}>
@@ -319,6 +343,9 @@ function PickStateIcon({ mine }: { mine: MatchHeader["mine"] }) {
     </span>
   );
 }
+
+/** « J13 · Stade Rennais – RC Lens » : sous-titre de la fenêtre « Qui a pronostiqué ? » */
+const pickersTitle = (h: MatchHeader) => `${h.code} · ${h.home.name} – ${h.away.name}`;
 
 // Cartes : « SRFC » à la place de « Stade Rennais »
 const srfc = (t: MatchHeader["home"]): MatchHeader["home"] => (t.rennes ? { ...t, name: "SRFC" } : t);
@@ -403,6 +430,12 @@ export function MatchCard({ h, href }: { h: MatchHeader; href: string }) {
         )}
       </span>
     </Link>
+      {/* Qui a pronostiqué ? (en bas à droite de la carte) */}
+      {!h.cancelled && (
+        <span className="absolute bottom-3 right-3 z-20">
+          <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
+        </span>
+      )}
     </div>
   );
 }
