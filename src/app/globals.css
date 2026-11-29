@@ -548,3 +548,8 @@ body::before {
 
 /* Bande opaque sous la barre d'état de l'iPhone (couleur de l'en-tête) : plus de flou en haut de l'écran */
 .status-cap { position: fixed; inset: 0 0 auto 0; height: max(1px, env(safe-area-inset-top)); z-index: 35; background-color: var(--header-bg); pointer-events: none; }
+
+/* Main 👈 des matchs à venir (téléphone) : petit va-et-vient vers la gauche, de temps en temps */
+.swipe-hint { animation: swipe-hint 3.2s ease-in-out infinite; }
+@keyframes swipe-hint { 0%, 70%, 100% { transform: translateX(0); } 78% { transform: translateX(-7px); } 86% { transform: translateX(0); } 92% { transform: translateX(-4px); } }
+@media (prefers-reduced-motion: reduce) { .swipe-hint { animation: none; } }

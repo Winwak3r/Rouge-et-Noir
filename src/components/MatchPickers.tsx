@@ -156,16 +156,16 @@ export function MatchPickersButton({ matchId, title, className = "" }: { matchId
           e.stopPropagation();
           setOpen(true);
         }}
-        title="Voir qui a pronostiqué ce match dans mes ligues"
-        className={`inline-flex items-center gap-1.5 rounded-full border border-neutral-300 bg-[var(--color-surface)] px-2.5 py-1 text-xs font-semibold text-neutral-700 shadow-sm transition-colors hover:border-rouge hover:text-rouge ${className}`}
+        title="Qui a pronostiqué ce match dans mes ligues ?"
+        aria-label="Qui a pronostiqué ce match ?"
+        className={`grid h-7 w-7 place-items-center rounded-full border border-neutral-300 bg-[var(--color-surface)] text-neutral-600 shadow-sm transition-colors hover:border-rouge hover:text-rouge ${className}`}
       >
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
           <circle cx="9" cy="8" r="3.2" />
           <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
           <circle cx="17" cy="9" r="2.5" />
           <path d="M16 14.2c2.6.2 4.4 1.8 5 4.8" />
         </svg>
-        Qui a pronostiqué ?
       </button>
       {open && <MatchPickersDialog matchId={matchId} title={title} onClose={() => setOpen(false)} />}
     </>

@@ -240,7 +240,7 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
         onClick={onHeaderClick}
         aria-expanded={open}
         disabled={h.cancelled}
-        className={`relative flex w-full items-start gap-3 p-3 text-left transition-colors sm:p-4 ${pickers ? "sm:pb-12" : ""} ${
+        className={`relative flex w-full items-start gap-3 p-3 text-left transition-colors sm:p-4 ${
           open
             ? `rounded-tr-lg text-white ${OPEN[h.competition].bg}`
             : h.cancelled
@@ -296,9 +296,20 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
         )}
       </button>
       {pickers && (
-        <span className="absolute bottom-3 right-4 z-10 hidden sm:block">
-          <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
-        </span>
+        <>
+          {/* Ordinateur : petit bouton rond, calé dans le coin inférieur droit */}
+          <span className="absolute bottom-1.5 right-1.5 z-10 hidden sm:block">
+            <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
+          </span>
+          {/* Téléphone : main qui invite à glisser vers la gauche */}
+          <span
+            aria-hidden
+            title="Glisse vers la gauche pour voir qui a pronostiqué"
+            className="swipe-hint pointer-events-none absolute bottom-1.5 right-2 z-10 text-lg leading-none sm:hidden"
+          >
+            👈
+          </span>
+        </>
       )}
       {showPickers && <MatchPickersDialog matchId={h.id} title={pickersTitle(h)} onClose={() => setShowPickers(false)} />}
       {/* Ouverture : la hauteur se déploie, puis les rubriques apparaissent l'une après l'autre (dévoilement progressif) */}
@@ -432,7 +443,7 @@ export function MatchCard({ h, href }: { h: MatchHeader; href: string }) {
     </Link>
       {/* Qui a pronostiqué ? (en bas à droite de la carte) */}
       {!h.cancelled && (
-        <span className="absolute bottom-3 right-3 z-20">
+        <span className="absolute bottom-1.5 right-1.5 z-20">
           <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
         </span>
       )}
