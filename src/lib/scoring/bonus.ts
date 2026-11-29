@@ -80,12 +80,19 @@ export function bonusChoiceError(i: {
   noScorerPick: boolean;
   /** Buts de l'adversaire pronostiqués : les Menhirs demandent un clean sheet (0) */
   opponentGoals?: number | null;
+  /** Compétition du match : pas de trésor en Coupe de France */
+  competition?: string;
 }): string | null {
+  if (!bonusAllowedIn(i.competition)) return NO_BONUS_CUP;
   if (!i.hasScore) return "Enregistre d’abord un score pour jouer un bonus.";
   if (i.kind === "MENHIRS" && (i.opponentGoals ?? 0) > 0) return "Les Menhirs : ton prono prévoit que le Stade Rennais F.C. encaisse un but ; pas de clean sheet possible.";
   if (i.kind === "CREPE_FLAMBEE" && (i.noScorerPick || !i.scorerId)) return "La Crêpe flambée : choisis d’abord un buteur rennais.";
   return null;
 }
+
+/** Les Trésors du Terroir ne se jouent pas en Coupe de France (trop d'adversaires amateurs) */
+export const bonusAllowedIn = (competition: string | null | undefined) => competition !== "COUPE_DE_FRANCE";
+export const NO_BONUS_CUP = "Pas de trésor en Coupe de France.";
 
 /** Le bonus demande-t-il un buteur rennais ? */
 export const needsScorer = (kind: BonusKind) => kind === "CREPE_FLAMBEE";

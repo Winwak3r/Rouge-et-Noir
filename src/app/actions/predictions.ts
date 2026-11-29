@@ -49,7 +49,7 @@ export async function savePredictionAction(_: PredictionState, form: FormData): 
 
   const match = await prisma.match.findUnique({
     where: { id: matchId },
-    select: { id: true, kickoffAt: true, deadlineAt: true, status: true, seasonId: true, lineupAt: true },
+    select: { id: true, kickoffAt: true, deadlineAt: true, status: true, seasonId: true, lineupAt: true, competition: true },
   });
   if (!match) return { error: "Match introuvable." };
   const now = new Date();
@@ -63,11 +63,10 @@ export async function savePredictionAction(_: PredictionState, form: FormData): 
   }
 
   let scorerId: string | null = null;
+  // « Aucun buteur » est automatique et réservé aux pronostics à 0 but rennais (fixé plus bas, une fois le score connu)
   let noScorerPick = false;
   const rawScorer = form.get("scorerId");
-  if (rawScorer === NO_SCORER) {
-    noScorerPick = true;
-  } else if (typeof rawScorer === "string" && rawScorer !== "") {
+  if (rawScorer !== NO_SCORER && rennesGoals !== 0 && typeof rawScorer === "string" && rawScorer !== "") {
     const player = await prisma.player.findFirst({
       where: { id: rawScorer, seasonId: match.seasonId, isActive: true },
       select: { id: true },
@@ -98,8 +97,10 @@ export async function savePredictionAction(_: PredictionState, form: FormData): 
   // Ici les deux scores sont forcément renseignés (cas « – / – » traité plus haut)
   if (rennesGoals === null || opponentGoals === null) return { error: "Choisis un score pour les deux équipes." };
 
-  if (rennesGoals === 0 && scorerId) {
-    return { error: "Tu as pronostiqué 0 but pour le Stade Rennais F.C. : tu ne peux pas choisir de buteur rennais." };
+  // 0 but rennais : « Aucun buteur » d'office (aucun buteur possible) ; au moins un but : jamais « Aucun buteur »
+  if (rennesGoals === 0) {
+    scorerId = null;
+    noScorerPick = true;
   }
 
   // « Les Trésors du Terroir » : bonus joué dans la ligue affichée (vérifié AVANT d'enregistrer)
@@ -145,7 +146,13 @@ type BonusChoice = { leagueId: string; kind: BonusKind | null };
  */
 async function checkBonus(
   form: FormData,
-  ctx: { userId: string; match: { id: string; seasonId: string }; scorerId: string | null; noScorerPick: boolean; opponentGoals: number },
+  ctx: {
+    userId: string;
+    match: { id: string; seasonId: string; competition: string };
+    scorerId: string | null;
+    noScorerPick: boolean;
+    opponentGoals: number;
+  },
 ): Promise<{ error: string } | { choices: BonusChoice[] }> {
   const wanted: Array<{ leagueId: string; raw: string }> = [];
   const multi = String(form.get("bonusLeagues") ?? "");
@@ -170,7 +177,7 @@ async function checkBonus(
     }
     if (!BONUS_KINDS.includes(w.raw as BonusKind)) return { error: "Bonus inconnu." };
     const kind = w.raw as BonusKind;
-    const err = bonusChoiceError({ kind, hasScore: true, scorerId: ctx.scorerId, noScorerPick: ctx.noScorerPick, opponentGoals: ctx.opponentGoals });
+    const err = bonusChoiceError({ kind, hasScore: true, scorerId: ctx.scorerId, noScorerPick: ctx.noScorerPick, opponentGoals: ctx.opponentGoals, competition: ctx.match.competition });
     if (err) return { error: err };
     const stock = await bonusStock(ctx.userId, w.leagueId, ctx.match.seasonId, ctx.match.id);
     if (stock[kind] <= 0) return { error: `Plus de « ${BONUS_INFO[kind].name} » dans la ligue ${member.league.name} cette saison.` };

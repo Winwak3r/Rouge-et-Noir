@@ -105,6 +105,8 @@ export async function loadMatchSheet(matchId: string, userId: string) {
       savedScorerOut: lineupOf && my?.scorerId && !lineupOf.has(my.scorerId) ? (my.scorer?.name ?? "Ton buteur") : null,
       initial: my ? { rennesGoals: my.rennesGoals, opponentGoals: my.opponentGoals, scorerId: my.scorerId, noScorerPick: my.noScorerPick } : null,
       quotas,
+      /** Pas de trésor en Coupe de France */
+      noBonus: match.competition === "COUPE_DE_FRANCE",
       leagues: memberships.map((m, i) => {
         const cur = uses.find((u) => u.leagueId === m.league.id);
         const stock = stocks[i];

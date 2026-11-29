@@ -494,7 +494,7 @@ export default async function HomePage() {
             savedScorerOut={savedOut}
             initial={my ? { rennesGoals: my.rennesGoals, opponentGoals: my.opponentGoals, scorerId: my.scorerId, noScorerPick: my.noScorerPick } : null}
             summary={opts.layout === "next" || (opts.layout !== "top" && editable) ? summaryNode : undefined}
-            bonus={bonusProp}
+            bonus={m.competition === "COUPE_DE_FRANCE" ? undefined : bonusProp}
           />
         ) : editable ? (
           <p className="text-sm text-neutral-600">

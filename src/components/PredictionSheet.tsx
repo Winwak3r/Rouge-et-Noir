@@ -40,6 +40,8 @@ export function PredictionSheet(props: {
   quotas: BonusQuotas;
   /** Mes ligues : un bonus peut s'appliquer à une ou plusieurs d'entre elles */
   leagues: Array<{ id: string; name: string; stock: BonusQuotas; current: { kind: BonusKind } | null }>;
+  /** Coupe de France : les Trésors du Terroir ne se jouent pas */
+  noBonus?: boolean;
   prematch: ReactNode;
 }) {
   const sheet = useContext(SheetContext);
@@ -148,13 +150,13 @@ export function PredictionSheet(props: {
   const goals = Array.from({ length: props.maxGoals + 1 }, (_, i) => i);
   const half = (home === "") !== (away === "");
   const chosen = props.scorers.find((p) => p.id === scorer);
-  const rennesGoals = Number(props.rennesIsHome ? home : away);
-  // 0 but pour Rennes : aucun buteur rennais possible (seul « Aucun buteur rennais » reste proposé)
+  // 0 but pour Rennes : « Aucun buteur rennais » d'office ; au moins un but : un buteur à choisir (plus d'« Aucun buteur »)
   const rennesZero = (props.rennesIsHome ? home : away) === "0";
   useEffect(() => {
-    if (!rennesZero) return;
-    if (scorer && scorer !== NO_SCORER) setScorer("");
-    setPerLeague((cur) => Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, v === "CREPE_FLAMBEE" ? "" : v])));
+    if (rennesZero) {
+      if (scorer !== NO_SCORER) setScorer(NO_SCORER);
+      setPerLeague((cur) => Object.fromEntries(Object.entries(cur).map(([k, v]) => [k, v === "CREPE_FLAMBEE" ? "" : v])));
+    } else if (scorer === NO_SCORER) setScorer("");
   }, [rennesZero]); // eslint-disable-line react-hooks/exhaustive-deps
   // Rennes encaisse au moins un but selon le pronostic : pas de clean sheet, les Menhirs sont retirés
   const rennesConcedes = Number((props.rennesIsHome ? away : home) || 0) > 0;
@@ -299,10 +301,14 @@ export function PredictionSheet(props: {
   return (
     <form action={action} className="relative flex h-full min-h-0 flex-col">
       <input type="hidden" name="matchId" value={props.matchId} />
-      <input type="hidden" name="bonusLeagues" value={props.leagues.map((l) => l.id).join(",")} />
-      {props.leagues.map((l) => (
-        <input key={l.id} type="hidden" name={`bonus_${l.id}`} value={perLeague[l.id] ?? ""} />
-      ))}
+      {!props.noBonus && (
+        <>
+          <input type="hidden" name="bonusLeagues" value={props.leagues.map((l) => l.id).join(",")} />
+          {props.leagues.map((l) => (
+            <input key={l.id} type="hidden" name={`bonus_${l.id}`} value={perLeague[l.id] ?? ""} />
+          ))}
+        </>
+      )}
       <input type="hidden" name="scorerId" value={scorer} />
 
 
@@ -378,7 +384,16 @@ export function PredictionSheet(props: {
         <div data-tour="sheet-body" className="mx-auto w-full max-w-5xl px-3 py-4">
         {tab === "pre" && <div>{props.prematch}</div>}
 
+        {tab === "bonus" && props.noBonus && (
+          <div className="space-y-2">
+            <h4 className="font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl">Les bonus</h4>
+            <p className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-700">
+              Pas de trésor en Coupe de France : les Trésors du Terroir se jouent uniquement en Ligue 1 et en Europa League.
+            </p>
+          </div>
+        )}
         {tab === "bonus" &&
+          !props.noBonus &&
           (props.leagues.length ? (
             <div className="space-y-3">
               <h4 className="font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl">Les bonus</h4>
@@ -447,9 +462,11 @@ export function PredictionSheet(props: {
               <div className="flex items-center gap-4 rounded-2xl bg-[var(--color-surface)] p-3 ring-1 ring-neutral-200">
                 <PlayerPhoto name="Aucun buteur rennais" url="/brand/aucun-buteur.png" size={96} shape="card" number={null} />
                 <div className="min-w-0">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-neutral-500">Mon pari</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-neutral-500">Automatique (0 but rennais)</p>
                   <p className="font-display text-2xl font-bold leading-tight">Aucun buteur rennais</p>
-                  <p className="font-bold text-green-700">+{props.noScorerBonus} pts si aucun Rennais ne marque</p>
+                  <p className="font-bold text-green-700">
+                    +{props.noScorerBonus} pt{props.noScorerBonus > 1 ? "s" : ""} si aucun Rennais ne marque
+                  </p>
                 </div>
               </div>
             )}
@@ -468,24 +485,25 @@ export function PredictionSheet(props: {
             <span id={`${props.matchId}-m-scorer`} className="label">
               Buteur rennais
             </span>
-            {rennesZero && (
-              <p role="alert" className="rounded-lg border border-orange-300 bg-orange-100 px-3 py-2 text-sm text-orange-800">
-                ⚠️ Tu as pronostiqué <strong>0 but</strong> pour le <Srfc /> : aucun joueur rennais ne peut marquer, le choix d’un
-                buteur est donc bloqué. Tu peux seulement parier « Aucun buteur rennais ».
+            {rennesZero ? (
+              <p className="rounded-lg border border-neutral-300 px-3 py-2 text-sm text-neutral-700">
+                Tu as pronostiqué <strong>0 but</strong> pour le <Srfc /> : ton pari est automatiquement « Aucun buteur rennais ».
+                Pour choisir un buteur, pronostique au moins un but rennais.
               </p>
+            ) : (
+              <ScorerSelect
+                name="scorerIdView"
+                value={scorer}
+                onChange={setScorer}
+                scorers={props.scorers}
+                noScorerBonus={0}
+                labelledBy={`${props.matchId}-m-scorer`}
+                lineupPublished={props.lineupPublished}
+              />
             )}
-            <ScorerSelect
-              name="scorerIdView"
-              value={scorer}
-              onChange={setScorer}
-              scorers={rennesZero ? [] : props.scorers}
-              noScorerBonus={props.noScorerBonus}
-              labelledBy={`${props.matchId}-m-scorer`}
-              lineupPublished={props.lineupPublished}
-            />
             <p className="text-xs text-neutral-500">
               {scorer === NO_SCORER
-                ? `+${props.noScorerBonus} points si aucun joueur rennais ne marque.`
+                ? ""
                 : chosen
                   ? `+${chosen.bonus} point${chosen.bonus > 1 ? "s" : ""} s’il marque (points figés au coup d’envoi).`
                   : "Plus un buteur est improbable, plus il rapporte de points."}
@@ -493,11 +511,6 @@ export function PredictionSheet(props: {
             {props.savedScorerOut && scorer === (init?.scorerId ?? "") && (
               <p role="alert" className="rounded-lg border border-red-300 bg-red-100 px-3 py-2 text-xs text-red-800">
                 ⚠️ {props.savedScorerOut} ne figure pas sur la feuille de match. Choisis un autre buteur.
-              </p>
-            )}
-            {scorer === NO_SCORER && rennesGoals >= 1 && (
-              <p role="alert" className="rounded-lg border border-orange-300 bg-orange-100 px-3 py-2 text-xs text-orange-800">
-                ⚠️ « Aucun buteur rennais » avec au moins un but rennais : ces buts seraient des buts contre leur camp adverses.
               </p>
             )}
           </div>

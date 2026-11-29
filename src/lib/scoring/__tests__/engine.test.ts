@@ -107,16 +107,16 @@ describe("Bonus buteur", () => {
         .points,
     ).toBe(0);
   });
-  it("« Aucun buteur » et aucun Rennais ne marque → +2, sans compter comme buteur trouvé", () => {
+  it("« Aucun buteur » et aucun Rennais ne marque → +1, sans compter comme buteur trouvé", () => {
     const r = evaluateScorer({ predictedPlayerId: null, noScorerPick: true, oddsSnapshot: null, rennesScorerIds: [] }, R);
-    expect(r).toMatchObject({ points: 2, correct: false, noScorerHit: true });
+    expect(r).toMatchObject({ points: 1, correct: false, noScorerHit: true });
   });
-  it("« Aucun buteur » : un but contre son camp adverse ne compte pas → +2", () => {
+  it("« Aucun buteur » : un but contre son camp adverse ne compte pas → +1", () => {
     const r = evaluateScorer(
       { predictedPlayerId: null, noScorerPick: true, oddsSnapshot: null, rennesScorerIds: [], rennesPlayerScored: false },
       R,
     );
-    expect(r.points).toBe(2);
+    expect(r.points).toBe(1);
   });
   it("« Aucun buteur » : but rennais d'un joueur non identifié → 0 (prudence)", () => {
     const r = evaluateScorer(
@@ -174,7 +174,7 @@ describe("Match complet", () => {
     const r = scoreParticipantForMatch(base(), R);
     expect(r).toMatchObject({ category: "EXACT", scorePoints: 4, scorerPoints: 3, totalPoints: 7 });
   });
-  it("défaite 0-1 pronostiquée 0-1 avec « Aucun buteur » → 4 + 2 = 6", () => {
+  it("défaite 0-1 pronostiquée 0-1 avec « Aucun buteur » → 4 + 1 = 5", () => {
     const r = scoreParticipantForMatch(
       base({
         result: { regulation: s(0, 1), afterExtraTime: null, penalties: null },
@@ -184,7 +184,7 @@ describe("Match complet", () => {
       }),
       R,
     );
-    expect(r).toMatchObject({ category: "EXACT", scorePoints: 4, scorerPoints: 2, totalPoints: 6, correctScorer: false });
+    expect(r).toMatchObject({ category: "EXACT", scorePoints: 4, scorerPoints: 1, totalPoints: 5, correctScorer: false });
   });
   it("sans pronostic : jamais de bonus « Aucun buteur »", () => {
     const r = scoreParticipantForMatch(

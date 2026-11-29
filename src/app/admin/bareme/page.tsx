@@ -86,7 +86,7 @@ export default async function RulesAdminPage() {
               </select>
             </label>
             <Num name="fixedBonus" label="Bonus fixe sans cote" value={r.scorerFallback.fixedBonus} />
-            <Num name="noScorerBonus" label="« Aucun buteur rennais » réussi" value={r.noScorerBonus} hint="0 pour désactiver ce pari" />
+            <Num name="noScorerBonus" label="« Aucun buteur rennais » réussi (automatique à 0 but rennais)" value={r.noScorerBonus} hint="0 pour désactiver ce pari" />
           </fieldset>
         </div>
         <label className="block text-sm">

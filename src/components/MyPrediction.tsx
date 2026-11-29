@@ -74,12 +74,13 @@ export function MyPrediction(props: {
   const goals = Array.from({ length: props.maxGoals + 1 }, (_, i) => i);
   const id = (s: string) => `${props.matchId}-${s}`;
   const rennesGoals = Number(props.rennesIsHome ? v.home : v.away);
-  // 0 but pour Rennes : aucun buteur rennais possible (seul « Aucun buteur rennais » reste proposé)
+  // 0 but pour Rennes : « Aucun buteur rennais » d'office ; au moins un but : un buteur à choisir (plus d'« Aucun buteur »)
   const rennesZero = rennesGoals === 0 && (props.rennesIsHome ? v.home : v.away) === "0";
   useEffect(() => {
-    if (!rennesZero) return;
-    if (v.scorer && v.scorer !== NO_SCORER) setV((c) => ({ ...c, scorer: "" }));
-    if (bonusKind === "CREPE_FLAMBEE") setBonusKind("");
+    if (rennesZero) {
+      if (v.scorer !== NO_SCORER) setV((c) => ({ ...c, scorer: NO_SCORER }));
+      if (bonusKind === "CREPE_FLAMBEE") setBonusKind("");
+    } else if (v.scorer === NO_SCORER) setV((c) => ({ ...c, scorer: "" }));
   }, [rennesZero]); // eslint-disable-line react-hooks/exhaustive-deps
   // Rennes encaisse au moins un but selon le pronostic : pas de clean sheet, les Menhirs sont retirés
   const rennesConcedes = Number((props.rennesIsHome ? v.away : v.home) || 0) > 0;
@@ -169,23 +170,25 @@ export function MyPrediction(props: {
           <span id={id("scorer-label")} className="sr-only">
             Buteur rennais
           </span>
-          {rennesZero && (
-            <p role="alert" className="mb-2 rounded-lg border border-orange-300 bg-orange-100 px-3 py-2 text-xs text-orange-800">
-              ⚠️ 0 but pronostiqué pour le <Srfc /> : le choix d’un buteur est bloqué (seul « Aucun buteur rennais » reste possible).
+          {rennesZero ? (
+            <p className="mb-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs text-neutral-700">
+              0 but pronostiqué pour le <Srfc /> : ton pari est automatiquement « Aucun buteur rennais ». Pour choisir un buteur,
+              pronostique au moins un but rennais.
             </p>
+          ) : (
+            <ScorerSelect
+              name="scorerId"
+              value={v.scorer}
+              onChange={(scorer) => setV((c) => ({ ...c, scorer }))}
+              scorers={props.scorers}
+              noScorerBonus={0}
+              labelledBy={id("scorer-label")}
+              lineupPublished={props.lineupPublished}
+            />
           )}
-          <ScorerSelect
-            name="scorerId"
-            value={v.scorer}
-            onChange={(scorer) => setV((c) => ({ ...c, scorer }))}
-            scorers={rennesZero ? [] : props.scorers}
-            noScorerBonus={props.noScorerBonus}
-            labelledBy={id("scorer-label")}
-            lineupPublished={props.lineupPublished}
-          />
           <p className="mt-1 text-xs text-neutral-500">
             {v.scorer === NO_SCORER
-              ? `+${props.noScorerBonus} points si aucun joueur rennais ne marque.`
+              ? `+${props.noScorerBonus} point${props.noScorerBonus > 1 ? "s" : ""} si aucun joueur rennais ne marque.`
               : chosen
                 ? `+${chosen.bonus} point${chosen.bonus > 1 ? "s" : ""} s’il marque (points figés au coup d’envoi).`
                 : "Plus un buteur est improbable, plus il rapporte de points."}
@@ -193,12 +196,6 @@ export function MyPrediction(props: {
           {props.savedScorerOut && v.scorer === (init?.scorerId ?? "") && (
             <p role="alert" className="mt-2 rounded-lg border border-red-300 bg-red-100 px-3 py-2 text-xs text-red-800">
               ⚠️ {props.savedScorerOut} ne figure pas sur la feuille de match : il ne pourra pas marquer. Choisis un autre buteur.
-            </p>
-          )}
-          {v.scorer === NO_SCORER && rennesGoals >= 1 && (
-            <p role="alert" className="mt-2 rounded-lg border border-orange-300 bg-orange-100 px-3 py-2 text-xs text-orange-800">
-              ⚠️ Tu prévois au moins un but du <Srfc /> avec « Aucun buteur rennais » : cela signifie que le ou les buts rennais
-              seraient des buts contre leur camp de l’équipe adverse.
             </p>
           )}
         </div>

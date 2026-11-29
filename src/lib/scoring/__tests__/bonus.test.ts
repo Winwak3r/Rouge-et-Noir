@@ -36,6 +36,8 @@ describe("Les Trésors du Terroir : stock et règles", () => {
     expect(bonusChoiceError({ kind: "CREPE_FLAMBEE", hasScore: true, scorerId: "dia", noScorerPick: false })).toBeNull();
     expect(bonusChoiceError({ kind: "MENHIRS", hasScore: true, scorerId: null, noScorerPick: false, opponentGoals: 1 })).toContain("clean sheet");
     expect(bonusChoiceError({ kind: "MENHIRS", hasScore: true, scorerId: null, noScorerPick: false, opponentGoals: 0 })).toBeNull();
+    expect(bonusChoiceError({ kind: "BIGOUDEN", hasScore: true, scorerId: null, noScorerPick: false, competition: "COUPE_DE_FRANCE" })).toContain("Coupe de France");
+    expect(bonusChoiceError({ kind: "BIGOUDEN", hasScore: true, scorerId: null, noScorerPick: false, competition: "LIGUE_1" })).toBeNull();
   });
   it("classement d'une ligue : les points des bonus s'ajoutent au bon match", () => {
     const r = withBonuses(

@@ -66,9 +66,10 @@ export default async function RulesPage() {
         </p>
         {r.noScorerBonus > 0 && (
           <p className="text-sm text-neutral-700">
-            Tu peux aussi parier volontairement sur « Aucun buteur rennais » : {pts(r.noScorerBonus)} si aucun
-            joueur rennais ne marque. Un but contre son camp d’un adversaire ne compte pas comme un but rennais.
-            Sans pari buteur, pas de bonus.
+            Si tu pronostiques <strong>0 but</strong> pour le <Srfc />, ton pari devient automatiquement « Aucun buteur
+            rennais » : {pts(r.noScorerBonus)} si aucun joueur rennais ne marque. Un but contre son camp d’un adversaire ne
+            compte pas comme un but rennais. Dès que tu pronostiques au moins un but rennais, tu choisis un buteur
+            (« Aucun buteur » n’est plus possible). Sans buteur choisi, pas de bonus.
           </p>
         )}
       </section>
@@ -106,6 +107,9 @@ export default async function RulesPage() {
           <li>Un bonus se joue dans le formulaire du pronostic, avant le verrouillage du match, et s’applique à la <strong>ligue affichée</strong>.</li>
           <li>Un seul bonus par match et par ligue. Tant que le match n’est pas verrouillé, tu peux le retirer ou en changer : il t’est rendu.</li>
           <li>Il faut un pronostic de score ; la Crêpe flambée demande aussi un buteur (pas « Aucun buteur rennais »).</li>
+          <li>
+            <strong>Pas de trésor en Coupe de France</strong> : les bonus se jouent uniquement en Ligue 1 et en Europa League.
+          </li>
           <li>Match annulé : le bonus est rendu. Les bonus non utilisés sont perdus en fin de saison.</li>
           <li>Les points des bonus comptent dans le classement de la ligue où ils ont été joués, pas dans le classement Général R&amp;N.</li>
         </ul>
