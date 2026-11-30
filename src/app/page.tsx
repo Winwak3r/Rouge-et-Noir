@@ -93,7 +93,7 @@ export default async function HomePage() {
     user && currentSeasonId
       ? await prisma.leagueMember.findMany({
           where: { userId: user.id, isActive: true },
-          select: { league: { select: { id: true, name: true, imageUpdatedAt: true } } },
+          select: { league: { select: { id: true, name: true, imageUpdatedAt: true, competitions: true } } },
           orderBy: { joinedAt: "asc" },
         })
       : [];
@@ -512,8 +512,10 @@ export default async function HomePage() {
         return b && (isPublic || r.mine) ? { ...r, bonus: { kind: b.kind, points: b.points } } : r;
       });
     // Une vue par ligue du joueur (la ligue affichée d'abord sélectionnée) ; sans ligue : ses seuls pronostics
-    const views = myLeagues.length
-      ? myLeagues.map((ml) => {
+    // seules les ligues qui jouent la compétition de ce match
+    const matchLeagues = myLeagues.filter((ml) => ml.league.competitions.includes(m.competition));
+    const views = matchLeagues.length
+      ? matchLeagues.map((ml) => {
           const ids = new Set(myLeagueMembers.filter((x) => x.leagueId === ml.league.id).map((x) => x.userId));
           const br = allLeagueBonuses.filter((b) => b.leagueId === ml.league.id && b.matchId === m.id);
           return { id: ml.league.id, name: ml.league.name, rows: withBonusChip(rowsFor(ids, br), br) };
