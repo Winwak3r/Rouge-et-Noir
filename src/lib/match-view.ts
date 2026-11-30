@@ -144,8 +144,8 @@ export function buildMatchRows(input: RowInput): CompRow[] {
     const score =
       visible && p ? { label: label(p.rennesGoals, p.opponentGoals), tone: points ? (SCORE_TONE[points.category] ?? "wrong") : "neutral" } : null;
     const scorerName = p ? (p.scorerName ?? (p.noScorerPick ? "Aucun buteur" : null)) : null;
-    // Points en jeu avec ce buteur, entre parenthèses : « M. Camara (3) »
-    const pts = p?.scorerBonus != null ? ` (${p.scorerBonus})` : "";
+    // Points en jeu avec ce buteur, entre parenthèses : « M. Camara (3 pts) »
+    const pts = p?.scorerBonus != null ? ` (${p.scorerBonus} pt${p.scorerBonus > 1 ? "s" : ""})` : "";
     const scorerLabel = scorerName ? `${scorerName}${pts}` : null;
     // Sur mobile : initiale du prénom (« M. Al-Tamari »)
     const shortLabel = scorerName ? `${p?.scorerName ? shortPlayerName(scorerName) : scorerName}${pts}` : null;
