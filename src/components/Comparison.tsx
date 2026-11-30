@@ -91,7 +91,7 @@ export function Comparison({ rows, live = false }: { rows: CompRow[]; live?: boo
             {/* PC : tout sur la ligne du pseudo · téléphone : pseudo, puis Score / Buteur à gauche et trésor + total à droite */}
             <Link
               href={`/joueur/${r.userId}`}
-              className="col-span-2 flex min-w-0 items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-noir sm:w-44 sm:shrink-0"
+              className="col-start-1 row-start-1 flex min-w-0 items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-noir sm:w-44 sm:shrink-0"
               title={`Voir le profil de ${r.pseudo}`}
             >
               <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={24} />
@@ -117,15 +117,19 @@ export function Comparison({ rows, live = false }: { rows: CompRow[]; live?: boo
                   )}
                   <Points n={r.scorer ? r.scorerPoints : null} />
                 </span>
-                <span className="col-start-2 row-span-2 row-start-2 inline-flex items-center justify-end gap-2 text-xs sm:ml-auto">
-                  {r.bonus && (
-                    <span className="inline-flex items-center gap-1" title={BONUS_INFO[r.bonus.kind].name}>
-                      <BonusIcon kind={r.bonus.kind} size={20} />
-                      <span className="sr-only">{BONUS_INFO[r.bonus.kind].name}</span>
-                      <Points n={r.bonus.points} />
-                    </span>
-                  )}
-                  <span className="inline-flex items-center gap-1 whitespace-nowrap">
+                {/* Trésor : téléphone, à droite entre Score et Buteur ; PC, juste avant le total */}
+                {r.bonus && (
+                  <span
+                    className="col-start-2 row-span-2 row-start-2 inline-flex items-center justify-self-end gap-1 text-xs sm:ml-auto"
+                    title={BONUS_INFO[r.bonus.kind].name}
+                  >
+                    <BonusIcon kind={r.bonus.kind} size={20} />
+                    <span className="sr-only">{BONUS_INFO[r.bonus.kind].name}</span>
+                    <Points n={r.bonus.points} />
+                  </span>
+                )}
+                {/* Total : téléphone, sur la ligne du pseudo tout à droite ; PC, en bout de ligne */}
+                <span className={`col-start-2 row-start-1 inline-flex items-center justify-self-end gap-1 whitespace-nowrap text-xs ${r.bonus ? "" : "sm:ml-auto"}`}>
                     <span className="font-semibold text-neutral-500">Total</span>
                     <strong className="rounded bg-green-700 px-1.5 py-px text-xs tabular-nums text-white">
                       {r.total === null ? "—" : `${r.total} pt${Math.abs(r.total) > 1 ? "s" : ""}`}
@@ -135,7 +139,6 @@ export function Comparison({ rows, live = false }: { rows: CompRow[]; live?: boo
                         live
                       </span>
                     )}
-                  </span>
                 </span>
               </>
             ) : (
