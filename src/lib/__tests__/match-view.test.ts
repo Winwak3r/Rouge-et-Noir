@@ -76,12 +76,12 @@ describe("Pronostics et points : avant le coup d'envoi", () => {
 });
 
 describe("Points gagnables affichés avec le buteur", () => {
-  it("« Nom · +N pts »", () => {
+  it("« Nom (N) »", () => {
     const rows = buildMatchRows({
       ...base,
       preds: [{ userId: "moi", rennesGoals: 1, opponentGoals: 0, scorerName: "Arnaud Nordin", noScorerPick: false, scorerBonus: 2 }],
     });
-    expect(rows[0].scorer?.label).toBe("Arnaud Nordin · +2 pts");
+    expect(rows[0].scorer?.label).toBe("Arnaud Nordin (2)");
   });
 });
 
@@ -109,7 +109,7 @@ describe("Couleurs et points en direct (Rennes mène 2-1 à l'extérieur)", () =
   it("buteur exact en vert, points calculés en direct et marqués provisoires", () => {
     const rows = live({ rennes: 2, opponent: 1 }, ["dia"]);
     expect(rows[0]).toMatchObject({ scorer: { tone: "exact" }, total: 6, provisional: true });
-    expect(rows[1]).toMatchObject({ scorer: { label: "Aucun buteur · +2 pts", tone: "wrong" }, total: 2 });
+    expect(rows[1]).toMatchObject({ scorer: { label: "Aucun buteur (2)", tone: "wrong" }, total: 2 });
   });
   it("tant qu'aucun Rennais n'a marqué, « Aucun buteur » est vert", () => {
     const rows = live({ rennes: 0, opponent: 0 });

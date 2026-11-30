@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import type { ChipTone, CompRow, RowStatus } from "@/lib/match-view";
 import { Avatar } from "./Avatar";
 import { BonusIcon } from "./BonusIcon";
@@ -41,145 +41,103 @@ function Status({ label, s }: { label: string; s: RowStatus }) {
   );
 }
 
-const pts = (n: number | null) => (n === null ? "—" : `${n > 0 ? "+" : ""}${n}`);
+const pts = (n: number | null) => (n === null ? "" : `${n > 0 ? "+" : ""}${n}`);
 
-/** « Pronostics et points » (repris de F1 Pronos) : une ligne par joueur, « Détails » déplie son pronostic. */
+/** Pastille colorée (exact / bon écart / bon vainqueur / faux) puis le texte du choix. */
+function Chip({ tone, children }: { tone: ChipTone; children: ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1 whitespace-nowrap font-semibold">
+      {DOT[tone] && (
+        <span
+          role="img"
+          aria-label={DOT_TITLE[tone]}
+          title={DOT_TITLE[tone]}
+          className="inline-block h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10"
+          style={{ backgroundColor: DOT[tone]! }}
+        />
+      )}
+      {children}
+    </span>
+  );
+}
+
+function Points({ n }: { n: number | null }) {
+  if (n === null) return null;
+  return <span className={`font-bold tabular-nums ${n > 0 ? "text-green-700" : n < 0 ? "text-rouge" : "text-neutral-500"}`}>{pts(n)}</span>;
+}
+
+const Sep = () => (
+  <span aria-hidden className="text-neutral-400">
+    ·
+  </span>
+);
+
+/**
+ * « Pronostics et points » : une ligne par joueur. Match en cours ou terminé : directement sous le pseudo,
+ * « Score : 2 - 1 +2 · Buteur : M. Camara (3) +3 · [trésor] +2 · TOTAL = 7 pts ». Avant le match : OK / AC.
+ */
 export function Comparison({ rows, live = false }: { rows: CompRow[]; live?: boolean }) {
-  const [open, setOpen] = useState<Set<string>>(new Set());
-  const allOpen = rows.length > 0 && rows.every((r) => open.has(r.userId));
-  const toggleAll = () => setOpen(allOpen ? new Set() : new Set(rows.map((r) => r.userId)));
-  const toggle = (id: string) =>
-    setOpen((s) => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
-
   return (
     <ul data-stagger className="divide-y divide-neutral-200 overflow-hidden rounded-lg border border-neutral-200 bg-surface">
-      <li className="flex items-stretch bg-neutral-50">
-        <span className="flex-1" />
-        <button
-          type="button"
-          onClick={toggleAll}
-          aria-label={allOpen ? "Tout replier" : "Tout déplier"}
-          className="flex w-11 shrink-0 items-center justify-center gap-1 border-l border-neutral-200 py-1 text-[10px] leading-none text-neutral-600 hover:bg-neutral-100 sm:w-[5.25rem] sm:text-[11px]"
-        >
-          <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            {allOpen ? (
-              <>
-                <path d="M7 14l5-5 5 5" />
-                <path d="M7 20l5-5 5 5" />
-              </>
-            ) : (
-              <>
-                <path d="M7 4l5 5 5-5" />
-                <path d="M7 10l5 5 5-5" />
-              </>
-            )}
-          </svg>
-          <span className="hidden sm:inline">{allOpen ? "Tout replier" : "Tout déplier"}</span>
-        </button>
-      </li>
       {rows.map((r) => {
-        const isOpen = open.has(r.userId);
+        const detailed = r.visible && (r.score !== null || r.total !== null);
         return (
-          <li key={r.userId}>
-            <div className="flex items-stretch">
-              <div className="grid min-w-0 flex-1 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 px-3 py-1.5 text-sm sm:grid-cols-[12rem_1fr_auto] sm:gap-x-4">
-                <Link
-                  href={`/joueur/${r.userId}`}
-                  className="flex min-w-0 items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-noir"
-                  title={`Voir le profil de ${r.pseudo}`}
-                >
-                  <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={24} />
-                  <span className="truncate">{r.pseudo}</span>
-                  {r.mine && <span className="text-xs font-normal text-rouge">(moi)</span>}
-                </Link>
-                {/* Sur mobile : Score et Buteur sur une ligne sous le pseudo */}
-                <span className="col-start-1 row-start-2 flex gap-3 text-xs sm:col-start-2 sm:row-start-1">
-                  <Status label="Score" s={r.status} />
-                  <Status label="Buteur" s={r.scorerStatus} />
+          <li key={r.userId} className="px-3 py-2 text-sm">
+            <Link
+              href={`/joueur/${r.userId}`}
+              className="flex min-w-0 items-center gap-2 rounded font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-noir"
+              title={`Voir le profil de ${r.pseudo}`}
+            >
+              <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={24} />
+              <span className="truncate">{r.pseudo}</span>
+              {r.mine && <span className="text-xs font-normal text-rouge">(moi)</span>}
+            </Link>
+            {detailed ? (
+              <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 pl-8 text-xs">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-neutral-500">Score :</span>
+                  {r.score ? <Chip tone={r.score.tone}>{r.score.label}</Chip> : <em className="text-neutral-400">aucun</em>}
+                  <Points n={r.scorePoints} />
                 </span>
-                <span className="col-start-2 row-span-2 row-start-1 shrink-0 text-right text-xs text-neutral-500 sm:col-start-3 sm:row-span-1">
-                  {/* Trésor du Terroir joué dans cette ligue */}
-                  {r.bonus && (
-                    <span
-                      className="mr-2 inline-flex items-center gap-1 align-middle"
-                      title={`${BONUS_INFO[r.bonus.kind].name}${r.bonus.points != null ? ` : +${r.bonus.points} pt${r.bonus.points > 1 ? "s" : ""}` : ""}`}
-                    >
-                      <BonusIcon kind={r.bonus.kind} size={20} />
-                      {r.bonus.points != null && r.bonus.points > 0 && <span className="text-[11px] font-bold text-green-700">+{r.bonus.points}</span>}
-                      <span className="sr-only">{BONUS_INFO[r.bonus.kind].name}</span>
-                    </span>
+                <Sep />
+                <span className="inline-flex min-w-0 items-center gap-1">
+                  <span className="text-neutral-500">Buteur :</span>
+                  {r.scorer ? (
+                    <Chip tone={r.scorer.tone}>
+                      <span className="sm:hidden">{r.scorer.shortLabel}</span>
+                      <span className="hidden sm:inline">{r.scorer.label}</span>
+                    </Chip>
+                  ) : (
+                    <em className="text-neutral-400">aucun</em>
                   )}
-                  Total{" "}
-                  <strong className="ml-1 text-sm tabular-nums text-green-700">{r.total === null ? "—" : `${r.total} pts`}</strong>
+                  <Points n={r.scorer ? r.scorerPoints : null} />
+                </span>
+                {r.bonus && (
+                  <>
+                    <Sep />
+                    <span className="inline-flex items-center gap-1" title={BONUS_INFO[r.bonus.kind].name}>
+                      <BonusIcon kind={r.bonus.kind} size={18} />
+                      <span className="sr-only">{BONUS_INFO[r.bonus.kind].name}</span>
+                      <Points n={r.bonus.points} />
+                    </span>
+                  </>
+                )}
+                <span className="ml-auto inline-flex items-center gap-1 whitespace-nowrap">
+                  <span className="font-semibold uppercase text-neutral-500">Total =</span>
+                  <strong className="text-sm tabular-nums text-green-700">{r.total === null ? "—" : `${r.total} pt${Math.abs(r.total) > 1 ? "s" : ""}`}</strong>
                   {live && r.provisional && r.total !== null && (
-                    <span className="ml-1.5 rounded bg-rouge px-1 py-px text-[10px] font-semibold uppercase text-white" title="Points calculés sur le score actuel">
+                    <span className="rounded bg-rouge px-1 py-px text-[10px] font-semibold uppercase text-white" title="Points calculés sur le score actuel">
                       live
                     </span>
                   )}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={() => toggle(r.userId)}
-                aria-expanded={isOpen}
-                className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 border-l border-neutral-200 text-[10px] leading-none text-neutral-600 hover:bg-neutral-100 sm:w-[5.25rem] sm:flex-row sm:gap-1 sm:text-xs"
-              >
-                Détails
-                <span aria-hidden className={`transition-transform duration-300 motion-reduce:transition-none ${isOpen ? "rotate-180" : ""}`}>
-                  ▾
-                </span>
-              </button>
-            </div>
-            <div
-              className={`grid transition-[grid-template-rows,opacity] duration-300 ease-out motion-reduce:transition-none ${isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"}`}
-              aria-hidden={!isOpen}
-              inert={!isOpen}
-            >
-              <div className="overflow-hidden">
-                <div className="space-y-1 border-t border-neutral-200 bg-neutral-50 px-3 py-2">
-                  {[
-                    { key: "score", label: "Score", chip: r.score, short: null as string | null, points: r.scorePoints, empty: r.status === "ok" ? "À venir" : "—" },
-                    { key: "scorer", label: "Buteur", chip: r.scorer, short: r.scorer?.shortLabel ?? null, points: r.scorerPoints, empty: r.visible ? "Pas de pari" : r.status === "ok" ? "À venir" : "—" },
-                  ].map((line) => (
-                    <div key={line.key} className="flex items-center gap-2">
-                      <span className="w-14 shrink-0 text-xs text-neutral-500 sm:w-16">{line.label}</span>
-                      <div className="min-w-0 flex-1">
-                        {line.chip ? (
-                          <span className="inline-flex items-center gap-1.5 rounded border border-neutral-300 px-1.5 py-0.5 text-xs font-semibold">
-                            {DOT[line.chip.tone] && (
-                              <span
-                                role="img"
-                                aria-label={DOT_TITLE[line.chip.tone]}
-                                title={DOT_TITLE[line.chip.tone]}
-                                className="inline-block h-2.5 w-2.5 shrink-0 rounded-full ring-1 ring-black/10"
-                                style={{ backgroundColor: DOT[line.chip.tone]! }}
-                              />
-                            )}
-                            {line.short ? (
-                              <>
-                                {/* Mobile : initiale du prénom (« M. Al-Tamari ») */}
-                                <span className="whitespace-nowrap sm:hidden">{line.short}</span>
-                                <span className="hidden sm:inline">{line.chip.label}</span>
-                              </>
-                            ) : (
-                              line.chip.label
-                            )}
-                          </span>
-                        ) : (
-                          <span className="text-xs italic text-neutral-400">{line.empty}</span>
-                        )}
-                      </div>
-                      <span className="w-10 shrink-0 text-right text-sm font-semibold tabular-nums">{pts(line.points)}</span>
-                    </div>
-                  ))}
-                </div>
+            ) : (
+              <div className="mt-1 flex gap-3 pl-8 text-xs">
+                <Status label="Score" s={r.status} />
+                <Status label="Buteur" s={r.scorerStatus} />
               </div>
-            </div>
+            )}
           </li>
         );
       })}

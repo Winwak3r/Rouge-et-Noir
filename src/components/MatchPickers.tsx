@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { createPortal } from "react-dom";
 import { matchPickersAction, type PickerState, type PickersLeague } from "@/app/actions/pickers";
 import { Avatar } from "./Avatar";
@@ -69,16 +69,54 @@ export function MatchPickersDialog({
     const raf = requestAnimationFrame(() => setShown(true));
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
+    // Retour arrière du navigateur (bouton, geste depuis le bord de l'écran) : ferme la fenêtre et revient
+    // au calendrier au lieu de quitter la page. On ajoute pour cela une étape dans l'historique.
+    window.history.pushState({ ...(window.history.state ?? {}), srfcPickers: true }, "");
+    const onPop = () => finish();
+    window.addEventListener("popstate", onPop);
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener("popstate", onPop);
     };
   }, [matchId]); // eslint-disable-line react-hooks/exhaustive-deps
-  const close = () => {
+  const closing = useRef(false);
+  /** Animation de sortie puis fermeture (une seule fois) */
+  const finish = () => {
+    if (closing.current) return;
+    closing.current = true;
     setShown(false);
     onClosing?.();
     setTimeout(onClose, 300);
+  };
+  /** Fermeture demandée (✕, clic dehors, Échap, glissement) : on retire aussi l'étape ajoutée à l'historique */
+  const close = () => {
+    if (window.history.state?.srfcPickers) window.history.back(); // déclenche « popstate » → finish()
+    else finish();
+  };
+  // Téléphone : glisser de gauche à droite ramène au calendrier (la page suit le doigt)
+  const touch = useRef<{ x: number; y: number; horizontal: boolean | null } | null>(null);
+  const [dragX, setDragX] = useState(0);
+  const [swipedOut, setSwipedOut] = useState(false);
+  const onTouchStart = (e: TouchEvent) => {
+    touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY, horizontal: null };
+  };
+  const onTouchMove = (e: TouchEvent) => {
+    const t = touch.current;
+    if (!t) return;
+    const dx = e.touches[0].clientX - t.x;
+    const dy = e.touches[0].clientY - t.y;
+    if (t.horizontal === null && (Math.abs(dx) > 8 || Math.abs(dy) > 8)) t.horizontal = Math.abs(dx) > Math.abs(dy);
+    if (t.horizontal) setDragX(Math.max(0, dx));
+  };
+  const onTouchEnd = () => {
+    const swiped = touch.current?.horizontal && dragX > 70;
+    touch.current = null;
+    if (swiped) {
+      setSwipedOut(true); // la page continue vers la droite depuis la position du doigt
+      close();
+    } else setDragX(0);
   };
   const league = leagues?.find((l) => l.id === sel) ?? leagues?.[0];
   const done = league?.players.filter((p) => p.state !== "none").length ?? 0;
@@ -93,6 +131,17 @@ export function MatchPickersDialog({
         aria-modal="true"
         aria-label={`Qui a pronostiqué ${title}`}
         onClick={(e) => e.stopPropagation()}
+        onTouchStart={onTouchStart}
+        onTouchMove={onTouchMove}
+        onTouchEnd={onTouchEnd}
+        onTouchCancel={onTouchEnd}
+        style={
+          swipedOut
+            ? { transform: "translateX(100%)", transition: "transform 250ms ease-out" }
+            : dragX
+              ? { transform: `translateX(${dragX}px)`, transition: "none" }
+              : undefined
+        }
         className={`pickers-dialog flex h-full w-full flex-col bg-[var(--color-surface)] shadow-2xl transition-transform duration-300 ease-out sm:h-auto sm:max-h-[85vh] sm:max-w-lg sm:rounded-xl ${
           shown ? "translate-x-0 sm:scale-100" : "translate-x-full sm:translate-x-0 sm:scale-95"
         }`}
