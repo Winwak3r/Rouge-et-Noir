@@ -31,8 +31,9 @@ export async function loadMatchSheet(matchId: string, userId: string) {
     prisma.prediction.findUnique({ where: { userId_matchId: { userId, matchId } }, include: { scorer: { select: { name: true } } } }),
     getLeagueLogos(),
     clubLogosMode(),
+    // Trésors du Terroir : seulement les ligues qui jouent la compétition de ce match
     prisma.leagueMember.findMany({
-      where: { userId, isActive: true },
+      where: { userId, isActive: true, league: { competitions: { has: match.competition } } },
       select: { league: { select: { id: true, name: true } } },
       orderBy: { joinedAt: "asc" },
     }),

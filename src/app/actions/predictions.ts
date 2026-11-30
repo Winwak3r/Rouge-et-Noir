@@ -168,9 +168,10 @@ async function checkBonus(
   for (const w of wanted) {
     const member = await prisma.leagueMember.findUnique({
       where: { leagueId_userId: { leagueId: w.leagueId, userId: ctx.userId } },
-      include: { league: { select: { name: true } } },
+      include: { league: { select: { name: true, competitions: true } } },
     });
     if (!member?.isActive) continue; // ligue quittée ou désactivée : ignorée
+    if (!member.league.competitions.includes(ctx.match.competition as (typeof member.league.competitions)[number])) continue; // ligue non concernée par ce match
     if (!w.raw) {
       choices.push({ leagueId: w.leagueId, kind: null });
       continue;

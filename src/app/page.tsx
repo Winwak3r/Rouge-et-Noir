@@ -466,6 +466,8 @@ export default async function HomePage() {
                     })
                 : [];
     const savedOut = matchLineup && my?.scorerId && !matchLineup.has(my.scorerId) ? (my.scorer?.name ?? "Ton buteur") : null;
+    // seules les ligues qui jouent la compétition de ce match
+    const matchLeagues = myLeagues.filter((ml) => ml.league.competitions.includes(m.competition));
     const bonusProp = bonusLeague && bonusStockAll
                 ? {
                     leagueId: bonusLeague.id,
@@ -494,7 +496,7 @@ export default async function HomePage() {
             savedScorerOut={savedOut}
             initial={my ? { rennesGoals: my.rennesGoals, opponentGoals: my.opponentGoals, scorerId: my.scorerId, noScorerPick: my.noScorerPick } : null}
             summary={opts.layout === "next" || (opts.layout !== "top" && editable) ? summaryNode : undefined}
-            bonus={m.competition === "COUPE_DE_FRANCE" ? undefined : bonusProp}
+            bonus={m.competition === "COUPE_DE_FRANCE" || !matchLeagues.some((ml) => ml.league.id === bonusLeague?.id) ? undefined : bonusProp}
           />
         ) : editable ? (
           <p className="text-sm text-neutral-600">
@@ -512,8 +514,6 @@ export default async function HomePage() {
         return b && (isPublic || r.mine) ? { ...r, bonus: { kind: b.kind, points: b.points } } : r;
       });
     // Une vue par ligue du joueur (la ligue affichée d'abord sélectionnée) ; sans ligue : ses seuls pronostics
-    // seules les ligues qui jouent la compétition de ce match
-    const matchLeagues = myLeagues.filter((ml) => ml.league.competitions.includes(m.competition));
     const views = matchLeagues.length
       ? matchLeagues.map((ml) => {
           const ids = new Set(myLeagueMembers.filter((x) => x.leagueId === ml.league.id).map((x) => x.userId));
