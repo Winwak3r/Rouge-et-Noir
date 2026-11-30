@@ -131,7 +131,11 @@ export function Comparison({ rows, live = false }: { rows: CompRow[]; live?: boo
                 {/* Total : téléphone, sur la ligne du pseudo tout à droite ; PC, en bout de ligne */}
                 <span className={`col-start-2 row-start-1 inline-flex items-center justify-self-end gap-1 whitespace-nowrap text-xs ${r.bonus ? "" : "sm:ml-auto"}`}>
                     <span className="font-semibold text-neutral-500">Total</span>
-                    <strong className="rounded bg-green-700 px-1.5 py-px text-xs tabular-nums text-white">
+                    {/* Couleurs fixes (pas de remappage du thème sombre) : blanc sur vert foncé, gris ou rouge */}
+                    <strong
+                      className="rounded-md px-2 py-0.5 font-display text-base leading-none tabular-nums text-white"
+                      style={{ backgroundColor: r.total === null ? "#737373" : r.total > 0 ? "#0B6B39" : r.total < 0 ? "#B3261E" : "#525252" }}
+                    >
                       {r.total === null ? "—" : `${r.total} pt${Math.abs(r.total) > 1 ? "s" : ""}`}
                     </strong>
                     {live && r.provisional && r.total !== null && (
