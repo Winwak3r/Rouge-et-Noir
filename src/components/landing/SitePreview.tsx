@@ -109,8 +109,9 @@ const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45"
 /** Écran 2 : « Mes Ligues » (tuiles des ligues, compétitions jouées, classement de la ligue). */
 export function LeaguesPhone() {
   const leagues = [
-    { name: "Les potes", admin: true, on: true, bg: "repeating-linear-gradient(135deg,#d50000 0 10px,#111 10px 20px)" },
-    { name: "Le bureau", admin: false, on: false, bg: "linear-gradient(160deg,#374151,#111827)" },
+    { name: "La team", img: "/landing/ligue-la-team.png", on: true },
+    { name: "Bouge ! Ta classe", img: "/landing/ligue-bouge.png", on: false },
+    { name: "Général R&N", img: "/landing/ligue-general.png", on: false },
   ];
   const board = [
     { name: "Jérémy", pts: 8, ex: 2, color: "#d50000" },
@@ -127,22 +128,11 @@ export function LeaguesPhone() {
       <div className="grid grid-cols-3 gap-2">
         {leagues.map((l) => (
           <div key={l.name} className="text-center">
-            <div
-              className={`relative aspect-square overflow-hidden rounded-xl ${l.on ? "ring-2 ring-rouge" : "ring-1 ring-white/20"}`}
-              style={{ background: l.bg }}
-            >
-              {l.admin && <span className="absolute right-0 top-0 rounded-bl-md bg-rouge px-1 text-[7px] font-bold text-white">ADMIN</span>}
-            </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={l.img} alt="" className="aspect-square w-full rounded-xl object-cover" />
             <p className={`mt-1 truncate text-[9px] font-semibold ${l.on ? "text-rouge" : ""}`}>{l.name}</p>
           </div>
         ))}
-        <div className="text-center">
-          <div className="grid aspect-square place-items-center overflow-hidden rounded-xl bg-white ring-1 ring-white/20">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon-192.png" alt="" className="h-full w-full object-cover" />
-          </div>
-          <p className="mt-1 truncate text-[9px] font-semibold">Général R&amp;N</p>
-        </div>
       </div>
       <div className="grid grid-cols-2 overflow-hidden rounded-md text-center text-[10px] font-bold">
         <span className="bg-rouge py-1.5">Classement</span>
