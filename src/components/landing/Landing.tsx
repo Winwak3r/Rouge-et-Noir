@@ -7,7 +7,8 @@ const RENNES_ID = Number(process.env.ESPN_TEAM_ID ?? 169);
 const SEASON = Number(process.env.SEASON_START_YEAR ?? 2026);
 
 const display = "font-display font-bold uppercase leading-[0.95] tracking-wide";
-const text = "font-sans font-bold leading-snug text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]";
+// Textes : police Berthold Block (voir globals.css, .font-block), comme sur la maquette
+const text = "font-block leading-snug tracking-wide text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]";
 
 function Buttons() {
   return (
@@ -45,27 +46,32 @@ async function loadStandings(): Promise<StandingRow[] | null> {
 // Tableaux de « L'actu SRFC » : sans fond, séparés par des filets blancs épais ; textes en gras italique
 const rowLine = "border-t-[3px] border-white";
 
+const caption = "mb-2 px-2 font-sans text-xs font-semibold uppercase tracking-[0.14em] text-white/65";
+
 function StandingsTable({ rows }: { rows: StandingRow[] | null }) {
   return (
-    <div className="text-white">
+    <div className="flex h-full flex-col text-white">
+      <p className={caption}>Classement Ligue 1</p>
       {rows ? (
-        <ol className="border-b-[3px] border-white">
+        <ol className="flex flex-1 flex-col border-b-[3px] border-white">
           {rows.map((r) => {
             const us = r.teamId === RENNES_ID;
             return (
               <li
                 key={r.teamId}
-                className={`grid grid-cols-[2.6rem_minmax(0,1fr)_auto] items-center gap-3 px-2 py-2.5 ${rowLine} ${us ? "text-[#ff3b3b]" : ""}`}
+                className={`grid flex-1 grid-cols-[2.8rem_minmax(0,1fr)_auto] items-center gap-3 px-2 py-2 ${rowLine} ${us ? "bg-black text-[#ff3b3b]" : ""}`}
               >
-                <span className="text-center font-display text-4xl font-bold leading-none">{r.rank}</span>
-                <span className="truncate font-sans text-lg font-bold italic">{us ? "Stade Rennais" : r.name.replace("Paris Saint-Germain", "Paris S.G.")}</span>
-                <span className="font-sans text-lg font-bold italic tabular-nums">{r.points}pts</span>
+                <span className="text-center font-block text-4xl leading-none">{r.rank}</span>
+                <span className="truncate font-block text-2xl tracking-wide">{us ? "SRFC" : r.name.replace("Paris Saint-Germain", "Paris S.G.")}</span>
+                <span className="font-block text-2xl tracking-wide tabular-nums">{r.points}pts</span>
               </li>
             );
           })}
         </ol>
       ) : (
-        <p className={`${rowLine} border-b-[3px] px-2 py-6 text-center font-sans font-bold italic text-white/80`}>Classement indisponible pour le moment.</p>
+        <p className={`${rowLine} flex flex-1 items-center justify-center border-b-[3px] px-2 py-6 text-center font-sans font-bold italic text-white/80`}>
+          Classement indisponible pour le moment.
+        </p>
       )}
     </div>
   );
@@ -75,25 +81,33 @@ const ago = (d: Date | null) => (d ? d.toLocaleDateString("fr-FR", { day: "numer
 
 function NewsTable({ items }: { items: NewsItem[] | null }) {
   return (
-    <div className="text-white">
+    <div className="flex h-full flex-col border-b-[3px] border-white text-white">
+      <p className={caption}>Articles de presse</p>
       {items && items.length > 0 ? (
-        <ul className="border-b-[3px] border-white">
+        <ul className="flex flex-1 flex-col">
           {items.map((n) => (
-            <li key={n.link} className={rowLine}>
+            <li key={n.link} className={`flex flex-1 ${rowLine}`}>
               <a
                 href={n.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="block px-2 py-2.5 text-center transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+                className="flex w-full items-center gap-3 px-2 py-2.5 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
               >
-                <span className="line-clamp-2 font-sans text-base font-bold leading-snug">{n.title}</span>
-                <span className="mt-0.5 block font-sans text-xs italic text-white/70">{[n.source, ago(n.date)].filter(Boolean).join(" · ")}</span>
+                {n.image && (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={n.image} alt="" className="h-14 w-20 shrink-0 rounded-md object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                )}
+                <span className="min-w-0">
+                  <span className="line-clamp-2 font-sans text-sm font-bold leading-snug">{n.title}</span>
+                  {n.summary && <span className="mt-0.5 line-clamp-2 block font-sans text-xs leading-snug text-white/80">{n.summary}</span>}
+                  <span className="mt-0.5 block font-sans text-[11px] italic text-white/60">{[n.source, ago(n.date)].filter(Boolean).join(" · ")}</span>
+                </span>
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={`${rowLine} border-b-[3px] px-2 py-6 text-center font-sans font-bold italic text-white/80`}>Pas d’actualité disponible pour le moment.</p>
+        <p className={`${rowLine} flex flex-1 items-center px-2 py-6 text-left font-sans font-bold italic text-white/80`}>Pas d’actualité disponible pour le moment.</p>
       )}
     </div>
   );
@@ -128,10 +142,13 @@ export async function Landing() {
                 </span>
               </span>
             </h1>
-            <p className={`${text} text-xl sm:text-2xl`}>La passion nous rassemble, les pronos nous départagent !</p>
+            <p className={`${text} text-xl sm:text-2xl lg:text-[1.7rem]`}>La passion nous rassemble, les pronos nous départagent !</p>
             <Buttons />
-            <p className={`${text} pt-4 text-lg sm:text-2xl lg:pt-10 lg:text-right`}>
-              Retrouve toutes les compétitions du Stade Rennais F.C. et prédis les scores… et un buteur !
+            {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
+            <p className={`${text} pt-4 text-lg sm:text-2xl lg:pt-10 lg:text-[1.7rem]`}>
+              Retrouve toutes les compétitions du Stade Rennais F.C.
+              <br />
+              Prédis les scores… et un buteur !
             </p>
           </div>
           <LivePhone />
@@ -151,8 +168,11 @@ export async function Landing() {
       <section id="ligues" className="flex min-h-[100svh] items-center px-6 py-16">
         {/* Téléphone : texte, téléphone puis actu · ordinateur : téléphone à gauche, texte et actu à droite */}
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
-          <p className={`${text} text-center text-xl sm:text-2xl lg:col-start-2 lg:row-start-1 lg:text-left lg:text-3xl`}>
-            Crée tes ligues entre potes, avec tes collègues ou en famille ; impose-toi et montre qui est le meilleur supporter !
+          <p className={`${text} text-center text-xl sm:text-2xl lg:col-start-2 lg:row-start-1 lg:text-left lg:text-[1.9rem] lg:leading-relaxed`}>
+            Crée tes ligues entre potes, avec tes collègues
+            <br className="hidden lg:block" /> ou en famille.
+            <br />
+            Impose-toi et montre qui est le meilleur supporter !
           </p>
           <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <LeaguesPhone />
@@ -164,7 +184,8 @@ export async function Landing() {
                 L’actu SRFC
               </span>
             </h2>
-            <div className="grid gap-8 md:grid-cols-2 md:gap-10">
+            {/* Deux colonnes de même hauteur : les lignes de chaque tableau se répartissent la hauteur commune */}
+              <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
               <StandingsTable rows={standings} />
               <NewsTable items={articles} />
             </div>

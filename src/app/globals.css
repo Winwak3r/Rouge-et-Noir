@@ -572,3 +572,14 @@ body::before {
 @media (min-width: 640px) {
   :root[data-theme="dark"] .pickers-dialog { background-color: #262626; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.1), 0 25px 50px -12px rgba(0, 0, 0, 0.6); }
 }
+
+/* Berthold Block (police commerciale) : à déposer dans public/fonts/ (berthold-block.woff2 ou .woff ou .otf).
+   Sans le fichier, on retombe sur Barlow Condensed en gras, de forme proche. */
+@font-face {
+  font-family: "Berthold Block";
+  src: local("Berthold Block"), local("BertholdBlock"), local("Berthold Block Regular"),
+    url("/fonts/berthold-block.woff2") format("woff2"), url("/fonts/berthold-block.woff") format("woff"),
+    url("/fonts/berthold-block.otf") format("opentype");
+  font-display: swap;
+}
+.font-block { font-family: "Berthold Block", var(--font-barlow), "Arial Narrow", sans-serif; font-weight: 700; }

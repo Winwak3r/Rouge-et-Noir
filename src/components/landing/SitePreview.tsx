@@ -3,9 +3,18 @@
 import type { ReactNode } from "react";
 
 /** Coque de téléphone (encoche, bords arrondis) autour d'un écran sombre. */
-export function Phone({ children, label }: { children: ReactNode; label: string }) {
+/**
+ * Coque de téléphone (encoche, bords arrondis) autour d'un écran sombre. Seul le haut du téléphone est montré
+ * (`visible` : part de la hauteur gardée) ; le bas s'efface progressivement (`fade` : longueur du fondu).
+ */
+export function Phone({ children, label, visible = 0.84, fade = 0.13 }: { children: ReactNode; label: string; visible?: number; fade?: number }) {
+  const mask = `linear-gradient(to bottom, #000 ${Math.round((1 - fade) * 100)}%, transparent 100%)`;
   return (
-    <figure aria-label={label} className="relative mx-auto w-[270px] shrink-0 sm:w-[300px]">
+    <figure
+      aria-label={label}
+      className="relative mx-auto w-[270px] shrink-0 overflow-hidden sm:w-[300px]"
+      style={{ aspectRatio: `300 / ${Math.round(611 * visible)}`, maskImage: mask, WebkitMaskImage: mask }}
+    >
       <div className="rounded-[2.6rem] border-[10px] border-[#1d1d1d] bg-[#0f0f0f] shadow-[0_30px_80px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
         <div className="relative aspect-[9/19] overflow-hidden rounded-[1.9rem] bg-[#121212] text-white">
           <div aria-hidden className="absolute left-1/2 top-2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
@@ -13,20 +22,6 @@ export function Phone({ children, label }: { children: ReactNode; label: string 
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/brand/logo-sombre.png" alt="" className="mx-auto h-6 w-auto" />
             {children}
-            {/* Menu du bas de l'application */}
-            <div className="mt-auto grid grid-cols-5 items-end border-t border-white/10 pt-1.5 text-center text-[8px] text-white/60">
-              {["Accueil", "Ligues", "Pronos", "Zone mixte", "Compte"].map((l, i) =>
-                i === 2 ? (
-                  <span key={l} className="mx-auto -mt-4 grid h-9 w-9 place-items-center rounded-full bg-rouge text-[8px] font-bold text-white shadow-lg">
-                    {l}
-                  </span>
-                ) : (
-                  <span key={l} className={i === 0 ? "font-bold text-white" : ""}>
-                    {l}
-                  </span>
-                ),
-              )}
-            </div>
           </div>
         </div>
       </div>
@@ -55,7 +50,7 @@ export function LivePhone() {
   return (
     <Phone label="Exemple : un match du Stade Rennais en direct et les points des joueurs de la ligue">
       <div className={card}>
-        <p className={caption}>Les potes du Roazhon</p>
+        <p className={caption}>Les potes du Roazhon Park</p>
         <p className="text-sm font-extrabold">
           1er <span className="text-[10px] font-semibold text-white/50">sur 8</span> · <span className="text-green-400">42 pts</span>
         </p>
