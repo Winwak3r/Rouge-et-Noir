@@ -128,10 +128,54 @@ async function pageImage(url: string): Promise<string | null> {
   }
 }
 
+/**
+ * Actualité du club de football uniquement : on écarte les autres sports qui partagent le nom « Stade Rennais »
+ * ou la ville (rugby, handball, basket, volley, hockey…).
+ */
+const OTHER_SPORTS =
+  /\b(rugby|xv|top 14|pro d2|fédérale|hand(ball)?|cesson|basket(-?ball)?|urb|volley(-?ball)?|hockey|cormorans|tennis|athl[ée]tisme|cyclisme|natation|judo|boxe|triathlon|marathon|course à pied|golf|badminton|futsal)\b/i;
+export function isFootballClubNews(item: Pick<NewsItem, "title" | "summary">): boolean {
+  return !OTHER_SPORTS.test(`${item.title} ${item.summary ?? ""}`);
+}
+
+const STOP = new Set(
+  "avec pour dans sans mais plus moins tout tous toute cette ces ses leur leurs elle elles nous vous ils sont était être avoir fait faire après avant contre entre depuis pendant encore comme très bien aussi alors donc quand quel quelle quels quelles dont stade rennais rennes srfc match ligue".split(" "),
+);
+const words = (t: string) =>
+  new Set(
+    t
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .split(/[^a-z0-9]+/)
+      .filter((w) => w.length >= 4 && !STOP.has(w)),
+  );
+
+/** Deux titres parlent-ils du même sujet ? (au moins la moitié des mots importants en commun) */
+export function sameSubject(a: string, b: string): boolean {
+  const A = words(a);
+  const B = words(b);
+  if (!A.size || !B.size) return false;
+  let common = 0;
+  for (const w of A) if (B.has(w)) common++;
+  return common / Math.min(A.size, B.size) >= 0.5;
+}
+
+/** Les `n` articles les plus récents traitant de sujets différents. */
+export function distinctNews(items: NewsItem[], n: number): NewsItem[] {
+  const out: NewsItem[] = [];
+  for (const it of items) {
+    if (out.some((o) => sameSubject(o.title, it.title))) continue;
+    out.push(it);
+    if (out.length === n) break;
+  }
+  return out;
+}
+
 async function read(url: string): Promise<NewsItem[]> {
   const res = await fetch(url, { next: { revalidate: 1800 }, signal: AbortSignal.timeout(10_000), headers: { "User-Agent": "Mozilla/5.0" } });
   if (!res.ok) throw new Error(`Actualités : HTTP ${res.status}`);
-  return parseRss(await res.text()).filter(isTrustedSource);
+  return parseRss(await res.text()).filter(isTrustedSource).filter(isFootballClubNews);
 }
 
 /** Actualités du Stade Rennais (cache 30 min), avec l'image d'aperçu de chaque article. */

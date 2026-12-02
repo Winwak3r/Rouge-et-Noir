@@ -70,3 +70,29 @@ describe("Actualités : sources fiables et image d'aperçu", () => {
     expect(ogImage("<head></head>")).toBeNull();
   });
 });
+
+describe("actualités du club de foot", () => {
+  it("écarte les autres sports et garde des sujets distincts", async () => {
+    const { isFootballClubNews, distinctNews } = await import("../news");
+    expect(isFootballClubNews({ title: "Stade Rennais Rugby : victoire en Fédérale 1", summary: null })).toBe(false);
+    expect(isFootballClubNews({ title: "Cesson-Rennes s'impose en handball", summary: null })).toBe(false);
+    expect(isFootballClubNews({ title: "Stade Rennais : Lepaul buteur face au PSG", summary: null })).toBe(true);
+    const mk = (title: string) => ({ title, link: "https://www.ouest-france.fr/x", source: null, date: null, image: null, summary: null });
+    const out = distinctNews(
+      [
+        mk("Stade Rennais : Lepaul offre la victoire face au PSG"),
+        mk("Rennes - PSG : Lepaul offre la victoire aux Rouge et Noir"),
+        mk("Mercato : le Stade Rennais vise un latéral gauche"),
+        mk("Habib Beye prolonge son contrat"),
+        mk("Les féminines du Stade Rennais qualifiées en Coupe"),
+      ],
+      4,
+    );
+    expect(out.map((x) => x.title)).toEqual([
+      "Stade Rennais : Lepaul offre la victoire face au PSG",
+      "Mercato : le Stade Rennais vise un latéral gauche",
+      "Habib Beye prolonge son contrat",
+      "Les féminines du Stade Rennais qualifiées en Coupe",
+    ]);
+  });
+});
