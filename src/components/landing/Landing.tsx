@@ -143,7 +143,7 @@ export async function Landing() {
         <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
         {/* Ordinateur : le téléphone commence au niveau de « Le jeu de pronos du » et son fondu s'achève pile en bas de la page */}
         <div className="mx-auto mt-6 grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="space-y-6 text-center lg:min-h-[513px] lg:self-end lg:pb-16 lg:text-left">
+          <div className="space-y-6 text-center lg:min-h-[513px] lg:-translate-y-10 lg:self-end lg:pb-16 lg:text-left">
             <h1 className={display}>
               <span className="block whitespace-nowrap text-[7.2vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos du</span>
               <span className="mt-2 block">
@@ -157,8 +157,7 @@ export async function Landing() {
               mobileLines={["La passion nous rassemble,", "les pronos nous départagent !"]}
               max={120}
               mobile={30}
-              className="lg:-mt-8"
-              lineClassName={`${text} lg:leading-tight`}
+              lineClassName={text}
             />
             <Buttons />
             {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
