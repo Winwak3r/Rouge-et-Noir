@@ -8,7 +8,8 @@ export const WALLPAPERS = {
 export type Wallpaper = keyof typeof WALLPAPERS;
 export const WALLPAPER_SETTING = { light: "wallpaper_light", dark: "wallpaper_dark" } as const;
 
-const parse = (v: string | undefined): Wallpaper => (v === "pelouse" ? "pelouse" : "motif");
+// La valeur est stockée en JSON (AppSetting.value) : on ne garde que la chaîne « pelouse »
+const parse = (v: unknown): Wallpaper => (v === "pelouse" ? "pelouse" : "motif");
 
 /** Fond d'écran choisi pour le thème clair et pour le thème sombre (motif breton par défaut). */
 export async function wallpapers(): Promise<{ light: Wallpaper; dark: Wallpaper }> {
