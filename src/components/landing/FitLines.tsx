@@ -36,10 +36,12 @@ export function FitLines({
     const fitGroup = (group: HTMLElement | null, limit: number) => {
       const spans = Array.from(group?.querySelectorAll<HTMLSpanElement>("[data-fit]") ?? []);
       if (!group || !spans.length || group.clientWidth === 0) return limit;
+      // Mesure à la taille maximale puis on remet la taille affichée (React ne la réécrit pas si elle ne change pas)
+      const prev = spans.map((s) => s.style.fontSize);
       for (const s of spans) s.style.fontSize = `${limit}px`;
       const avail = group.clientWidth;
       const widest = Math.max(...spans.map((s) => s.scrollWidth));
-      for (const s of spans) s.style.fontSize = "";
+      spans.forEach((s, i) => (s.style.fontSize = prev[i]));
       return widest > avail ? Math.floor((limit * avail) / widest) - 0.5 : limit;
     };
     // Ordinateur seulement : sur téléphone, la taille suit la largeur de l'écran (CSS) et le texte peut passer à la ligne

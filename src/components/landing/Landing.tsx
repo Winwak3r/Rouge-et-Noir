@@ -142,7 +142,7 @@ export async function Landing() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
         {/* Ordinateur : le téléphone commence au niveau de « Le jeu de pronos du » et son fondu s'achève pile en bas de la page */}
-        <div className="mx-auto mt-6 grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
+        <div className="mx-auto mt-6 grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="space-y-6 text-center lg:min-h-[513px] lg:self-end lg:pb-16 lg:text-left">
             <h1 className={display}>
               <span className="block whitespace-nowrap text-[7.2vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos du</span>
@@ -191,7 +191,7 @@ export async function Landing() {
       {/* ─── Page 2 : les ligues et l'actu SRFC ─── */}
       <section id="ligues" className="flex min-h-[100svh] items-center px-6 py-16">
         {/* Téléphone : texte, téléphone puis actu · ordinateur : téléphone à gauche, texte et actu à droite */}
-        <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
             mobileLines={["Crée tes ligues entre potes,", "avec tes collègues ou en famille.", "Impose-toi et montre qui est", "le meilleur supporter !"]}
