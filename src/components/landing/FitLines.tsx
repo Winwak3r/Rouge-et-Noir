@@ -1,19 +1,34 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
 /**
- * Lignes de texte qui tiennent chacune sur UNE ligne : toutes à la même taille, la plus grande possible
+ * Ordinateur (≥ 1024 px) : chaque ligne tient sur UNE ligne, toutes à la même taille, la plus grande possible
  * sans dépasser `max` pixels ni la largeur disponible (recalculée au redimensionnement et au chargement des polices).
+ * Téléphone et tablette : taille fixe `mobile`, et le texte peut passer à la ligne.
  */
-export function FitLines({ lines, max, className = "", lineClassName = "" }: { lines: string[]; max: number; className?: string; lineClassName?: string }) {
+export function FitLines({
+  lines,
+  max,
+  mobile = 22,
+  className = "",
+  lineClassName = "",
+}: {
+  lines: string[];
+  max: number;
+  mobile?: number;
+  className?: string;
+  lineClassName?: string;
+}) {
   const box = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState(max);
+
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
     const fit = () => {
+      if (window.innerWidth < 1024) return; // téléphone / tablette : taille fixe en CSS
       const spans = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-fit]"));
       if (!spans.length) return;
       // Mesure à la taille maximale, puis réduction commune pour que la ligne la plus longue tienne
@@ -34,7 +49,12 @@ export function FitLines({ lines, max, className = "", lineClassName = "" }: { l
   return (
     <div ref={box} className={className}>
       {lines.map((l) => (
-        <span key={l} data-fit className={`block whitespace-nowrap ${lineClassName}`} style={{ fontSize: size }}>
+        <span
+          key={l}
+          data-fit
+          className={`block text-[length:var(--fit-m)] lg:whitespace-nowrap lg:text-[length:var(--fit)] ${lineClassName}`}
+          style={{ "--fit": `${size}px`, "--fit-m": `${mobile}px` } as CSSProperties}
+        >
           {l}
         </span>
       ))}

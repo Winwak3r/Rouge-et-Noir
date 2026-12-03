@@ -85,7 +85,8 @@ const ago = (d: Date | null) => (d ? d.toLocaleDateString("fr-FR", { day: "numer
 /** 4 actus en tuiles transparentes (2 × 2) aux bords arrondis : photo, titre, source. Même hauteur que le classement. */
 function NewsTiles({ items }: { items: NewsItem[] | null }) {
   return (
-    <div className="flex h-full flex-col text-white">
+    // Ordinateur : posé en absolu dans sa cellule, la hauteur est donc celle du classement (jamais plus)
+    <div className="flex h-full flex-col text-white md:absolute md:inset-0">
       <p className={caption}>Articles de presse</p>
       {items && items.length > 0 ? (
         <ul className="grid min-h-[20rem] flex-1 grid-cols-2 grid-rows-2 gap-3 md:min-h-0">
@@ -99,13 +100,14 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
               >
                 {n.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.image} alt="" className="min-h-0 w-full flex-1 object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={n.image} alt="" className="min-h-0 w-full flex-1 basis-0 object-cover" loading="lazy" referrerPolicy="no-referrer" />
                 ) : (
-                  <span aria-hidden className="flex-1 bg-white/5" />
+                  <span aria-hidden className="min-h-0 flex-1 basis-0 bg-white/5" />
                 )}
-                <span className="block px-3 pb-2 pt-1.5">
-                  <span className="line-clamp-2 font-sans text-[13px] font-bold leading-snug">{n.title}</span>
-                  {n.source && <span className="mt-0.5 block truncate font-sans text-[11px] text-white/60">{n.source}</span>}
+                {/* Le titre s'affiche en entier : c'est l'image qui rétrécit si besoin */}
+                <span className="block shrink-0 px-2.5 pb-1.5 pt-1">
+                  <span className="block font-sans text-[11.5px] font-bold leading-tight">{n.title}</span>
+                  {n.source && <span className="mt-0.5 block truncate font-sans text-[10px] text-white/60">{n.source}</span>}
                 </span>
               </a>
             </li>
@@ -150,14 +152,15 @@ export async function Landing() {
                 </span>
               </span>
             </h1>
-            <FitLines lines={["La passion nous rassemble, les pronos nous départagent !"]} max={34} lineClassName={text} />
+            <FitLines lines={["La passion nous rassemble, les pronos nous départagent !"]} max={44} mobile={24} lineClassName={text} />
             <Buttons />
             {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
-            <FitLines
-              lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}
-              max={34}
-              className="pt-4 lg:pt-10"
-              lineClassName={text}
+            {/* Visuel fourni (texte manuscrit blanc + ballon, fond transparent) */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src="/landing/retrouve-competitions.png"
+              alt="Retrouve toutes les compétitions du Stade Rennais F.C. Prédis les scores… et un buteur !"
+              className="mx-auto w-full max-w-[40rem] pt-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] lg:mx-0 lg:pt-6"
             />
           </div>
           <LivePhone />
@@ -179,7 +182,8 @@ export async function Landing() {
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
-            max={36}
+            max={46}
+            mobile={24}
             className="text-center lg:col-start-2 lg:row-start-1 lg:text-left"
             lineClassName={`${text} leading-relaxed`}
           />
@@ -196,7 +200,9 @@ export async function Landing() {
             {/* Deux tableaux de 5 lignes de même hauteur */}
               <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
               <StandingsTable rows={standings} />
-              <NewsTiles items={articles} />
+              <div className="relative">
+                  <NewsTiles items={articles} />
+                </div>
             </div>
           </div>
         </div>
