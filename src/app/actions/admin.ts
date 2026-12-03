@@ -510,6 +510,20 @@ export async function setClubLogosModeAction(_: AdminState, form: FormData): Pro
   return { message: mode === "generic" ? "Logos factices affichés pour les clubs." : "Logos officiels affichés pour les clubs." };
 }
 
+/** Fond d'écran d'un thème (clair ou sombre) : motif breton ou pelouse. Le thème est porté par le bouton (« light:pelouse »). */
+export async function setWallpaperAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { WALLPAPER_SETTING } = await import("@/lib/wallpaper");
+  const [themeRaw, modeRaw] = (str(form, "mode") ?? "").split(":");
+  const theme = themeRaw === "dark" ? "dark" : "light";
+  const mode = modeRaw === "pelouse" ? "pelouse" : "motif";
+  const key = WALLPAPER_SETTING[theme];
+  await prisma.appSetting.upsert({ where: { key }, create: { key, value: mode }, update: { value: mode } });
+  await audit(admin.id, "WALLPAPER", "AppSetting", key, undefined, { theme, mode });
+  revalidatePath("/", "layout");
+  return { message: `Fond d’écran du thème ${theme === "dark" ? "sombre" : "clair"} : ${mode === "pelouse" ? "pelouse" : "motif breton"}.` };
+}
+
 /** Les deux couleurs du logo factice d'un club. */
 export async function saveClubColorsAction(_: AdminState, form: FormData): Promise<AdminState> {
   const admin = await requireAdmin();

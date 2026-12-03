@@ -14,6 +14,7 @@ const LINKS = [
   ["/admin/bareme", "Barème"],
   ["/admin/bonus", "Trésors du Terroir"],
   ["/admin/logos", "Logos"],
+  ["/admin/fond", "Fond d’écran"],
   ["/admin/messages", "Messages push"],
   ["/admin/simulation", "Simulation"],
 ] as const;
