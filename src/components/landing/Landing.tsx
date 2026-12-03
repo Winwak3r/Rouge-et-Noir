@@ -156,7 +156,7 @@ export async function Landing() {
               lines={["La passion nous rassemble, les pronos nous départagent !"]}
               mobileLines={["La passion nous rassemble,", "les pronos nous départagent !"]}
               max={120}
-              mobile={64}
+              mobile={30}
               lineClassName={text}
             />
             <Buttons />
@@ -166,7 +166,7 @@ export async function Landing() {
               lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}
               mobileLines={["Retrouve toutes les compétitions", "du Stade Rennais F.C.", "Prédis les scores…", "et un buteur !"]}
               max={120}
-              mobile={64}
+              mobile={30}
               className="pt-2 lg:pt-6"
               lineClassName={text}
               after={
@@ -196,7 +196,7 @@ export async function Landing() {
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
             mobileLines={["Crée tes ligues entre potes,", "avec tes collègues ou en famille.", "Impose-toi et montre qui est", "le meilleur supporter !"]}
             max={120}
-            mobile={64}
+            mobile={30}
             className="text-center lg:col-start-2 lg:row-start-1 lg:text-left"
             lineClassName={`${text} leading-relaxed`}
           />

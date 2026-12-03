@@ -42,11 +42,8 @@ export function FitLines({
       for (const s of spans) s.style.fontSize = "";
       return widest > avail ? Math.floor((limit * avail) / widest) - 0.5 : limit;
     };
-    const fit = () =>
-      setSize({
-        pc: fitGroup(el.querySelector<HTMLElement>("[data-group=pc]"), max),
-        mob: fitGroup(el.querySelector<HTMLElement>("[data-group=mob]"), mobile),
-      });
+    // Ordinateur seulement : sur téléphone, la taille suit la largeur de l'écran (CSS) et le texte peut passer à la ligne
+    const fit = () => setSize({ pc: fitGroup(el.querySelector<HTMLElement>("[data-group=pc]"), max), mob: mobile });
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
@@ -54,9 +51,9 @@ export function FitLines({
     return () => ro.disconnect();
   }, [max, mobile, lines, mobileLines]);
 
-  const group = (ls: string[], px: number) =>
+  const group = (ls: string[], fontSize: string | number, nowrap: boolean) =>
     ls.map((l, i) => (
-      <span key={l} data-fit className={`block whitespace-nowrap ${lineClassName}`} style={{ fontSize: px } as CSSProperties}>
+      <span key={l} data-fit className={`block ${nowrap ? "whitespace-nowrap" : ""} ${lineClassName}`} style={{ fontSize } as CSSProperties}>
         {l}
         {i === ls.length - 1 && after}
       </span>
@@ -65,10 +62,11 @@ export function FitLines({
   return (
     <div ref={box} className={className}>
       <div data-group="pc" className="hidden lg:block">
-        {group(lines, size.pc)}
+        {group(lines, size.pc, true)}
       </div>
       <div data-group="mob" className="lg:hidden">
-        {group(mobileLines ?? lines, size.mob)}
+        {/* Téléphone : taille proportionnelle à l'écran (entre 18 px et `mobile` px) */}
+        {group(mobileLines ?? lines, `clamp(18px, 5.6vw, ${size.mob}px)`, false)}
       </div>
     </div>
   );
