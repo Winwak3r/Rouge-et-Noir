@@ -138,7 +138,7 @@ export async function Landing() {
       <style>{"body > header, header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #b00014 !important; }"}</style>
 
       {/* ─── Page 1 : le jeu ─── */}
-      <section className="relative flex min-h-[100svh] flex-col px-6 pb-14 pt-6 lg:pb-0 lg:pt-8">
+      <section className="relative flex min-h-[100svh] flex-col px-6 pb-14 pt-6 lg:px-16 lg:pb-0 lg:pt-8 xl:px-24">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
         {/* Ordinateur : le téléphone commence au niveau de « Le jeu de pronos du » et son fondu s'achève pile en bas de la page */}
@@ -189,7 +189,7 @@ export async function Landing() {
       </section>
 
       {/* ─── Page 2 : les ligues et l'actu SRFC ─── */}
-      <section id="ligues" className="flex min-h-[100svh] items-center px-6 py-16">
+      <section id="ligues" className="flex min-h-[100svh] items-center px-6 py-16 lg:px-16 xl:px-24">
         {/* Téléphone : texte, téléphone puis actu · ordinateur : téléphone à gauche, texte et actu à droite */}
         <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines

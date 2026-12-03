@@ -42,7 +42,9 @@ export function FitLines({
       const avail = group.clientWidth;
       const widest = Math.max(...spans.map((s) => s.scrollWidth));
       spans.forEach((s, i) => (s.style.fontSize = prev[i]));
-      return widest > avail ? Math.floor((limit * avail) / widest) - 0.5 : limit;
+      // Ordinateur : 90 % de la largeur disponible (un peu d'air avant le téléphone)
+      const target = avail * 0.9;
+      return widest > target ? Math.floor((limit * target) / widest) - 0.5 : limit;
     };
     // Ordinateur seulement : sur téléphone, la taille suit la largeur de l'écran (CSS) et le texte peut passer à la ligne
     const fit = () => setSize({ pc: fitGroup(el.querySelector<HTMLElement>("[data-group=pc]"), max), mob: mobile });
