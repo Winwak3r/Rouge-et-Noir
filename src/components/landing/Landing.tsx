@@ -100,14 +100,14 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
               >
                 {n.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.image} alt="" className="min-h-0 w-full flex-1 basis-0 object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={n.image} alt="" className="h-14 w-full shrink-0 object-cover" loading="lazy" referrerPolicy="no-referrer" />
                 ) : (
-                  <span aria-hidden className="min-h-0 flex-1 basis-0 bg-white/5" />
+                  <span aria-hidden className="h-14 w-full shrink-0 bg-white/5" />
                 )}
                 {/* Le titre s'affiche en entier : c'est l'image qui rétrécit si besoin */}
-                <span className="block shrink-0 px-2.5 pb-1.5 pt-1">
-                  <span className="block font-sans text-[11.5px] font-bold leading-tight">{n.title}</span>
-                  {n.source && <span className="mt-0.5 block truncate font-sans text-[10px] text-white/60">{n.source}</span>}
+                <span className="block min-h-0 flex-1 overflow-hidden px-2.5 pb-1.5 pt-1.5">
+                  <span className="block font-sans text-[13px] font-bold leading-snug">{n.title}</span>
+                  {n.source && <span className="mt-0.5 block truncate font-sans text-[11px] text-white/60">{n.source}</span>}
                 </span>
               </a>
             </li>
@@ -152,15 +152,27 @@ export async function Landing() {
                 </span>
               </span>
             </h1>
-            <FitLines lines={["La passion nous rassemble, les pronos nous départagent !"]} max={44} mobile={24} lineClassName={text} />
+            <FitLines
+              lines={["La passion nous rassemble, les pronos nous départagent !"]}
+              mobileLines={["La passion nous rassemble,", "les pronos nous départagent !"]}
+              max={44}
+              mobile={26}
+              lineClassName={text}
+            />
             <Buttons />
             {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
-            {/* Visuel fourni (texte manuscrit blanc + ballon, fond transparent) */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/landing/retrouve-competitions.png"
-              alt="Retrouve toutes les compétitions du Stade Rennais F.C. Prédis les scores… et un buteur !"
-              className="mx-auto w-full max-w-[40rem] pt-2 drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)] lg:mx-0 lg:pt-6"
+            {/* Même police et même taille que l'accroche ; le ballon (image fournie) au bout de la 2e ligne */}
+            <FitLines
+              lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}
+              mobileLines={["Retrouve toutes les compétitions", "du Stade Rennais F.C.", "Prédis les scores…", "et un buteur !"]}
+              max={44}
+              mobile={26}
+              className="pt-2 lg:pt-6"
+              lineClassName={text}
+              after={
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src="/landing/ballon.png" alt="" aria-hidden className="ml-3 inline-block h-[1.7em] w-auto align-middle" />
+              }
             />
           </div>
           <LivePhone />
@@ -182,8 +194,9 @@ export async function Landing() {
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
+            mobileLines={["Crée tes ligues entre potes,", "avec tes collègues ou en famille.", "Impose-toi et montre qui est", "le meilleur supporter !"]}
             max={46}
-            mobile={24}
+            mobile={26}
             className="text-center lg:col-start-2 lg:row-start-1 lg:text-left"
             lineClassName={`${text} leading-relaxed`}
           />

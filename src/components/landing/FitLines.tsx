@@ -1,63 +1,75 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 /**
- * Ordinateur (≥ 1024 px) : chaque ligne tient sur UNE ligne, toutes à la même taille, la plus grande possible
- * sans dépasser `max` pixels ni la largeur disponible (recalculée au redimensionnement et au chargement des polices).
- * Téléphone et tablette : taille fixe `mobile`, et le texte peut passer à la ligne.
+ * Lignes de texte qui tiennent chacune sur UNE ligne, toutes à la même taille : la plus grande possible sans
+ * dépasser `max` (ordinateur) ou `mobile` (téléphone / tablette) pixels ni la largeur disponible.
+ * `mobileLines` : découpage propre au téléphone (sinon le même que sur ordinateur).
+ * `after` : élément posé au bout de la dernière ligne (ex. le ballon), à l'échelle du texte.
+ * Taille recalculée au redimensionnement et au chargement des polices.
  */
 export function FitLines({
   lines,
+  mobileLines,
   max,
-  mobile = 22,
+  mobile = 26,
+  after,
   className = "",
   lineClassName = "",
 }: {
   lines: string[];
+  mobileLines?: string[];
   max: number;
   mobile?: number;
+  after?: ReactNode;
   className?: string;
   lineClassName?: string;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState(max);
-
+  const [size, setSize] = useState({ pc: max, mob: mobile });
 
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const fit = () => {
-      if (window.innerWidth < 1024) return; // téléphone / tablette : taille fixe en CSS
-      const spans = Array.from(el.querySelectorAll<HTMLSpanElement>("[data-fit]"));
-      if (!spans.length) return;
-      // Mesure à la taille maximale, puis réduction commune pour que la ligne la plus longue tienne
-      for (const s of spans) s.style.fontSize = `${max}px`;
-      const avail = el.clientWidth;
+    // Taille commune d'un groupe de lignes (les spans `data-fit` du groupe visible)
+    const fitGroup = (group: HTMLElement | null, limit: number) => {
+      const spans = Array.from(group?.querySelectorAll<HTMLSpanElement>("[data-fit]") ?? []);
+      if (!group || !spans.length || group.clientWidth === 0) return limit;
+      for (const s of spans) s.style.fontSize = `${limit}px`;
+      const avail = group.clientWidth;
       const widest = Math.max(...spans.map((s) => s.scrollWidth));
-      const next = widest > avail ? Math.floor((max * avail) / widest) - 0.5 : max;
       for (const s of spans) s.style.fontSize = "";
-      setSize(next);
+      return widest > avail ? Math.floor((limit * avail) / widest) - 0.5 : limit;
     };
+    const fit = () =>
+      setSize({
+        pc: fitGroup(el.querySelector<HTMLElement>("[data-group=pc]"), max),
+        mob: fitGroup(el.querySelector<HTMLElement>("[data-group=mob]"), mobile),
+      });
     fit();
     const ro = new ResizeObserver(fit);
     ro.observe(el);
     document.fonts?.ready.then(fit).catch(() => {});
     return () => ro.disconnect();
-  }, [max, lines]);
+  }, [max, mobile, lines, mobileLines]);
+
+  const group = (ls: string[], px: number) =>
+    ls.map((l, i) => (
+      <span key={l} data-fit className={`block whitespace-nowrap ${lineClassName}`} style={{ fontSize: px } as CSSProperties}>
+        {l}
+        {i === ls.length - 1 && after}
+      </span>
+    ));
 
   return (
     <div ref={box} className={className}>
-      {lines.map((l) => (
-        <span
-          key={l}
-          data-fit
-          className={`block text-[length:var(--fit-m)] lg:whitespace-nowrap lg:text-[length:var(--fit)] ${lineClassName}`}
-          style={{ "--fit": `${size}px`, "--fit-m": `${mobile}px` } as CSSProperties}
-        >
-          {l}
-        </span>
-      ))}
+      <div data-group="pc" className="hidden lg:block">
+        {group(lines, size.pc)}
+      </div>
+      <div data-group="mob" className="lg:hidden">
+        {group(mobileLines ?? lines, size.mob)}
+      </div>
     </div>
   );
 }
