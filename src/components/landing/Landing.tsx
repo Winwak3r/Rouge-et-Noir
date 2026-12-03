@@ -106,8 +106,8 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
                 )}
                 {/* Le titre s'affiche en entier : c'est l'image qui rétrécit si besoin */}
                 <span className="block min-h-0 flex-1 overflow-hidden px-2.5 pb-1.5 pt-1.5">
-                  <span className="block font-sans text-[13px] font-bold leading-snug">{n.title}</span>
-                  {n.source && <span className="mt-0.5 block truncate font-sans text-[11px] text-white/60">{n.source}</span>}
+                  <span className="block font-sans text-xs font-bold leading-snug">{n.title}</span>
+                  {n.source && <span className="mt-0.5 block truncate font-sans text-[10px] text-white/60">{n.source}</span>}
                 </span>
               </a>
             </li>
@@ -157,6 +157,7 @@ export async function Landing() {
               mobileLines={["La passion nous rassemble,", "les pronos nous départagent !"]}
               max={120}
               mobile={30}
+              className="lg:-mt-3"
               lineClassName={text}
             />
             <Buttons />
