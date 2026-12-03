@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { LeaguesPhone, LivePhone } from "./SitePreview";
+import { FitLines } from "./FitLines";
 import { distinctNews, fetchNews, type NewsItem } from "@/lib/news";
 import { fetchStandings, type StandingRow } from "@/lib/providers/espn-standings";
 
@@ -44,7 +45,7 @@ async function loadStandings(): Promise<StandingRow[] | null> {
 }
 
 // Tableaux de « L'actu SRFC » : sans fond, séparés par des filets blancs épais ; textes en gras italique
-const rowLine = "border-t-[3px] border-white";
+const rowLine = "border-t border-white/90";
 
 // Même hauteur de cellule dans les deux tableaux (5 lignes chacun)
 const cell = "h-[3.9rem]";
@@ -55,7 +56,7 @@ function StandingsTable({ rows }: { rows: StandingRow[] | null }) {
     <div className="flex h-full flex-col text-white">
       <p className={caption}>Classement Ligue 1</p>
       {rows ? (
-        <ol className="border-b-[3px] border-white">
+        <ol className="border-b border-white/90">
           {rows.map((r) => {
             const us = r.teamId === RENNES_ID;
             return (
@@ -71,7 +72,7 @@ function StandingsTable({ rows }: { rows: StandingRow[] | null }) {
           })}
         </ol>
       ) : (
-        <p className={`${rowLine} flex flex-1 items-center justify-center border-b-[3px] px-2 py-6 text-center font-sans font-bold italic text-white/80`}>
+        <p className={`${rowLine} flex flex-1 items-center justify-center border-b border-white/90 px-2 py-6 text-center font-sans font-bold italic text-white/80`}>
           Classement indisponible pour le moment.
         </p>
       )}
@@ -81,34 +82,39 @@ function StandingsTable({ rows }: { rows: StandingRow[] | null }) {
 
 const ago = (d: Date | null) => (d ? d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", timeZone: "Europe/Paris" }) : null);
 
-function NewsTable({ items }: { items: NewsItem[] | null }) {
+/** 4 actus en tuiles transparentes (2 × 2) aux bords arrondis : photo, titre, source. Même hauteur que le classement. */
+function NewsTiles({ items }: { items: NewsItem[] | null }) {
   return (
-    <div className="flex h-full flex-col border-b-[3px] border-white text-white">
+    <div className="flex h-full flex-col text-white">
       <p className={caption}>Articles de presse</p>
       {items && items.length > 0 ? (
-        <ul>
+        <ul className="grid min-h-[20rem] flex-1 grid-cols-2 grid-rows-2 gap-3 md:min-h-0">
           {items.map((n) => (
-            <li key={n.link} className={`flex ${cell} ${rowLine}`}>
+            <li key={n.link} className="min-h-0">
               <a
                 href={n.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex w-full items-center gap-3 px-2 text-left transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-white"
+                className="flex h-full flex-col overflow-hidden rounded-2xl bg-white/[0.07] ring-1 ring-white/25 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
               >
-                {n.image && (
+                {n.image ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.image} alt="" className="h-12 w-[4.5rem] shrink-0 rounded-md object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                  <img src={n.image} alt="" className="min-h-0 w-full flex-1 object-cover" loading="lazy" referrerPolicy="no-referrer" />
+                ) : (
+                  <span aria-hidden className="flex-1 bg-white/5" />
                 )}
-                <span className="min-w-0">
-                  <span className="line-clamp-2 font-sans text-sm font-bold leading-snug">{n.title}</span>
-                  <span className="mt-0.5 block font-sans text-[11px] italic text-white/60">{[n.source, ago(n.date)].filter(Boolean).join(" · ")}</span>
+                <span className="block px-3 pb-2 pt-1.5">
+                  <span className="line-clamp-2 font-sans text-[13px] font-bold leading-snug">{n.title}</span>
+                  {n.source && <span className="mt-0.5 block truncate font-sans text-[11px] text-white/60">{n.source}</span>}
                 </span>
               </a>
             </li>
           ))}
         </ul>
       ) : (
-        <p className={`${rowLine} flex flex-1 items-center px-2 py-6 text-left font-sans font-bold italic text-white/80`}>Pas d’actualité disponible pour le moment.</p>
+        <p className="flex flex-1 items-center justify-center rounded-2xl px-2 py-6 text-center font-sans font-bold italic text-white/80 ring-1 ring-white/25">
+          Pas d’actualité disponible pour le moment.
+        </p>
       )}
     </div>
   );
@@ -117,11 +123,11 @@ function NewsTable({ items }: { items: NewsItem[] | null }) {
 /**
  * Accueil des visiteurs sans compte : deux « pages » plein écran sur le fond rouge & noir animé.
  * 1. Le jeu (titre, accroche, boutons, téléphone : un match en direct et les points des joueurs).
- * 2. Les ligues (téléphone « Mes Ligues ») et l'actu SRFC : vrai classement de Ligue 1 et 4 articles de presse.
+ * 2. Les ligues (téléphone « Mes Ligues ») et l'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
  */
 export async function Landing() {
   const [standings, news] = await Promise.all([loadStandings(), fetchNews().catch(() => null)]);
-  const articles = news ? distinctNews(news, 5) : null;
+  const articles = news ? distinctNews(news, 4) : null;
 
   return (
     // Pleine largeur, au-delà de la colonne centrale du site
@@ -132,7 +138,7 @@ export async function Landing() {
       {/* ─── Page 1 : le jeu ─── */}
       <section className="relative flex min-h-[100svh] flex-col px-6 pb-14 pt-6 lg:pb-0 lg:pt-8">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[34rem]" />
+        <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
         {/* Ordinateur : le téléphone commence au niveau de « Le jeu de pronos du » et son fondu s'achève pile en bas de la page */}
         <div className="mx-auto mt-6 grid w-full max-w-6xl flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
           <div className="space-y-6 text-center lg:min-h-[513px] lg:self-end lg:pb-16 lg:text-left">
@@ -144,14 +150,15 @@ export async function Landing() {
                 </span>
               </span>
             </h1>
-            <p className={`${text} text-xl sm:text-2xl lg:text-[1.7rem]`}>La passion nous rassemble, les pronos nous départagent !</p>
+            <FitLines lines={["La passion nous rassemble, les pronos nous départagent !"]} max={34} lineClassName={text} />
             <Buttons />
             {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
-            <p className={`${text} pt-4 text-lg sm:text-2xl lg:pt-10 lg:text-[1.7rem]`}>
-              Retrouve toutes les compétitions du Stade Rennais F.C.
-              <br />
-              Prédis les scores… et un buteur !
-            </p>
+            <FitLines
+              lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}
+              max={34}
+              className="pt-4 lg:pt-10"
+              lineClassName={text}
+            />
           </div>
           <LivePhone />
         </div>
@@ -170,12 +177,12 @@ export async function Landing() {
       <section id="ligues" className="flex min-h-[100svh] items-center px-6 py-16">
         {/* Téléphone : texte, téléphone puis actu · ordinateur : téléphone à gauche, texte et actu à droite */}
         <div className="mx-auto grid w-full max-w-6xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
-          <p className={`${text} text-center text-xl sm:text-2xl lg:col-start-2 lg:row-start-1 lg:text-left lg:text-[1.9rem] lg:leading-relaxed`}>
-            Crée tes ligues entre potes, avec tes collègues
-            <br className="hidden lg:block" /> ou en famille.
-            <br />
-            Impose-toi et montre qui est le meilleur supporter !
-          </p>
+          <FitLines
+            lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
+            max={36}
+            className="text-center lg:col-start-2 lg:row-start-1 lg:text-left"
+            lineClassName={`${text} leading-relaxed`}
+          />
           <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <LeaguesPhone />
           </div>
@@ -187,9 +194,9 @@ export async function Landing() {
               </span>
             </h2>
             {/* Deux tableaux de 5 lignes de même hauteur */}
-              <div className="grid items-start gap-8 md:grid-cols-2 md:gap-10">
+              <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
               <StandingsTable rows={standings} />
-              <NewsTable items={articles} />
+              <NewsTiles items={articles} />
             </div>
           </div>
         </div>
