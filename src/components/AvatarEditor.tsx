@@ -75,10 +75,30 @@ export function AvatarEditor(props: { userId: string; pseudo: string; at: number
 
   return (
     <div className="flex flex-wrap items-center gap-4">
-      <Avatar userId={props.userId} pseudo={props.pseudo} at={current} size={72} />
+      {/* Ordinateur : la photo elle-même est le bouton ; au survol, voile sombre + appareil photo + « Modifier l'image » */}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => input.current?.click()}
+        aria-label="Modifier l’image"
+        className="group relative hidden shrink-0 overflow-hidden rounded-full lg:block"
+      >
+        <Avatar userId={props.userId} pseudo={props.pseudo} at={current} size={72} />
+        <span className="absolute inset-0 flex flex-col items-center justify-center gap-0.5 rounded-full bg-black/60 text-[9px] font-bold uppercase leading-tight text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100 group-focus-visible:opacity-100">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+            <circle cx="12" cy="13" r="3.5" />
+          </svg>
+          {busy ? "Envoi…" : "Modifier l’image"}
+        </span>
+      </button>
+      <span className="lg:hidden">
+        <Avatar userId={props.userId} pseudo={props.pseudo} at={current} size={72} />
+      </span>
       <div className="space-y-2">
         <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-secondary px-3 py-1.5">
+          {/* Téléphone : bouton classique (pas de survol au doigt) */}
+          <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-secondary px-3 py-1.5 lg:hidden">
             {busy ? "Envoi…" : current ? "Changer la photo" : "Ajouter une photo"}
           </button>
           {current && (

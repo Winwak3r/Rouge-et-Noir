@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SettingsPanels } from "@/components/SettingsPanels";
 import { playerStats } from "@/lib/player-stats";
 import { StatTiles } from "@/components/profile/StatTiles";
 import type { Metadata } from "next";
@@ -36,7 +37,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <div className="flex items-center gap-4">
           <Avatar userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} size={56} />
           <div>
-          <PageTitle className="page-title">{user.pseudo}</PageTitle>
+          <PageTitle className="page-title text-rouge">{user.pseudo}</PageTitle>
           <p className="mt-1 text-sm text-neutral-600">
             {user.email} · inscrit depuis le {formatDate(user.createdAt)}
             {user.role === "ADMIN" && " · administrateur"}
@@ -83,33 +84,33 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <AvatarEditor userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} />
       </section>
 
-      <section className="card max-w-md">
-        <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-wide">Notifications</h2>
-        <div className="space-y-5">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Sur cet appareil</p>
-            <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY?.trim() || null} />
-          </div>
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Je veux être prévenu</p>
-            <PushPrefsForm live={user.pushLive} prematch={user.pushPrematch} />
-          </div>
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Par e-mail</p>
-            <EmailRemindersForm enabled={user.emailReminders} verified={Boolean(user.emailVerifiedAt)} />
-          </div>
-        </div>
-      </section>
-
-      <section className="card max-w-md">
-        <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-wide">Adresse e-mail</h2>
-        <ChangeEmailForm current={user.email} />
-      </section>
-
-      <section className="card max-w-md">
-        <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-wide">Changer de mot de passe</h2>
-        <ChangePasswordForm />
-      </section>
+      {/* Réglages repliables : un bouton par rubrique, le contenu s'ouvre au clic */}
+      <SettingsPanels
+        sections={[
+          {
+            id: "notifications",
+            title: "Notifications",
+            content: (
+              <div className="space-y-5">
+                <div>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Sur cet appareil</p>
+                  <PushToggle publicKey={process.env.VAPID_PUBLIC_KEY?.trim() || null} />
+                </div>
+                <div>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Je veux être prévenu</p>
+                  <PushPrefsForm live={user.pushLive} prematch={user.pushPrematch} />
+                </div>
+                <div>
+                  <p className="mb-2 text-xs font-bold uppercase tracking-wide text-neutral-500">Par e-mail</p>
+                  <EmailRemindersForm enabled={user.emailReminders} verified={Boolean(user.emailVerifiedAt)} />
+                </div>
+              </div>
+            ),
+          },
+          { id: "email", title: "Adresse e-mail", content: <ChangeEmailForm current={user.email} /> },
+          { id: "password", title: "Changer de mot de passe", content: <ChangePasswordForm /> },
+        ]}
+      />
     </div>
   );
 }

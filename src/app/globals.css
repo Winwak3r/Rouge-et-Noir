@@ -611,3 +611,39 @@ body::before {
 /* Défilement horizontal sans barre visible (carrousel des ligues sur téléphone) */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* « Mon compte » : rubriques repliables (Notifications, Adresse e-mail, Mot de passe) */
+.settings-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 350ms ease, visibility 0s linear 350ms;
+}
+.settings-panel[data-open] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition: grid-template-rows 350ms ease, visibility 0s;
+}
+@media (min-width: 1024px) {
+  /* Boutons sur des lignes à leur hauteur ; une dernière ligne extensible absorbe la hauteur du panneau */
+  .settings-panels { grid-template-rows: repeat(var(--rows), auto) 1fr; }
+  .settings-panels > div > button { grid-row: var(--row); }
+  /* Ordinateur : panneau à droite des boutons, largeur fixe de la colonne ; ouverture en largeur (1) puis en hauteur (2),
+     fermeture dans l'ordre inverse */
+  .settings-panel {
+    grid-column: 2;
+    grid-row: 1 / -1;
+    align-self: start;
+    grid-template-rows: minmax(3.4rem, 0fr);
+    clip-path: inset(0 100% 0 0 round 0.75rem);
+    transition: grid-template-rows 320ms ease, clip-path 280ms ease 320ms, visibility 0s linear 600ms;
+  }
+  .settings-panel[data-open] {
+    grid-template-rows: minmax(3.4rem, 1fr);
+    clip-path: inset(0 0 0 0 round 0.75rem);
+    transition: clip-path 280ms ease, grid-template-rows 380ms ease 280ms, visibility 0s;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel, .settings-panel[data-open] { transition: none; }
+}
