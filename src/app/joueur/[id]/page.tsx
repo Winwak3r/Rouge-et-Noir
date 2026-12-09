@@ -8,9 +8,7 @@ import { ProfileLeagues, type ProfileLeagueRow } from "@/components/profile/Prof
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
-import { generalPlayers } from "@/lib/leagues";
-import { GENERAL_KEY, GENERAL_NAME } from "@/lib/league-rules";
-import { leagueStanding } from "@/lib/player-profile";
+import { playerLeagueRows } from "@/lib/player-profile";
 import { playerStats } from "@/lib/player-stats";
 import { StatTiles } from "@/components/profile/StatTiles";
 import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
@@ -37,7 +35,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   });
   if (!u || !u.isActive) notFound();
 
-  const [memberships, general, stats, season, quotas] = await Promise.all([
+  const [memberships, stats, season, quotas] = await Promise.all([
     prisma.leagueMember.findMany({
       where: { userId: u.id, isActive: true },
       orderBy: { joinedAt: "asc" },
@@ -54,41 +52,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
         },
       },
     }),
-    generalPlayers(),
     playerStats(u.id),
     prisma.season.findFirst({ where: { isCurrent: true }, select: { id: true } }),
     bonusQuotas(),
   ]);
 
   // Ligues : Général R&N d'abord, puis les ligues du joueur dans l'ordre où il les a rejointes
-  const leagueRows: ProfileLeagueRow[] = await Promise.all([
-    ...(general.has(u.id)
-      ? [
-          leagueStanding(u.id, { memberIds: general, since: null, competitions: null, leagueId: null }).then((s) => ({
-            key: GENERAL_KEY,
-            name: GENERAL_NAME,
-            general: true,
-            imageAt: null,
-            ...s,
-          })),
-        ]
-      : []),
-    ...memberships.map((m) =>
-      leagueStanding(u.id, {
-        memberIds: new Set(m.league.members.map((x) => x.userId)),
-        since: m.league.createdAt,
-        competitions: m.league.competitions,
-        leagueId: m.league.id,
-      }).then((s) => ({
-        key: m.league.id,
-        name: m.league.name,
-        general: false,
-        imageAt: m.league.imageUpdatedAt?.getTime() ?? null,
-        ...s,
-      })),
-    ),
-  ]);
-
+  const leagueRows: ProfileLeagueRow[] = await playerLeagueRows(u.id);
 
   // Trésors du Terroir restants, ligue par ligue (saison en cours)
   const stocks = season

@@ -57,3 +57,66 @@ export async function leagueStanding(
     history,
   };
 }
+
+/** Une ligne de « Les classements » : Général R&N ou ligue privée, avec la position et l'évolution du joueur. */
+export interface PlayerLeagueRow extends LeagueStanding {
+  key: string;
+  name: string;
+  general: boolean;
+  imageAt: number | null;
+}
+
+/**
+ * Positions d'un joueur dans toutes ses ligues (profil public et « Mon profil ») :
+ * Général R&N d'abord, puis ses ligues dans l'ordre où il les a rejointes.
+ */
+export async function playerLeagueRows(userId: string): Promise<PlayerLeagueRow[]> {
+  const { generalPlayers } = await import("@/lib/leagues");
+  const { GENERAL_KEY, GENERAL_NAME } = await import("@/lib/league-rules");
+  const [memberships, general] = await Promise.all([
+    prisma.leagueMember.findMany({
+      where: { userId, isActive: true },
+      orderBy: { joinedAt: "asc" },
+      select: {
+        league: {
+          select: {
+            id: true,
+            name: true,
+            imageUpdatedAt: true,
+            createdAt: true,
+            competitions: true,
+            members: { where: { isActive: true, user: { isActive: true } }, select: { userId: true } },
+          },
+        },
+      },
+    }),
+    generalPlayers(),
+  ]);
+  return Promise.all([
+    ...(general.has(userId)
+      ? [
+          leagueStanding(userId, { memberIds: general, since: null, competitions: null, leagueId: null }).then((s) => ({
+            key: GENERAL_KEY,
+            name: GENERAL_NAME,
+            general: true,
+            imageAt: null,
+            ...s,
+          })),
+        ]
+      : []),
+    ...memberships.map((m) =>
+      leagueStanding(userId, {
+        memberIds: new Set(m.league.members.map((x) => x.userId)),
+        since: m.league.createdAt,
+        competitions: m.league.competitions,
+        leagueId: m.league.id,
+      }).then((s) => ({
+        key: m.league.id,
+        name: m.league.name,
+        general: false,
+        imageAt: m.league.imageUpdatedAt?.getTime() ?? null,
+        ...s,
+      })),
+    ),
+  ]);
+}

@@ -11,7 +11,8 @@ import { EmailRemindersForm, PushPrefsForm } from "@/components/AccountForms";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
 import { Avatar } from "@/components/Avatar";
-import { ProfileStats } from "@/components/ProfileStats";
+import { ProfileLeagues } from "@/components/profile/ProfileLeagues";
+import { playerLeagueRows } from "@/lib/player-profile";
 import { SeasonHistory } from "@/components/SeasonHistory";
 import { prisma } from "@/lib/db";
 import { activeLeagueScope } from "@/lib/leagues";
@@ -25,6 +26,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const { email: emailChanged } = await searchParams;
   const scope = await activeLeagueScope(user);
   const memberIds = scope?.memberIds ?? null;
+  const leagueRows = await playerLeagueRows(user.id);
   return (
     <div className="space-y-8">
       {emailChanged === "ok" && (
@@ -58,7 +60,15 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </form>
       </div>
 
-      <ProfileStats userId={user.id} memberIds={memberIds} since={scope?.since} competitions={scope?.competitions} leagueId={scope && !scope.general ? scope.leagueId : null} showMissing={false} />
+      {/* Mes classements : toutes mes ligues (position, points, évolution), comme sur le profil public */}
+      <section aria-label="Les classements" className="space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les classements</h2>
+        {leagueRows.length > 0 ? (
+          <ProfileLeagues rows={leagueRows} />
+        ) : (
+          <p className="card text-sm text-neutral-600">Tu ne fais partie d’aucune ligue pour l’instant.</p>
+        )}
+      </section>
 
       {/* Mêmes statistiques que sur le profil public (nombre et part des matchs à pronostiquer) */}
       <section aria-label="Les statistiques" className="space-y-3">
