@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Avatar } from "@/components/Avatar";
-import { BonusIcon } from "@/components/BonusIcon";
-import { LeagueAvatar } from "@/components/LeagueAvatar";
 import { PageTitle } from "@/components/PageTitle";
 import { ProfileLeagues, type ProfileLeagueRow } from "@/components/profile/ProfileLeagues";
 import { prisma } from "@/lib/db";
@@ -11,8 +9,7 @@ import { formatDate } from "@/lib/dates";
 import { playerLeagueRows } from "@/lib/player-profile";
 import { playerStats } from "@/lib/player-stats";
 import { StatTiles } from "@/components/profile/StatTiles";
-import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
-import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
+import { PlayerTreasures } from "@/components/profile/PlayerTreasures";
 
 export const dynamic = "force-dynamic";
 
@@ -35,35 +32,11 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   });
   if (!u || !u.isActive) notFound();
 
-  const [memberships, stats, season, quotas] = await Promise.all([
-    prisma.leagueMember.findMany({
-      where: { userId: u.id, isActive: true },
-      orderBy: { joinedAt: "asc" },
-      include: {
-        league: {
-          select: {
-            id: true,
-            name: true,
-            imageUpdatedAt: true,
-            createdAt: true,
-            competitions: true,
-            members: { where: { isActive: true, user: { isActive: true } }, select: { userId: true } },
-          },
-        },
-      },
-    }),
-    playerStats(u.id),
-    prisma.season.findFirst({ where: { isCurrent: true }, select: { id: true } }),
-    bonusQuotas(),
-  ]);
+  const stats = await playerStats(u.id);
 
   // Ligues : Général R&N d'abord, puis les ligues du joueur dans l'ordre où il les a rejointes
   const leagueRows: ProfileLeagueRow[] = await playerLeagueRows(u.id);
 
-  // Trésors du Terroir restants, ligue par ligue (saison en cours)
-  const stocks = season
-    ? await Promise.all(memberships.map(async (m) => ({ league: m.league, stock: await bonusStock(u.id, m.league.id, season.id) })))
-    : [];
 
   return (
     <div className="space-y-8">
@@ -99,37 +72,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       </section>
 
       {/* 4. Les Trésors du Terroir restants dans chaque ligue */}
-      {stocks.length > 0 && (
-        <section aria-label="Les Trésors du Terroir" className="space-y-3">
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les Trésors du Terroir</h2>
-          <div className="grid gap-3 sm:grid-cols-3">
-            {BONUS_KINDS.map((k) => (
-              <div key={k} className="card space-y-3">
-                <div className="flex items-center gap-3">
-                  <BonusIcon kind={k} size={48} />
-                  <p className="font-display text-lg font-bold uppercase leading-tight">{BONUS_INFO[k].name}</p>
-                </div>
-                <ul className="space-y-1.5">
-                  {stocks.map(({ league, stock }) => {
-                    const left = stock[k];
-                    const total = Math.max(quotas[k], left);
-                    return (
-                      <li key={league.id} className="grid grid-cols-[auto_minmax(0,1fr)_6.75rem] items-center gap-2 text-sm">
-                        <LeagueAvatar leagueId={league.id} name={league.name} at={league.imageUpdatedAt?.getTime() ?? null} size={24} />
-                        <span className="min-w-0 flex-1 truncate">{league.name}</span>
-                        {/* Colonne de largeur fixe : « 1/2 restant » et « 2/2 restants » commencent au même endroit */}
-                        <span className={`whitespace-nowrap text-left font-semibold tabular-nums ${left > 0 ? "" : "text-neutral-400"}`}>
-                          {left}/{total} restant{left > 1 ? "s" : ""}
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
+      <PlayerTreasures userId={u.id} />
     </div>
   );
 }

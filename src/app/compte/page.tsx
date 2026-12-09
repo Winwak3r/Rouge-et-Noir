@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { PlayerTreasures } from "@/components/profile/PlayerTreasures";
 import { SettingsPanels } from "@/components/SettingsPanels";
 import { playerStats } from "@/lib/player-stats";
 import { StatTiles } from "@/components/profile/StatTiles";
@@ -70,6 +71,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           <p className="card text-sm text-neutral-600">Tu ne fais partie d’aucune ligue pour l’instant.</p>
         )}
       </section>
+
+      {/* Mes Trésors du Terroir, ligue par ligue (mêmes données que Mes Ligues et le profil public) */}
+      <PlayerTreasures userId={user.id} />
 
       {/* Mêmes statistiques que sur le profil public (nombre et part des matchs à pronostiquer) */}
       <section aria-label="Les statistiques" className="space-y-3">
