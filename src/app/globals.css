@@ -607,3 +607,7 @@ body::before {
   font-display: swap;
 }
 .font-block { font-family: "Berthold Block", var(--font-barlow), "Arial Narrow", sans-serif; font-weight: 700; }
+
+/* Défilement horizontal sans barre visible (carrousel des ligues sur téléphone) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }

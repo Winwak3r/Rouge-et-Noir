@@ -1,5 +1,6 @@
 "use client";
 
+import { LeagueCarousel } from "./LeagueCarousel";
 import { useRouter } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -280,16 +281,16 @@ export function LeagueHub(props: {
   const shownInfo = props.panels[shown]?.info ?? null;
   const appear = (visible: boolean) =>
     `transition-all ease-out ${visible ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-4 opacity-0"}`;
-  const n = props.views.length;
-  const mobileCols = n <= 1 ? "grid-cols-1" : n === 2 ? "grid-cols-2" : n === 3 ? "grid-cols-3" : "grid-cols-4";
 
   return (
     <div className="space-y-4">
       <div ref={barMark}>
-        {/* Mobile : tuiles compactes, toutes sur une ligne (jusqu'à 4) */}
-        <div role="tablist" aria-label="Ligue affichée" className={`grid gap-2 lg:hidden ${mobileCols}`}>
-          {props.views.map((v) => tile(v, "w-full max-w-[5.5rem] justify-self-center", false))}
-        </div>
+        {/* Mobile : carrousel horizontal, une ligue centrée à la fois (balayage + pastilles) */}
+        <LeagueCarousel
+          items={props.views.map((v) => ({ key: v.key, name: v.name, image: image(v), admin: props.adminKeys?.includes(v.key) }))}
+          selected={sel}
+          onSelect={choose}
+        />
 
         {/* Ordinateur : la ligue choisie en premier, ses infos juste à droite (même hauteur que la tuile),
             puis les autres ligues */}
