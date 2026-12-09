@@ -11,6 +11,8 @@ import { formatDate } from "@/lib/dates";
 import { generalPlayers } from "@/lib/leagues";
 import { GENERAL_KEY, GENERAL_NAME } from "@/lib/league-rules";
 import { leagueStanding } from "@/lib/player-profile";
+import { playerStats } from "@/lib/player-stats";
+import { StatTiles } from "@/components/profile/StatTiles";
 import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
@@ -35,7 +37,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   });
   if (!u || !u.isActive) notFound();
 
-  const [memberships, general, results, season, quotas] = await Promise.all([
+  const [memberships, general, stats, season, quotas] = await Promise.all([
     prisma.leagueMember.findMany({
       where: { userId: u.id, isActive: true },
       orderBy: { joinedAt: "asc" },
@@ -53,7 +55,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       },
     }),
     generalPlayers(),
-    prisma.predictionResult.findMany({ where: { userId: u.id }, select: { category: true, correctScorer: true } }),
+    playerStats(u.id),
     prisma.season.findFirst({ where: { isCurrent: true }, select: { id: true } }),
     bonusQuotas(),
   ]);
@@ -87,14 +89,6 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
     ),
   ]);
 
-  const count = (c: string) => results.filter((r) => r.category === c).length;
-  const stats = [
-    { label: "Score exact", value: count("EXACT") },
-    { label: "Bon écart", value: count("GOAL_DIFF") },
-    { label: "Bon résultat", value: count("OUTCOME") },
-    { label: "Buteur", value: results.filter((r) => r.correctScorer).length },
-    { label: "Prono manquant", value: count("MISSING") },
-  ];
 
   // Trésors du Terroir restants, ligue par ligue (saison en cours)
   const stocks = season
@@ -131,15 +125,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       {/* 3. Statistiques */}
       <section aria-label="Les statistiques" className="space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les statistiques</h2>
-        {/* Téléphone : Score exact sur toute la largeur, puis deux tuiles par ligne ; ordinateur : 5 tuiles sur une ligne */}
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-          {stats.map((s, i) => (
-            <div key={s.label} className={`card text-center ${i === 0 ? "col-span-2 lg:col-span-1" : ""}`}>
-              <p className="text-sm font-semibold text-neutral-500">{s.label}</p>
-              <p className="mt-1 font-display text-4xl font-bold tabular-nums">{s.value}</p>
-            </div>
-          ))}
-        </div>
+        <StatTiles stats={stats} />
       </section>
 
       {/* 4. Les Trésors du Terroir restants dans chaque ligue */}

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { playerStats } from "@/lib/player-stats";
+import { StatTiles } from "@/components/profile/StatTiles";
 import type { Metadata } from "next";
 import { logoutAction } from "@/app/actions/auth";
 import { AvatarEditor } from "@/components/AvatarEditor";
@@ -57,6 +59,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       </div>
 
       <ProfileStats userId={user.id} memberIds={memberIds} since={scope?.since} competitions={scope?.competitions} leagueId={scope && !scope.general ? scope.leagueId : null} showMissing={false} />
+
+      {/* Mêmes statistiques que sur le profil public (nombre et part des matchs à pronostiquer) */}
+      <section aria-label="Les statistiques" className="space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les statistiques</h2>
+        <StatTiles stats={await playerStats(user.id)} />
+      </section>
 
       <SeasonHistory userId={user.id} memberIds={memberIds} />
 
