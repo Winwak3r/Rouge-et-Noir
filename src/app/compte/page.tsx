@@ -33,13 +33,14 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       {emailChanged === "ok" && (
         <p role="status" className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">✓ Ta nouvelle adresse e-mail est confirmée.</p>
       )}
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div className="flex items-center gap-4">
+      {/* Ordinateur : identité à gauche, boutons à droite sur la ligne de l'adresse e-mail, sans dépasser la largeur des tuiles */}
+      <div className="flex flex-wrap items-end justify-between gap-4 lg:flex-nowrap">
+        <div className="flex min-w-0 items-center gap-4 lg:flex-1">
           {/* Photo de profil : crayon au survol (ordinateur), choix au clic (ordinateur et téléphone) */}
           <AvatarEditor userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} size={56} />
-          <div>
+          <div className="min-w-0">
           <PageTitle className="page-title text-rouge">{user.pseudo}</PageTitle>
-          <p className="mt-1 text-sm text-neutral-600">
+          <p className="mt-1 text-sm text-neutral-600 lg:truncate">
             {user.email} · inscrit depuis le {formatDate(user.createdAt)}
             {user.role === "ADMIN" && " · administrateur"}
           </p>
@@ -47,7 +48,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         </div>
         {/* Ordinateur : les trois boutons sur une ligne · téléphone : Administration et Revoir le didacticiel,
             puis Se déconnecter centré sur la 2e ligne, de même largeur */}
-        <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center">
+        <div className="grid w-full grid-cols-2 gap-2 lg:-mb-2 lg:flex lg:w-auto lg:shrink-0 lg:items-center">
           {user.role === "ADMIN" && (
             <Link href="/admin" className="btn-secondary w-full lg:w-auto">
               Administration
