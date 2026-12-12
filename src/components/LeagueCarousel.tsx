@@ -128,7 +128,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
         ref={track}
         role="tablist"
         aria-label="Ligue affichée"
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(23vw,6rem))] py-3"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(19vw,5rem))] py-3"
         onKeyDown={(e) => {
           // Clavier : flèches gauche / droite pour passer d'une ligue à l'autre
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -147,7 +147,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
             <div
               key={v.key}
               ref={(el) => void (el ? cards.current.set(v.key, el) : cards.current.delete(v.key))}
-              className="relative w-[46vw] max-w-[12rem] shrink-0 snap-center"
+              className="relative w-[38vw] max-w-[10rem] shrink-0 snap-center"
             >
               <button
                 type="button"

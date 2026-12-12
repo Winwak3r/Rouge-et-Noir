@@ -21,7 +21,7 @@ export function DescriptionField({ defaultValue = "" }: { defaultValue?: string 
         onChange={(e) => setV(e.target.value.slice(0, MAX))}
         maxLength={MAX}
         className="input"
-        placeholder="Ex. Rejoins le groupe de l’association « Bouge ta classe ! » du SRFC"
+        placeholder="Ex. Rejoins le groupe de l’association « Bouge ! Ta classe » du SRFC"
       />
       <span className={`mt-1 block text-right text-xs ${v.length >= MAX ? "text-orange-700" : "text-neutral-500"}`}>
         {v.length}/{MAX}

@@ -72,7 +72,7 @@ export function CreateLeagueForm({ onDone, logos }: { onDone?: () => void; logos
     <form action={submit} className="space-y-3">
       <label className="block text-sm">
         <span className="label">Nom de la ligue</span>
-        <input name="name" required minLength={3} maxLength={40} className="input" placeholder="Ex. Bouge ta classe !" />
+        <input name="name" required minLength={3} maxLength={40} className="input" placeholder="Ex. Bouge ! Ta classe" />
       </label>
       <DescriptionField />
       <CompetitionsField logos={logos} />
