@@ -297,6 +297,12 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
               <CompetitionBadge code={h.competition} logo={h.competitionLogo} className={open ? "ring-1 ring-white/60" : ""} />
               <span className={open ? "" : `font-medium ${TEXT[h.competition]}`}>{h.competitionLabel}</span>
               {h.score?.pens && <span>· {h.score.pens}</span>}
+              {/* Téléphone : main qui invite à glisser vers la gauche, à droite, à hauteur de la compétition (ne cache plus les bonus) */}
+              {pickers && (
+                <span aria-hidden className={`pointer-events-none -my-2 ml-auto shrink-0 sm:hidden ${open ? "text-white/70" : "text-neutral-500"}`}>
+                  <SwipeLeftIcon />
+                </span>
+              )}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <Team t={h.home} open={open} home />
@@ -341,10 +347,6 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
           {/* Ordinateur : petit bouton rond, calé dans le coin inférieur droit */}
           <span className="absolute bottom-1.5 right-1.5 z-10 hidden sm:block">
             <MatchPickersButton matchId={h.id} title={pickersTitle(h)} />
-          </span>
-          {/* Téléphone : main qui invite à glisser vers la gauche */}
-          <span aria-hidden className="pointer-events-none absolute bottom-1.5 right-2 z-10 text-neutral-500 sm:hidden">
-            <SwipeLeftIcon />
           </span>
         </>
       )}

@@ -45,21 +45,28 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </p>
           </div>
         </div>
-        {user.role === "ADMIN" && (
-          <Link href="/admin" className="btn-secondary">
-            Administration
-          </Link>
-        )}
-        <form action={replayTutorialAction}>
-          <button type="submit" className="btn-secondary">
-            Revoir le didacticiel
-          </button>
-        </form>
-        <form action={logoutAction}>
-          <button type="submit" className="btn-secondary">
-            Se déconnecter
-          </button>
-        </form>
+        {/* Ordinateur : les trois boutons sur une ligne · téléphone : Administration et Revoir le didacticiel,
+            puis Se déconnecter centré sur la 2e ligne, de même largeur */}
+        <div className="grid w-full grid-cols-2 gap-2 lg:flex lg:w-auto lg:items-center">
+          {user.role === "ADMIN" && (
+            <Link href="/admin" className="btn-secondary w-full lg:w-auto">
+              Administration
+            </Link>
+          )}
+          <form action={replayTutorialAction}>
+            <button type="submit" className="btn-secondary w-full lg:w-auto">
+              Revoir le didacticiel
+            </button>
+          </form>
+          <form
+            action={logoutAction}
+            className={user.role === "ADMIN" ? "col-span-2 w-[calc(50%-0.25rem)] justify-self-center lg:w-auto" : ""}
+          >
+            <button type="submit" className="btn-secondary w-full lg:w-auto">
+              Se déconnecter
+            </button>
+          </form>
+        </div>
       </div>
 
       {/* Mes classements : toutes mes ligues (position, points, évolution), comme sur le profil public */}

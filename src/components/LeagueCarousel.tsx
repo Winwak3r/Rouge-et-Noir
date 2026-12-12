@@ -39,26 +39,35 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
     first.current = false;
   }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Effet « manège » : chaque carte pivote selon sa distance au centre (calculée en continu pendant le balayage).
-  // Au centre : de face ; sur les côtés : tournée vers le centre, plus petite, un peu rapprochée et estompée.
+  // Effet « manège » : les cartes sont posées sur un cylindre vu de l'extérieur, qui tourne avec le balayage.
+  // Toutes tournent dans le même sens : la carte du centre est de face, celles des côtés s'éloignent
+  // en fuyant vers l'arrière (comme les chevaux d'un vrai manège).
   useEffect(() => {
     const el = track.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const ANGLE = 40; // degrés entre deux cartes voisines sur le cylindre
     let raf = 0;
     const paint = () => {
       raf = 0;
       const mid = el.scrollLeft + el.clientWidth / 2;
       for (const card of cards.current.values()) {
         const step = card.offsetWidth + 12; // largeur d'une carte + espace
-        const p = Math.max(-2, Math.min(2, (card.offsetLeft + card.offsetWidth / 2 - mid) / step));
-        const a = Math.min(Math.abs(p), 1.6);
+        const p = Math.max(-2.2, Math.min(2.2, (card.offsetLeft + card.offsetWidth / 2 - mid) / step));
         const inner = card.firstElementChild as HTMLElement | null;
         if (!inner) continue;
-        inner.style.transform = reduce
-          ? `scale(${1 - a * 0.08})`
-          : `perspective(700px) translateX(${-p * 16}%) translateZ(${-a * 70}px) rotateY(${-p * 42}deg)`;
-        inner.style.opacity = String(1 - a * 0.3);
+        const a = Math.abs(p);
+        if (reduce) {
+          inner.style.transform = `scale(${1 - Math.min(a, 1.5) * 0.08})`;
+        } else {
+          // position sur le cylindre de rayon R (R tel que deux cartes voisines restent à « step » l'une de l'autre)
+          const theta = (p * ANGLE * Math.PI) / 180;
+          const R = step / ((ANGLE * Math.PI) / 180);
+          const x = R * Math.sin(theta) - p * step; // décalage par rapport à la place réelle de la carte
+          const z = R * (Math.cos(theta) - 1); // recul vers l'arrière
+          inner.style.transform = `perspective(900px) translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${(p * ANGLE).toFixed(1)}deg)`;
+        }
+        inner.style.opacity = String(Math.max(0, 1 - a * 0.32));
         card.style.zIndex = String(10 - Math.round(a * 4));
       }
     };
