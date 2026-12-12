@@ -122,10 +122,13 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
 
   if (!show) return null;
   const done = t >= T_DONE;
-  const close = () => {
-    if (!done) return;
+  const dismiss = () => {
+    if (closing) return;
     setClosing(true);
     window.setTimeout(() => setShow(false), 450);
+  };
+  const close = () => {
+    if (done) dismiss();
   };
   const cols = nL <= 1 ? "grid-cols-1" : nL === 2 ? "grid-cols-2" : "grid-cols-3";
   const ptsColor = (n: number) => (n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : "text-white/70");
@@ -179,6 +182,24 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
         done ? "cursor-pointer" : ""
       }`}
     >
+      {/* Croix « Passer » : ferme l'animation à tout moment */}
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          dismiss();
+        }}
+        aria-label="Passer l’animation"
+        className="recap-skip group fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-30 inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-1.5 text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/20 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:pl-4"
+      >
+        <span className="hidden text-xs font-bold uppercase tracking-[0.18em] sm:inline">Passer</span>
+        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#b00014] shadow-md transition-transform duration-300 group-hover:rotate-90">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </span>
+      </button>
+
       {/* Sifflet de fin de match (sans son) : sifflet chromé en relief qui vibre, ondes sonores, « FIN DU MATCH ! » */}
       {t < T_PRONO && (
         <div className={`pointer-events-none fixed inset-0 z-10 flex flex-col items-center justify-center gap-[3vh] ${t >= T_SCORE ? "recap-whistle-out" : ""}`}>

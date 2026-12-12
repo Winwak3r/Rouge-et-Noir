@@ -647,3 +647,11 @@ body::before {
 @media (prefers-reduced-motion: reduce) {
   .settings-panel, .settings-panel[data-open] { transition: none; }
 }
+
+/* Croix « Passer » de l'animation de fin de match : arrive en douceur après une seconde */
+.recap-skip { animation: recap-skip-in 0.5s ease-out 0.8s both; }
+@keyframes recap-skip-in {
+  from { opacity: 0; transform: scale(0.6) rotate(-90deg); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .recap-skip { animation: none; } }

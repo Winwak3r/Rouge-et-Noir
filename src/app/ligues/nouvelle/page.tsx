@@ -1,3 +1,4 @@
+import { EditableTile } from "@/components/EditableTile";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CreateLeagueForm, JoinLeagueForm } from "@/components/LeagueForms";
@@ -48,16 +49,24 @@ export default async function NewLeaguePage() {
 
       {canAdd && (
         <div className="grid gap-4 md:grid-cols-2">
-          <section className="card space-y-2">
-            <h2 className={H}>Rejoindre une ligue</h2>
-            <p className="text-sm text-neutral-600">Saisis le code d’invitation que t’a donné l’administrateur de la ligue.</p>
-            <JoinLeagueForm />
-          </section>
-          <section id="creer" className="card space-y-2">
-            <h2 className={H}>Créer une ligue</h2>
-            <p className="text-sm text-neutral-600">Tu en deviens l’administrateur et tu invites tes amis, ta famille ou tes collègues.</p>
-            <CreateLeagueForm logos={logos} />
-          </section>
+          <EditableTile id="ligues.rejoindre" className="card space-y-2">
+            {(t) => (
+              <>
+                <h2 className={H}>{t.inline("title")}</h2>
+                {t.rich("body", "text-sm text-neutral-600")}
+                <JoinLeagueForm />
+              </>
+            )}
+          </EditableTile>
+          <EditableTile id="ligues.creer" htmlId="creer" className="card space-y-2">
+            {(t) => (
+              <>
+                <h2 className={H}>{t.inline("title")}</h2>
+                {t.rich("body", "text-sm text-neutral-600")}
+                <CreateLeagueForm logos={logos} />
+              </>
+            )}
+          </EditableTile>
         </div>
       )}
     </div>
