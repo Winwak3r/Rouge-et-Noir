@@ -12,6 +12,7 @@ export interface CarouselLeague {
 /**
  * Téléphone : carrousel horizontal des ligues. Une carte centrée à la fois, la suivante dépasse sur le côté ;
  * balayage natif (scroll-snap : fluide, inertie du navigateur), la carte centrée devient la ligue affichée.
+ * Effet « manège » : les cartes pivotent en 3D autour du centre pendant le balayage.
  * Pastilles de pagination sous le carrousel. Le défilement reste dans le carrousel (pas de la page).
  */
 export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselLeague[]; selected: string; onSelect: (key: string) => void }) {
@@ -37,6 +38,42 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
     center(selected, !first.current);
     first.current = false;
   }, [selected]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Effet « manège » : chaque carte pivote selon sa distance au centre (calculée en continu pendant le balayage).
+  // Au centre : de face ; sur les côtés : tournée vers le centre, plus petite, un peu rapprochée et estompée.
+  useEffect(() => {
+    const el = track.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let raf = 0;
+    const paint = () => {
+      raf = 0;
+      const mid = el.scrollLeft + el.clientWidth / 2;
+      for (const card of cards.current.values()) {
+        const step = card.offsetWidth + 12; // largeur d'une carte + espace
+        const p = Math.max(-2, Math.min(2, (card.offsetLeft + card.offsetWidth / 2 - mid) / step));
+        const a = Math.min(Math.abs(p), 1.6);
+        const inner = card.firstElementChild as HTMLElement | null;
+        if (!inner) continue;
+        inner.style.transform = reduce
+          ? `scale(${1 - a * 0.08})`
+          : `perspective(700px) translateX(${-p * 16}%) translateZ(${-a * 70}px) rotateY(${-p * 42}deg)`;
+        inner.style.opacity = String(1 - a * 0.3);
+        card.style.zIndex = String(10 - Math.round(a * 4));
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(paint);
+    };
+    paint();
+    el.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      el.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [items.length]);
 
   // Fin du balayage : la carte la plus proche du centre devient la ligue affichée
   useEffect(() => {
@@ -82,7 +119,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
         ref={track}
         role="tablist"
         aria-label="Ligue affichée"
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(23vw,6rem))] pb-1 pt-1"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(23vw,6rem))] py-3"
         onKeyDown={(e) => {
           // Clavier : flèches gauche / droite pour passer d'une ligue à l'autre
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -101,7 +138,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
             <div
               key={v.key}
               ref={(el) => void (el ? cards.current.set(v.key, el) : cards.current.delete(v.key))}
-              className="w-[46vw] max-w-[12rem] shrink-0 snap-center"
+              className="relative w-[46vw] max-w-[12rem] shrink-0 snap-center"
             >
               <button
                 type="button"
@@ -111,7 +148,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
                 tabIndex={on ? 0 : -1}
                 title={v.name}
                 onClick={() => (on ? undefined : onSelect(v.key))}
-                className={`group flex w-full flex-col items-center gap-1.5 transition-transform duration-300 ease-out ${on ? "scale-100" : "scale-[0.92] opacity-80"}`}
+                className="group flex w-full flex-col items-center gap-1.5 will-change-transform [transform-style:preserve-3d]"
               >
                 <span
                   className={`relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-[var(--color-surface)] transition-colors ${

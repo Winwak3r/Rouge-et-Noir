@@ -66,7 +66,7 @@ export default async function AdminHome() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="card">
+    <div className="card text-center">
       <p className="text-sm text-neutral-500">{label}</p>
       <p className="mt-1 font-display text-3xl font-bold">{value}</p>
     </div>

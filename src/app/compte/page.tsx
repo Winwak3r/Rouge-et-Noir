@@ -12,7 +12,6 @@ import { PushToggle } from "@/components/PushToggle";
 import { EmailRemindersForm, PushPrefsForm } from "@/components/AccountForms";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
-import { Avatar } from "@/components/Avatar";
 import { ProfileLeagues } from "@/components/profile/ProfileLeagues";
 import { playerLeagueRows } from "@/lib/player-profile";
 import { SeasonHistory } from "@/components/SeasonHistory";
@@ -36,7 +35,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       )}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div className="flex items-center gap-4">
-          <Avatar userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} size={56} />
+          {/* Photo de profil : crayon au survol (ordinateur), choix au clic (ordinateur et téléphone) */}
+          <AvatarEditor userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} size={56} />
           <div>
           <PageTitle className="page-title text-rouge">{user.pseudo}</PageTitle>
           <p className="mt-1 text-sm text-neutral-600">
@@ -72,21 +72,16 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         )}
       </section>
 
-      {/* Mes Trésors du Terroir, ligue par ligue (mêmes données que Mes Ligues et le profil public) */}
-      <PlayerTreasures userId={user.id} />
-
       {/* Mêmes statistiques que sur le profil public (nombre et part des matchs à pronostiquer) */}
       <section aria-label="Les statistiques" className="space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les statistiques</h2>
         <StatTiles stats={await playerStats(user.id)} />
       </section>
 
-      <SeasonHistory userId={user.id} memberIds={memberIds} />
+      {/* Mes Trésors du Terroir, ligue par ligue (mêmes données que Mes Ligues et le profil public) */}
+      <PlayerTreasures userId={user.id} />
 
-      <section className="card max-w-md">
-        <h2 className="mb-4 font-display text-xl font-bold uppercase tracking-wide">Photo de profil</h2>
-        <AvatarEditor userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} />
-      </section>
+      <SeasonHistory userId={user.id} memberIds={memberIds} />
 
       {/* Réglages repliables : un bouton par rubrique, le contenu s'ouvre au clic */}
       <SettingsPanels

@@ -87,6 +87,12 @@
   .card {
     @apply rounded-xl border border-neutral-200 bg-surface p-5 shadow-sm;
   }
+  /* Thème clair : tuiles un peu plus visibles sur le fond (bordure plus marquée, ombre plus présente).
+     Dans la couche « components » : les classes utilitaires (border-rouge…) gardent la priorité. */
+  :root:not([data-theme="dark"]) .card {
+    border-color: #d4d4d4;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06), 0 6px 16px -6px rgba(0, 0, 0, 0.16);
+  }
   .input {
     @apply w-full rounded-lg border border-neutral-300 bg-surface px-3 py-2 text-base text-neutral-900 transition-colors placeholder:text-neutral-400 focus:border-noir focus:outline-none focus:ring-2 focus:ring-noir/15;
   }
@@ -638,8 +644,10 @@ body::before {
     clip-path: inset(0 100% 0 0 round 0.75rem);
     transition: grid-template-rows 320ms ease, clip-path 280ms ease 320ms, visibility 0s linear 600ms;
   }
-  .settings-panel[data-open] {
+  .settings-panel[data-open],
+  .settings-panel[data-default] {
     grid-template-rows: minmax(3.4rem, 1fr);
+    visibility: visible;
     clip-path: inset(0 0 0 0 round 0.75rem);
     transition: clip-path 280ms ease, grid-template-rows 380ms ease 280ms, visibility 0s;
   }

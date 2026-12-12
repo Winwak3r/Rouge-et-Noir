@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 export interface SettingsSection {
   id: string;
@@ -14,6 +14,7 @@ export interface SettingsSection {
  * Téléphone : chaque rubrique s'ouvre en dessous de son bouton (plusieurs peuvent être ouvertes).
  * Ordinateur : boutons empilés à gauche ; la rubrique choisie s'ouvre à droite, d'abord en largeur puis en hauteur
  * (hauteur adaptée au contenu), une seule à la fois.
+ * Ordinateur, aucune rubrique choisie : Notifications est affichée par défaut (bouton inchangé).
  * Le contenu n'est rendu qu'une fois : formulaires et réglages existants inchangés.
  */
 export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
@@ -26,6 +27,18 @@ export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
       else next.add(id);
       return next;
     });
+
+  // Ordinateur : sans rubrique choisie, la première (Notifications) s'affiche à droite pour combler l'espace ;
+  // son bouton reste tel quel. Dès qu'une autre rubrique est choisie, elle prend sa place.
+  const [desktop, setDesktop] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const sync = () => setDesktop(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+  const fallback = open.size === 0 ? sections[0]?.id : undefined;
 
   return (
     <div
@@ -65,7 +78,8 @@ export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
             {/* Contenu : s'ouvre en hauteur (téléphone) ; à droite, en largeur puis en hauteur (ordinateur) */}
             <div id={`panel-${s.id}`} role="region" aria-label={s.title} className="settings-panel"
               data-open={on ? "" : undefined}
-              inert={!on}
+              data-default={s.id === fallback ? "" : undefined}
+              inert={!on && !(desktop && s.id === fallback)}
             >
               <div className="min-h-0 overflow-hidden">
                 <div className="card mt-0 lg:mt-0">{s.content}</div>
