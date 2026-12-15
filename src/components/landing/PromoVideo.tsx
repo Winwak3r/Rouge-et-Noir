@@ -9,13 +9,16 @@ const SOURCES = {
 
 /**
  * Clip de présentation (page visiteur) : version paysage sur ordinateur, version portrait sur téléphone.
- * Une seule des deux vidéos est chargée. Lecture automatique sans le son, en boucle, seulement quand
- * elle est à l'écran ; un bouton active ou coupe le son.
+ * Une seule des deux vidéos est chargée. Lecture automatique sans le son, une seule fois, quand elle
+ * arrive à l'écran (pause si on la quitte avant la fin) ; à la fin, un bouton « Revoir » la relance.
+ * Un bouton active ou coupe le son.
  */
 export function PromoVideo({ className = "" }: { className?: string }) {
   const video = useRef<HTMLVideoElement>(null);
   const [kind, setKind] = useState<"pc" | "mobile" | null>(null);
   const [muted, setMuted] = useState(true);
+  const [ended, setEnded] = useState(false);
+  const endedRef = useRef(false);
 
   // Choix de la version selon la largeur de l'écran
   useEffect(() => {
@@ -32,6 +35,7 @@ export function PromoVideo({ className = "" }: { className?: string }) {
     if (!v || !kind) return;
     const io = new IntersectionObserver(
       ([e]) => {
+        if (endedRef.current) return; // déjà vue en entier : pas de relance automatique
         if (e.isIntersecting) v.play().catch(() => undefined);
         else v.pause();
       },
@@ -40,6 +44,15 @@ export function PromoVideo({ className = "" }: { className?: string }) {
     io.observe(v);
     return () => io.disconnect();
   }, [kind]);
+
+  const replay = () => {
+    const v = video.current;
+    if (!v) return;
+    endedRef.current = false;
+    setEnded(false);
+    v.currentTime = 0;
+    v.play().catch(() => undefined);
+  };
 
   const toggleSound = () => {
     const v = video.current;
@@ -52,7 +65,7 @@ export function PromoVideo({ className = "" }: { className?: string }) {
   const s = kind ? SOURCES[kind] : null;
   return (
     <div
-      className={`relative mx-auto aspect-[9/16] w-full max-w-[22rem] overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-white/20 lg:aspect-video lg:max-w-none ${className}`}
+      className={`relative mx-auto aspect-[9/16] w-full max-w-[22rem] overflow-hidden rounded-2xl bg-black shadow-[0_20px_50px_rgba(0,0,0,0.5)] ring-1 ring-white/20 lg:aspect-video lg:max-w-[44rem] ${className}`}
     >
       {s && (
         <video
@@ -61,13 +74,33 @@ export function PromoVideo({ className = "" }: { className?: string }) {
           src={s.src}
           poster={s.poster}
           muted
-          loop
           playsInline
-          autoPlay
           preload="metadata"
+          onEnded={() => {
+            endedRef.current = true;
+            setEnded(true);
+          }}
           aria-label="Clip de présentation de Rouge & Noir"
           className="absolute inset-0 h-full w-full object-cover"
         />
+      )}
+      {/* Fin du clip : il reste sur sa dernière image, avec un bouton pour le revoir */}
+      {ended && (
+        <div className="absolute inset-0 flex items-center justify-center bg-black/35">
+          <button
+            type="button"
+            onClick={replay}
+            className="group inline-flex items-center gap-3 rounded-full bg-white py-2 pl-2 pr-5 font-bold uppercase tracking-[0.12em] text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.45)] transition-transform hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+          >
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-rouge text-white transition-transform duration-500 group-hover:-rotate-180">
+              <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M3 12a9 9 0 1 0 3-6.7" />
+                <path d="M3 4v5h5" />
+              </svg>
+            </span>
+            Revoir la vidéo
+          </button>
+        </div>
       )}
       <button
         type="button"

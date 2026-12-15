@@ -206,8 +206,17 @@ export async function Landing() {
             <LeaguesPhone />
           </div>
           {/* Clip : version paysage sur ordinateur, version portrait sur téléphone */}
-          <div className="lg:col-start-2 lg:row-start-2 lg:self-center">
+          {/* … et sous le clip, l'inscription (reste dans la 2e page) */}
+          <div className="space-y-6 lg:col-start-2 lg:row-start-2 lg:self-center">
             <PromoVideo />
+            <div className="flex justify-center">
+              <Link
+                href="/inscription"
+                className="inline-flex items-center justify-center rounded-xl bg-rouge px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-black/30 transition-transform hover:scale-[1.03] hover:bg-rouge-fonce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                Je m’inscris maintenant
+              </Link>
+            </div>
           </div>
         </div>
         <a
