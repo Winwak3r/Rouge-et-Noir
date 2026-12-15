@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { LeaguesPhone, LivePhone } from "./SitePreview";
 import { FitLines } from "./FitLines";
+import { PromoVideo } from "./PromoVideo";
 import { distinctNews, fetchNews, type NewsItem } from "@/lib/news";
 import { fetchStandings, type StandingRow } from "@/lib/providers/espn-standings";
 
@@ -123,9 +124,10 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
 }
 
 /**
- * Accueil des visiteurs sans compte : deux « pages » plein écran sur le fond rouge & noir animé.
+ * Accueil des visiteurs sans compte : trois « pages » plein écran sur le fond rouge & noir animé.
  * 1. Le jeu (titre, accroche, boutons, téléphone : un match en direct et les points des joueurs).
- * 2. Les ligues (téléphone « Mes Ligues ») et l'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
+ * 2. Les ligues (téléphone « Mes Ligues ») et le clip de présentation (paysage sur ordinateur, portrait sur téléphone).
+ * 3. L'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
  */
 export async function Landing() {
   const [standings, news] = await Promise.all([loadStandings(), fetchNews().catch(() => null)]);
@@ -188,9 +190,9 @@ export async function Landing() {
         </a>
       </section>
 
-      {/* ─── Page 2 : les ligues et l'actu SRFC ─── */}
-      <section id="ligues" className="flex items-center px-6 pb-16 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
-        {/* Téléphone : texte, téléphone puis actu · ordinateur : téléphone à gauche, texte et actu à droite */}
+      {/* ─── Page 2 : les ligues et le clip de présentation ─── */}
+      <section id="ligues" className="relative flex items-center px-6 pb-12 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
+        {/* Téléphone : texte, téléphone puis clip · ordinateur : téléphone à gauche, texte et clip à droite */}
         <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
@@ -203,19 +205,36 @@ export async function Landing() {
           <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
             <LeaguesPhone />
           </div>
-          <div className="lg:col-start-2 lg:row-start-2">
-            {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
-            <h2 className={`${display} mb-6 text-center`}>
-              <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-5xl leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl">
-                L’actu SRFC
-              </span>
-            </h2>
-            {/* Deux tableaux de 5 lignes de même hauteur */}
-              <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
-              <StandingsTable rows={standings} />
-              <div className="relative">
-                  <NewsTiles items={articles} />
-                </div>
+          {/* Clip : version paysage sur ordinateur, version portrait sur téléphone */}
+          <div className="lg:col-start-2 lg:row-start-2 lg:self-center">
+            <PromoVideo />
+          </div>
+        </div>
+        <a
+          href="#actu"
+          aria-label="Voir l’actu SRFC"
+          className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 animate-bounce text-white/60 hover:text-white lg:block"
+        >
+          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </a>
+      </section>
+
+      {/* ─── Page 3 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
+      <section id="actu" className="flex items-center px-6 pb-16 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
+        <div className="mx-auto w-full max-w-5xl">
+          {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
+          <h2 className={`${display} mb-8 text-center`}>
+            <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-5xl leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
+              L’actu SRFC
+            </span>
+          </h2>
+          {/* Deux tableaux de 5 lignes de même hauteur */}
+          <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
+            <StandingsTable rows={standings} />
+            <div className="relative">
+              <NewsTiles items={articles} />
             </div>
           </div>
         </div>
