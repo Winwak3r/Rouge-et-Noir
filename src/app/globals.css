@@ -684,3 +684,48 @@ body::before {
   100% { box-shadow: inset 0 0 0 2px transparent; }
 }
 @media (prefers-reduced-motion: reduce) { .row-flash { animation: none; } }
+
+/* Menu de l'en-tête sur ordinateur : 5 blocs de même largeur sur le tifo du Roazhon Park */
+.desk-nav {
+  grid-auto-flow: column;
+  grid-auto-columns: 4.9rem; /* tablette : largeur fixe, libellés sur deux lignes si besoin */
+  background-size: cover;
+  background-position: center 62%; /* bandeau « Stade Rennais Football Club » et légendes du tifo */
+  background-repeat: no-repeat;
+  background-color: #1a1a1a;
+}
+@media (min-width: 1024px) {
+  /* ordinateur : toutes les colonnes prennent la largeur du bloc le plus large */
+  .desk-nav { grid-auto-columns: minmax(6.5rem, 1fr); }
+}
+.desk-nav-item {
+  position: relative;
+  display: flex;
+  min-height: 4.5rem;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.5rem 0.5rem;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.15;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+  /* voile sombre : le tifo reste visible, le texte reste lisible */
+  background-color: rgba(0, 0, 0, 0.55);
+  border-left: 1px solid rgba(255, 255, 255, 0.18);
+}
+.desk-nav-item:first-child { border-left: 0; }
+.desk-nav-item:hover { background-color: rgba(0, 0, 0, 0.35); }
+.desk-nav-item:focus-visible { outline: 2px solid #ffffff; outline-offset: -4px; }
+/* rubrique affichée : filtre rouge Rouge & Noir, le tifo transparaît */
+.desk-nav-item.is-active,
+.desk-nav-item.is-active:hover {
+  background-color: color-mix(in srgb, var(--color-rouge) 72%, transparent);
+  box-shadow: inset 0 -3px 0 #ffffff;
+}
+@media (min-width: 1024px) {
+  .desk-nav-item { white-space: nowrap; padding: 0.5rem 1rem; font-size: 13px; }
+}

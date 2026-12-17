@@ -5,11 +5,10 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { formatStamp } from "@/lib/dates";
 import { ordinalFr } from "@/lib/match-view";
 import { buildStandings } from "@/lib/scoring/ranking";
-import { Logo } from "./Logo";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { LeagueSwitcher } from "./LeagueSwitcher";
 import { BottomNav } from "./BottomNav";
-import { Avatar } from "./Avatar";
+import { DesktopNav } from "./DesktopNav";
 import { CompetitionBadge } from "./CompetitionBadge";
 import { leagueBonusPoints } from "@/lib/bonus-data";
 import { withBonuses } from "@/lib/scoring/bonus";
@@ -114,29 +113,11 @@ export async function Header() {
       )}
       <div className="mx-auto max-w-5xl px-3 py-2 sm:px-4 sm:py-0">
         {/* Compte à gauche, logo au centre, Règles et Classement à droite (mobile et ordinateur) */}
-        {/* Ordinateur : logo à gauche, puis tout à droite : thème | Règles | Mes Ligues | Zone mixte | Mon compte */}
+        {/* Ordinateur : logo à gauche, puis tout à droite : thème | Zone mixte | Mes Ligues | Pronos | Règles | Mon compte */}
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-x-2 sm:flex sm:items-stretch sm:gap-x-0">
           <div className="col-start-1 row-start-1 flex items-center gap-1 justify-self-start sm:contents">
 
-            {user ? (
-              // Ordinateur : « Mon compte » (rouge, avec la photo) puis « Ligues »
-              <div className="hdr-tiles hidden sm:contents">
-                <Link href="/compte" data-tour="user-menu" className="hbtn-pseudo sm:order-6">
-                  <Avatar userId={user.id} pseudo={user.pseudo} at={user.avatarUpdatedAt?.getTime() ?? null} size={22} className="ring-white/60" />
-                  Mon compte
-                </Link>
-                <Link href="/ligues" data-tour="leagues" className="hbtn sm:order-4">
-                  <span className="hicon">
-                  <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
-                    <circle cx="9" cy="7" r="4" />
-                    <path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" />
-                  </svg>
-                  </span>
-                  Mes Ligues
-                </Link>
-              </div>
-            ) : (
+            {user ? null : (
               <>
                 <Link href="/connexion" className="hbtn sm:order-6 sm:self-center">
                   Connexion
@@ -163,34 +144,10 @@ export async function Header() {
                 Synchro : {lastSync ? formatStamp(lastSync.finishedAt ?? lastSync.startedAt) : "jamais"}
               </span>
             </div>
-            <nav className="hdr-tiles flex items-center gap-1 sm:contents" aria-label="Navigation principale">
-            <Link href="/regles" aria-label="Règles" data-tour="rules" className={`hbtn sm:order-3 ${user ? "max-sm:hidden" : "hidden"}`}>
-              <span className="hicon">
-                <svg aria-hidden viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
-                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
-                </svg>
-              </span>
-              <span className="max-[359px]:hidden">Règles</span>
-            </Link>
-            <Link href="/actus" aria-label="La zone mixte : actualités du Stade Rennais" data-tour="standings" className={`hbtn sm:order-5 ${user ? "max-sm:hidden" : "hidden"}`}>
-              <span className="hicon bg-white">
-                {rennesLogo ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={rennesLogo} alt="" width={16} height={16} className="h-[62%] w-[62%] object-contain" />
-                ) : (
-                  <Logo className="h-[62%] w-[62%]" />
-                )}
-              </span>
-              {/* Sur mobile : blason + podium, pour ne pas déborder */}
-              <svg aria-hidden className="sm:hidden" viewBox="0 0 24 24" width="16" height="16" fill="currentColor">
-                <rect x="9" y="6" width="6" height="15" rx="1" />
-                <rect x="2" y="11" width="6" height="10" rx="1" />
-                <rect x="16" y="14" width="6" height="7" rx="1" />
-              </svg>
-              <span className="hidden sm:inline">Zone mixte</span>
-            </Link>
-          </nav>
+            {/* Ordinateur : menu en 5 blocs sur le tifo, même ordre que la barre du bas sur téléphone */}
+            {user && (
+              <DesktopNav user={{ id: user.id, pseudo: user.pseudo, avatarAt: user.avatarUpdatedAt?.getTime() ?? null }} rennesLogo={rennesLogo} />
+            )}
             </div>
             {/* Mobile : interrupteur du thème en haut à droite (sur ordinateur, il est sur la ligne des boutons) */}
             <ThemeSwitch className="inline-flex sm:hidden" />
