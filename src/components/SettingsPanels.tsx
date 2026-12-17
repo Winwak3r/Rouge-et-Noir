@@ -47,15 +47,19 @@ export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
     >
       {sections.map((s, i) => {
         const on = open.has(s.id);
+        // Rubrique affichée : choisie, ou Notifications affichée par défaut sur ordinateur quand rien n'est choisi
+        const shown = on || (desktop && s.id === fallback);
         return (
           <div key={s.id} className="contents">
             <button
               type="button"
-              aria-expanded={on}
+              aria-expanded={shown}
               aria-controls={`panel-${s.id}`}
               onClick={() => toggle(s.id)}
-              className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-[var(--color-surface)] px-4 py-3 text-left font-display text-lg font-bold uppercase tracking-wide transition-colors lg:col-start-1 ${
-                on ? "border-rouge text-rouge" : "border-neutral-200 hover:border-neutral-400"
+              className={`flex w-full items-center justify-between gap-3 rounded-xl border bg-[var(--color-surface)] px-4 py-3 text-left font-display text-lg font-bold uppercase tracking-wide lg:col-start-1 ${
+                // Encadré rouge de la rubrique affichée : même rouge que le reste du site, renforcé par un anneau
+                // (box-shadow) pour ne rien changer aux dimensions ; changement immédiat, sans transition
+                shown ? "border-rouge text-rouge ring-1 ring-rouge" : "border-neutral-200 hover:border-neutral-400"
               }`}
               style={{ "--row": i + 1 } as CSSProperties}
             >
@@ -70,7 +74,7 @@ export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden
-                className={`shrink-0 transition-transform duration-300 ${on ? "rotate-90" : ""}`}
+                className={`shrink-0 transition-transform duration-300 ${shown ? "rotate-90" : ""}`}
               >
                 <path d="M9 6l6 6-6 6" />
               </svg>
