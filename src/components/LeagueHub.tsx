@@ -285,9 +285,10 @@ export function LeagueHub(props: {
   return (
     <div className="space-y-4">
       <div ref={barMark}>
-        {/* Mobile : carrousel horizontal, une ligue centrée à la fois (balayage + pastilles) */}
+        {/* Mobile : carrousel horizontal, une ligue centrée à la fois (balayage + pastilles).
+            Sans la tuile « Général R&N » : le général reste accessible par la barre fixe et la page Classement. */}
         <LeagueCarousel
-          items={props.views.map((v) => ({ key: v.key, name: v.name, image: image(v), admin: props.adminKeys?.includes(v.key) }))}
+          items={props.views.filter((v) => v.key !== "general").map((v) => ({ key: v.key, name: v.name, image: image(v), admin: props.adminKeys?.includes(v.key) }))}
           selected={sel}
           onSelect={choose}
         />

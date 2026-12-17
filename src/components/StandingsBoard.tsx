@@ -67,6 +67,20 @@ function RankMark({ rank }: { rank: number }) {
   );
 }
 
+/**
+ * « Ma place » : fait défiler jusqu'à ma ligne du classement affiché (ou ma place sur le podium) et la fait
+ * clignoter brièvement. La recherche se fait dans le même tableau que la tuile (la page en contient deux).
+ */
+function goToMyRow(from: HTMLElement, userId: string) {
+  const board = from.closest("[data-board]") ?? document;
+  const row = board.querySelector<HTMLElement>(`[data-row="${userId}"]`);
+  if (!row) return;
+  row.scrollIntoView({ behavior: "smooth", block: "center" });
+  row.classList.remove("row-flash");
+  void row.offsetWidth; // relance l'animation si on clique plusieurs fois
+  row.classList.add("row-flash");
+}
+
 /** Podium (Général R&N), sans marches : 2e à gauche, 1er au centre (plus haut), 3e à droite (plus bas que le 2e). */
 function Podium({ rows, all, me }: { rows: BoardRow[]; all: BoardRow[]; me: string | null }) {
   const [first, second, third] = rows;
@@ -75,7 +89,8 @@ function Podium({ rows, all, me }: { rows: BoardRow[]; all: BoardRow[]; me: stri
       <Link
         href={`/joueur/${r.userId}`}
         title={`Voir le profil de ${r.pseudo}`}
-        className={`flex w-28 min-w-0 flex-col items-center gap-1 sm:w-32 ${lift}`}
+        data-row={r.userId}
+        className={`flex w-28 min-w-0 flex-col items-center gap-1 rounded-xl sm:w-32 ${lift}`}
       >
         <span className="rounded-full border-4 p-0.5" style={{ borderColor: MEDAL[rank] }}>
           <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={size} />
@@ -105,11 +120,35 @@ function Podium({ rows, all, me }: { rows: BoardRow[]; all: BoardRow[]; me: stri
         {place(first, 1, "mb-12", 76)}
         {place(third, 3, "mb-0", 56)}
       </div>
+      {/* Ordinateur : « Ma place » en tuile horizontale ; un clic amène sur ma ligne du classement */}
+      {mine && (
+        <button
+          type="button"
+          onClick={(e) => goToMyRow(e.currentTarget, mine.userId)}
+          title="Aller à ma place dans le classement"
+          className="hidden items-center gap-4 self-center rounded-xl border-4 bg-[var(--color-surface)] px-5 py-3 text-left shadow-sm transition-shadow hover:shadow-md lg:flex"
+          style={{ borderColor: medal ?? "var(--color-neutral-200)" }}
+        >
+          <span className="text-[10px] font-bold uppercase leading-tight tracking-widest text-neutral-500">
+            Ma
+            <br />
+            place
+          </span>
+          <Avatar userId={mine.userId} pseudo={mine.pseudo} at={mine.avatarAt} size={44} />
+          <span className="whitespace-nowrap font-display text-3xl font-black leading-none">
+            {mine.rank === 1 ? "1er" : `${mine.rank}e`}
+            <span className="text-lg font-bold text-neutral-500"> / {all.length}</span>
+            {mine.tied && <span className="ml-1 align-middle text-xs font-normal text-neutral-500">ex æquo</span>}
+          </span>
+          <span className="whitespace-nowrap rounded-lg bg-neutral-100 px-2.5 py-1.5 font-display text-2xl font-bold leading-none">{mine.totalPoints} pts</span>
+        </button>
+      )}
+      {/* Téléphone et tablette : tuile verticale inchangée */}
       {mine && (
         <Link
           href={`/joueur/${mine.userId}`}
           title="Mon classement"
-          className="flex w-44 flex-col items-center justify-center gap-1 rounded-xl border-4 bg-[var(--color-surface)] px-3 py-3 text-center shadow-sm"
+          className="flex w-44 lg:hidden flex-col items-center justify-center gap-1 rounded-xl border-4 bg-[var(--color-surface)] px-3 py-3 text-center shadow-sm"
           style={{ borderColor: medal ?? "var(--color-neutral-200)" }}
         >
           <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500">Ma place</span>
@@ -198,7 +237,7 @@ export function StandingsBoard({
     );
 
   return (
-    <div className="space-y-4">
+    <div data-board className="space-y-4">
       {/* Choix du classement à afficher : boutons sur ordinateur, liste déroulante sur mobile */}
       {views.length > 1 && !hideSelector && (
         <>
@@ -288,7 +327,7 @@ export function StandingsBoard({
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
                   {(view.key === "general" ? rows.slice(3) : rows).map((s) => (
-                    <tr key={s.userId} className={s.userId === me ? "bg-red-50/60" : undefined}>
+                    <tr key={s.userId} data-row={s.userId} className={s.userId === me ? "bg-red-50/60" : undefined}>
                       <td className={`${td} font-display text-lg font-bold`}>
                         <RankMark rank={s.rank} />
                         {s.tied && <span className="ml-1 text-xs font-normal text-neutral-500">ex æquo</span>}
