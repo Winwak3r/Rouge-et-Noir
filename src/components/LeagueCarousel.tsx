@@ -13,7 +13,7 @@ export interface CarouselLeague {
  * Téléphone : carrousel horizontal des ligues. Une carte centrée à la fois, la suivante dépasse sur le côté ;
  * balayage natif (scroll-snap : fluide, inertie du navigateur), la carte centrée devient la ligue affichée.
  * Effet « manège » : les cartes pivotent en 3D autour du centre pendant le balayage.
- * Pastilles de pagination sous le carrousel. Le défilement reste dans le carrousel (pas de la page).
+ * Le défilement reste dans le carrousel (pas de la page).
  */
 export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselLeague[]; selected: string; onSelect: (key: string) => void }) {
   const track = useRef<HTMLDivElement>(null);
@@ -122,13 +122,13 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
 
   if (!items.length) return null;
   return (
-    <div className="lg:hidden" aria-roledescription="carrousel" aria-label="Mes ligues">
+    <div className="-mt-4 lg:hidden" aria-roledescription="carrousel" aria-label="Mes ligues">
       {/* Pleine largeur de l'écran (sous les marges de la page), sans barre de défilement visible */}
       <div
         ref={track}
         role="tablist"
         aria-label="Ligue affichée"
-        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(12.35vw,3.25rem))] py-3"
+        className="no-scrollbar -mx-4 flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain scroll-smooth px-[calc(50%-min(12.35vw,3.25rem))] pb-1 pt-2"
         onKeyDown={(e) => {
           // Clavier : flèches gauche / droite pour passer d'une ligue à l'autre
           if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -178,26 +178,6 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
         })}
       </div>
 
-      {/* Pagination : une pastille par ligue, l'actuelle allongée et rouge */}
-      {items.length > 1 && (
-        <div className="mt-2 flex justify-center gap-1.5" aria-hidden="false">
-          {items.map((v, i) => {
-            const on = v.key === selected;
-            return (
-              <button
-                key={v.key}
-                type="button"
-                aria-label={`Afficher ${v.name} (${i + 1} sur ${items.length})`}
-                aria-current={on ? "true" : undefined}
-                onClick={() => onSelect(v.key)}
-                className="grid h-6 place-items-center px-0.5"
-              >
-                <span className={`block h-1.5 rounded-full transition-all duration-300 ${on ? "w-5 bg-rouge" : "w-1.5 bg-neutral-300"}`} />
-              </button>
-            );
-          })}
-        </div>
-      )}
     </div>
   );
 }

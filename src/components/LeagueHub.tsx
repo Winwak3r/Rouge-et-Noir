@@ -342,10 +342,8 @@ export function LeagueHub(props: {
       {/* Mobile : Général → infos puis classement ; ligue → Classement / Infos de ligue */}
       <div className="lg:hidden">
         {sel === "general" ? (
-          <div className="space-y-4">
-            {panel.info}
-            {board}
-          </div>
+          // Général R&N : directement le classement (sans la tuile de présentation)
+          <div className="space-y-4">{board}</div>
         ) : (
           <div className="space-y-3">
             <div ref={tabsMark} role="tablist" className="-mx-4 grid grid-cols-2 divide-x divide-neutral-200 border-y border-neutral-200">
