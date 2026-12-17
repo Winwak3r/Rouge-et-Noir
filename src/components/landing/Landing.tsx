@@ -140,12 +140,13 @@ export async function Landing() {
       <style>{"body > header, header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #b00014 !important; }"}</style>
 
       {/* ─── Page 1 : le jeu ─── */}
-      <section className="relative flex min-h-[100svh] flex-col px-6 pb-4 pt-6 sm:pb-14 lg:px-16 lg:pb-0 lg:pt-8 xl:px-24">
+      <section className="relative flex min-h-[100svh] flex-col px-6 pb-4 pt-6 sm:pb-14 lg:justify-center lg:px-16 lg:py-12 xl:px-24">
+        {/* Ordinateur : logo + contenu forment un bloc centré verticalement, mis à l'échelle de l'écran (.landing-zoom) */}
+        <div className="landing-zoom mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-none">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
-        {/* Ordinateur : le téléphone commence au niveau de « Le jeu de pronos du » et son fondu s'achève pile en bas de la page */}
-        <div className="mx-auto mt-6 grid w-full max-w-7xl flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
-          <div className="space-y-6 text-center lg:min-h-[513px] lg:-translate-y-10 lg:self-end lg:pb-16 lg:text-left">
+        <div className="mt-6 grid w-full flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-10 lg:flex-none lg:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="space-y-6 text-center lg:text-left">
             <h1 className={display}>
               <span className="block whitespace-nowrap text-[7.2vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos du</span>
               <span className="mt-2 block">
@@ -179,6 +180,7 @@ export async function Landing() {
           </div>
           <LivePhone />
         </div>
+        </div>
         <a
           href="#ligues"
           aria-label="Découvrir les ligues"
@@ -193,7 +195,7 @@ export async function Landing() {
       {/* ─── Page 2 : les ligues et le clip de présentation ─── */}
       <section id="ligues" className="relative flex items-center px-6 pb-12 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
         {/* Téléphone : texte, téléphone puis clip · ordinateur : téléphone à gauche, texte et clip à droite */}
-        <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
+        <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
           <FitLines
             lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
             mobileLines={["Crée tes ligues entre potes,", "avec tes collègues ou en famille.", "Impose-toi et montre qui est", "le meilleur supporter !"]}
@@ -232,7 +234,7 @@ export async function Landing() {
 
       {/* ─── Page 3 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
       <section id="actu" className="flex items-center px-6 pb-16 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
-        <div className="mx-auto w-full max-w-5xl">
+        <div className="landing-zoom mx-auto w-full max-w-5xl">
           {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
           <h2 className={`${display} mb-8 text-center`}>
             <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-5xl leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
