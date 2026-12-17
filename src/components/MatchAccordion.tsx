@@ -292,17 +292,20 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
         <span className={`flex w-full items-start gap-3 ${h.cancelled ? "opacity-35" : ""}`}>
           <span className={`mt-0.5 w-10 shrink-0 font-display text-2xl font-black ${open ? "text-white/60" : "match-code"}`}>{h.code}</span>
           <span className="min-w-0 flex-1 md:w-[42%] md:flex-none">
-            <span className="mb-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs sm:hidden">{badges(true)}</span>
+            {/* Téléphone : badges (« Complété », « 2 J. »…) et, tout à droite sur la même ligne, l'indicateur
+                « glisse vers la gauche pour voir qui a pronostiqué » (chevron + personnages, comme sur ordinateur) */}
+            <span className="mb-1.5 flex items-center gap-2 text-xs sm:hidden">
+              <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{badges(true)}</span>
+              {pickers && (
+                <span aria-hidden className={`pointer-events-none -my-1 shrink-0 ${open ? "text-white" : "text-rouge"}`}>
+                  <SwipeLeftIcon />
+                </span>
+              )}
+            </span>
             <span className={`mb-1 flex items-center gap-1.5 text-sm ${open ? "text-white/85" : "text-neutral-600"}`}>
               <CompetitionBadge code={h.competition} logo={h.competitionLogo} className={open ? "ring-1 ring-white/60" : ""} />
               <span className={open ? "" : `font-medium ${TEXT[h.competition]}`}>{h.competitionLabel}</span>
               {h.score?.pens && <span>· {h.score.pens}</span>}
-              {/* Téléphone : main qui invite à glisser vers la gauche, à droite, à hauteur de la compétition (ne cache plus les bonus) */}
-              {pickers && (
-                <span aria-hidden className={`pointer-events-none -my-2 ml-auto shrink-0 sm:hidden ${open ? "text-white/70" : "text-neutral-500"}`}>
-                  <SwipeLeftIcon />
-                </span>
-              )}
             </span>
             <span className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <Team t={h.home} open={open} home />
@@ -394,16 +397,22 @@ function PickStateIcon({ mine }: { mine: MatchHeader["mine"] }) {
   );
 }
 
-/** Main qui appuie, avec deux chevrons vers la gauche : « glisse vers la gauche ». Une seule animation, puis figée. */
+/**
+ * Téléphone : « glisse vers la gauche pour voir qui a pronostiqué » : chevron vers la gauche + les deux
+ * personnages (même symbole que le bouton rond de l'ordinateur). Une seule petite animation, puis figé.
+ */
 function SwipeLeftIcon() {
   return (
-    <svg viewBox="0 0 48 48" width="30" height="30" fill="currentColor" className="swipe-hint">
-      {/* chevrons */}
-      <path d="M3 13.5 9.5 9v9zM10.5 13.5 17 9v9z" />
-      {/* onde autour du doigt */}
-      <circle className="swipe-hint-ring" cx="28" cy="13.5" r="8" fill="none" stroke="currentColor" strokeWidth="2.4" />
-      {/* main : index tendu, trois doigts repliés, pouce */}
-      <path d="M25 14a3 3 0 0 1 6 0v11.2a2.7 2.7 0 0 1 5.2 1v.6a2.6 2.6 0 0 1 5 .9v.8a2.5 2.5 0 0 1 4.8.9v7.1c0 5.6-3.9 9.5-9.3 9.5h-4.6c-3 0-5.1-1.3-6.9-3.7l-6-8.3a2.8 2.8 0 0 1 4.3-3.5l1.5 1.7z" />
+    <svg viewBox="0 0 34 20" width="34" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="swipe-hint">
+      {/* chevron vers la gauche */}
+      <path d="M7 4.5 1.8 10 7 15.5" />
+      {/* deux personnages (icône du bouton « Qui a pronostiqué ? » sur ordinateur), dessinés en 20 × 20 */}
+      <g transform="translate(11 -1) scale(0.92)">
+        <circle cx="9" cy="8" r="3.2" />
+        <path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M16 14.2c2.6.2 4.4 1.8 5 4.8" />
+      </g>
     </svg>
   );
 }
