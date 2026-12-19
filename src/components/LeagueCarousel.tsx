@@ -46,7 +46,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
     const el = track.current;
     if (!el) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const ANGLE = 40; // degrés entre deux cartes voisines sur le cylindre
+    const ANGLE = 22; // degrés entre deux cartes voisines sur le cylindre (roue peu arrondie : les photos des côtés restent visibles)
     let raf = 0;
     const paint = () => {
       raf = 0;
@@ -67,7 +67,7 @@ export function LeagueCarousel({ items, selected, onSelect }: { items: CarouselL
           const z = R * (Math.cos(theta) - 1); // recul vers l'arrière
           inner.style.transform = `perspective(900px) translateX(${x.toFixed(1)}px) translateZ(${z.toFixed(1)}px) rotateY(${(p * ANGLE).toFixed(1)}deg)`;
         }
-        inner.style.opacity = String(Math.max(0, 1 - a * 0.32));
+        inner.style.opacity = String(Math.max(0, 1 - a * 0.2));
         card.style.zIndex = String(10 - Math.round(a * 4));
       }
     };
