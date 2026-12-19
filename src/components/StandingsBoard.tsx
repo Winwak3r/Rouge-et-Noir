@@ -378,7 +378,7 @@ export function StandingsBoard({
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.scorers}</td>
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.played}</td>
                       {view.rewards && (
-                        <td className={`${td} hidden max-w-0 pl-4 text-sm font-bold lg:table-cell`}>
+                        <td className={`${td} hidden max-w-0 pl-4 text-sm lg:table-cell`}>
                           <RewardCell rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
                         </td>
                       )}

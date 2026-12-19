@@ -29,12 +29,13 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
       tour: "standings",
       aria: "La zone mixte : actualités du Stade Rennais",
       glyph: (
-        <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-neutral-300">
+        // Blason du Stade Rennais seul, à la taille de l'ancien rond blanc
+        <span className="grid h-6 w-6 place-items-center">
           {rennesLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={rennesLogo} alt="" width={16} height={16} className="h-[66%] w-[66%] object-contain" />
+            <img src={rennesLogo} alt="" width={24} height={24} className="h-full w-full object-contain" />
           ) : (
-            <Logo className="h-[66%] w-[66%]" />
+            <Logo className="h-full w-full" />
           )}
         </span>
       ),
