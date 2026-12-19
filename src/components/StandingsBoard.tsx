@@ -352,7 +352,7 @@ export function StandingsBoard({
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`}>Buteurs</th>
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Matchs avec un pronostic saisi">Joués</th>
                     {view.rewards && (
-                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell`} title="Les récompenses de la ligue">
+                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell lg:w-2/5`} title="Les récompenses de la ligue">
                         Récompense
                       </th>
                     )}
@@ -378,7 +378,7 @@ export function StandingsBoard({
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.scorers}</td>
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.played}</td>
                       {view.rewards && (
-                        <td className={`${td} hidden max-w-[16rem] pl-4 text-sm lg:table-cell`}>
+                        <td className={`${td} hidden max-w-0 pl-4 text-sm font-bold lg:table-cell`}>
                           <RewardCell rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
                         </td>
                       )}

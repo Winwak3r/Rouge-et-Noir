@@ -724,3 +724,8 @@ body::before {
 .settings-panel,
 .settings-panel[data-open],
 .settings-panel[data-default] { transition: none !important; }
+
+/* Avertissement bien lisible dans les deux thèmes (ex. « 3 ligues au maximum ») */
+.warn-box { border-color: #f59e0b; background-color: #fef3c7; color: #78350f; }
+.warn-box a { color: inherit; }
+:root[data-theme="dark"] .warn-box { border-color: #f59e0b; background-color: #3a2a06; color: #fde68a; }

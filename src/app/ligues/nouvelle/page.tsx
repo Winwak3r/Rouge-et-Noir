@@ -25,7 +25,7 @@ export default async function NewLeaguePage() {
       {/* Avertissement : 3 ligues au maximum */}
       <p
         className={`flex flex-wrap items-center gap-2 rounded-lg border px-3 py-2 text-sm ${
-          canAdd ? "border-neutral-200 bg-[var(--color-surface)] text-neutral-700" : "border-amber-300 bg-amber-100 text-amber-900"
+          canAdd ? "border-neutral-200 bg-[var(--color-surface)] text-neutral-700" : "warn-box"
         }`}
       >
         <span className={`rounded-full px-2.5 py-0.5 text-sm font-bold tabular-nums ${canAdd ? "bg-neutral-100 text-neutral-700" : "bg-rouge text-white"}`}>

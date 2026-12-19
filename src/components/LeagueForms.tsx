@@ -72,8 +72,13 @@ export function CreateLeagueForm({
         await uploadLeagueImage(r.leagueId, picked).catch((e) => setImgError((e as Error).message));
       }
       if (r.leagueId) {
-        router.refresh();
-        onDone?.();
+        if (onDone) {
+          router.refresh();
+          onDone();
+        } else {
+          // Page « Créer / Rejoindre » : on passe directement sur la nouvelle ligue (Mes Ligues l'affiche)
+          router.push("/ligues");
+        }
       }
     });
 
