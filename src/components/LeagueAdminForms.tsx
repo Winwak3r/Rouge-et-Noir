@@ -6,12 +6,14 @@ import {
   regenerateInviteAction,
   removeLeagueMemberAction,
   renameLeagueAction,
+  updateRewardsAction,
   toggleLeagueAdminAction,
   toggleLeagueMemberAction,
   type LeagueState,
 } from "@/app/actions/leagues";
 import { leagueImageUrl } from "@/lib/league-url";
-import { uploadLeagueImage } from "./LeagueForms";
+import { RewardsField, uploadLeagueImage } from "./LeagueForms";
+import { RewardsList } from "./RewardsList";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 
@@ -188,5 +190,41 @@ export function MemberActions(props: { leagueId: string; userId: string; pseudo:
         confirm={`Retirer ${props.pseudo} de la ligue ? (Son compte sur le site n’est pas supprimé.)`}
       />
     </div>
+  );
+}
+
+/**
+ * Gérer ma ligue : « Nos récompenses de la ligue ». Un bouton ouvre les 11 cases (1er → 10e, dernier),
+ * modifiables jusqu'au premier match de la ligue.
+ */
+export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string } | null }) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<LeagueState, FormData>(updateRewardsAction, {});
+  if (!open)
+    return (
+      <div className="space-y-3">
+        {rewards && <RewardsList rewards={rewards} />}
+        <div className="flex flex-wrap items-center gap-2">
+        <button type="button" onClick={() => setOpen(true)} className="btn-primary">
+          {rewards ? "Modifier les récompenses" : "Ajouter des récompenses"}
+        </button>
+        <Msg state={state} />
+        </div>
+      </div>
+    );
+  return (
+    <form action={action} className="space-y-3">
+      <input type="hidden" name="leagueId" value={leagueId} />
+      <RewardsField defaults={rewards} />
+      <div className="flex flex-wrap items-center gap-2">
+        <button disabled={pending} className="btn-primary">
+          {pending ? "Enregistrement…" : "Enregistrer les récompenses"}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="btn-secondary">
+          Fermer
+        </button>
+        <Msg state={state} />
+      </div>
+    </form>
   );
 }

@@ -17,7 +17,8 @@ import {
   validateLeagueDescription,
   validateLeagueName,
 } from "@/lib/league-rules";
-import { createLeague, isLeagueAdmin, joinLeague, parseRewards } from "@/lib/leagues";
+import { createLeague, isLeagueAdmin, joinLeague, parseRewards, rewardsLocked } from "@/lib/leagues";
+import { Prisma } from "@prisma/client";
 
 export interface LeagueState {
   error?: string;
@@ -145,6 +146,22 @@ export async function renameLeagueAction(_: LeagueState, form: FormData): Promis
   await prisma.league.update({ where: { id: ctx.leagueId }, data: { name: v.name, description: d.description, competitions: c.competitions } });
   refresh();
   return { success: "Informations enregistrées." };
+}
+
+/** « Nos récompenses de la ligue » : modifiables par un administrateur jusqu'au premier match de la ligue. */
+export async function updateRewardsAction(_: LeagueState, form: FormData): Promise<LeagueState> {
+  const ctx = await requireLeagueAdminFor(form);
+  if (!ctx) return { error: "Réservé aux administrateurs de la ligue." };
+  const league = await prisma.league.findUnique({ where: { id: ctx.leagueId }, select: { createdAt: true, competitions: true } });
+  if (!league) return { error: "Ligue introuvable." };
+  if (await rewardsLocked(league)) return { error: "Le premier match de la ligue a commencé : les récompenses sont verrouillées." };
+  const rewards = parseRewards((k) => str(form, k));
+  await prisma.league.update({
+    where: { id: ctx.leagueId },
+    data: { rewards: rewards ? { ranks: rewards.ranks, last: rewards.last } : Prisma.DbNull },
+  });
+  refresh();
+  return { success: rewards ? "Récompenses enregistrées." : "Récompenses effacées." };
 }
 
 /** Nouveau code d'invitation : l'ancien lien et l'ancien QR code ne fonctionnent plus. */

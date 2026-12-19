@@ -120,7 +120,7 @@ const REWARD_MEDALS: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "
  * « Nos récompenses de la ligue » : 10 cases (1er → 10e) et une 11e pour le dernier, toutes facultatives.
  * Sur téléphone : une colonne ; tablette : deux ; ordinateur : trois, le dernier en fin de grille.
  */
-function RewardsField() {
+export function RewardsField({ defaults }: { defaults?: { ranks: string[]; last: string } | null }) {
   const places = [...Array.from({ length: 10 }, (_, i) => ({ key: `reward_${i + 1}`, rank: i + 1 })), { key: "reward_last", rank: 0 }];
   return (
     <fieldset className="space-y-2">
@@ -146,6 +146,7 @@ function RewardsField() {
               <input
                 name={key}
                 maxLength={80}
+                defaultValue={(rank === 0 ? defaults?.last : defaults?.ranks[rank - 1]) ?? ""}
                 className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-neutral-400"
                 placeholder={rank === 1 ? "Ex. Le maillot de la saison" : rank === 0 ? "Ex. Paie sa tournée au Roazhon Park" : "Récompense (facultatif)"}
                 aria-label={rank === 0 ? "Récompense du dernier" : `Récompense du ${rank === 1 ? "1er" : `${rank}e`}`}

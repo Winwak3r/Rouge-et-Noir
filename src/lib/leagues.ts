@@ -108,6 +108,31 @@ export function parseRewards(get: (k: string) => string): LeagueRewards | null {
   return ranks.some(Boolean) || last ? { ranks, last } : null;
 }
 
+/** Récompenses enregistrées (colonne JSON) → objet propre, ou null si aucune. */
+export function readRewards(v: unknown): LeagueRewards | null {
+  if (!v || typeof v !== "object" || Array.isArray(v)) return null;
+  const o = v as { ranks?: unknown; last?: unknown };
+  const ranks = Array.from({ length: 10 }, (_, i) => (Array.isArray(o.ranks) && typeof o.ranks[i] === "string" ? (o.ranks[i] as string) : ""));
+  const last = typeof o.last === "string" ? o.last : "";
+  return ranks.some(Boolean) || last ? { ranks, last } : null;
+}
+
+/**
+ * Récompenses verrouillées dès le coup d'envoi du premier match comptant pour la ligue (match de l'une de ses
+ * compétitions, joué depuis sa création). Avant : l'administrateur peut les modifier ; après : tout le monde les voit.
+ */
+export async function rewardsLocked(league: { createdAt: Date; competitions: ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[] }) {
+  const first = await prisma.match.findFirst({
+    where: {
+      competition: { in: league.competitions },
+      kickoffAt: { gte: league.createdAt, lte: new Date() },
+      status: { notIn: ["POSTPONED", "CANCELLED"] },
+    },
+    select: { id: true },
+  });
+  return !!first;
+}
+
 export async function createLeague(
   userId: string,
   name: string,

@@ -1,0 +1,29 @@
+import type { LeagueRewards } from "@/lib/leagues";
+
+const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
+export const rewardPlace = (rank: number) => (rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`);
+
+/** « Nos récompenses de la ligue » en lecture : seules les places récompensées sont listées. */
+export function RewardsList({ rewards }: { rewards: LeagueRewards }) {
+  const rows = [...rewards.ranks.map((text, i) => ({ rank: i + 1, text })), { rank: 0, text: rewards.last }].filter((r) => r.text);
+  return (
+    <ul className="space-y-1.5">
+      {rows.map(({ rank, text }) => {
+        const medal = MEDAL[rank];
+        return (
+          <li key={rank} className="flex items-center gap-2 text-sm">
+            <span
+              className={`grid h-7 min-w-[3.25rem] shrink-0 place-items-center rounded-md px-1.5 font-display text-sm font-bold uppercase leading-none ${
+                rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
+              }`}
+              style={medal ? { backgroundColor: medal } : undefined}
+            >
+              {rewardPlace(rank)}
+            </span>
+            <span className="min-w-0 flex-1">{text}</span>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}

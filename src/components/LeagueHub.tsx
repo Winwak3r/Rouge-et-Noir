@@ -254,29 +254,12 @@ export function LeagueHub(props: {
   );
 
   const panel = props.panels[sel] ?? { info: null, bonus: null, invite: null };
-  // Bord haut des trésors aligné sur le bord haut du tableau du classement (sa taille reste celle de son contenu)
   const rankCol = useRef<HTMLDivElement>(null);
-  const [tableTop, setTableTop] = useState<number | null>(null);
-  useEffect(() => {
-    const col = rankCol.current;
-    if (!col) return;
-    const measure = () => {
-      const table = col.querySelector("table");
-      const box = table?.parentElement ?? table; // cadre arrondi qui entoure le tableau
-      if (!box) return setTableTop(null);
-      setTableTop(box.getBoundingClientRect().top - col.getBoundingClientRect().top);
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(col);
-    return () => ro.disconnect();
-  }, [sel, stage]);
 
   const board = <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} />;
   const boardPc = (
     <StandingsBoard views={props.views} initial={boardSel} forcedKey={boardSel} hideSelector hideHeading me={props.me} logos={props.logos} />
   );
-  const pcBonus = props.panels[boardSel]?.bonus ?? null;
   const ordered = [...props.views].sort((a, b) => (a.key === shown ? -1 : b.key === shown ? 1 : 0));
   const shownInfo = props.panels[shown]?.info ?? null;
   const appear = (visible: boolean) =>
@@ -329,15 +312,11 @@ export function LeagueHub(props: {
 
       {/* Ordinateur : Classement (80 %) puis Mes Trésors du Terroir (20 %), l'un après l'autre */}
       <div className="hidden items-start gap-4 lg:flex">
-        <div ref={rankCol} className={`min-w-0 ${pcBonus ? "w-4/5" : "w-full"} ${appear(stage >= 1)}`} style={{ transitionDuration: `${REVEAL_MS}ms` }}>
+        {/* Classement sur toute la largeur : les Trésors sont dans le bandeau d'infos de la ligue */}
+        <div ref={rankCol} className={`w-full min-w-0 ${appear(stage >= 1)}`} style={{ transitionDuration: `${REVEAL_MS}ms` }}>
           <h2 className={T}>Classement</h2>
           {boardPc}
         </div>
-        {pcBonus && (
-          <div className={`w-1/5 min-w-0 ${appear(stage >= 2)}`} style={{ transitionDuration: `${REVEAL_MS}ms`, marginTop: tableTop ?? 0 }}>
-            {pcBonus}
-          </div>
-        )}
       </div>
       {/* Mobile : Général → infos puis classement ; ligue → Classement / Infos de ligue */}
       <div className="lg:hidden">

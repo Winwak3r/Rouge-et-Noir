@@ -39,6 +39,8 @@ export interface BoardView {
   competitions: CompetitionCode[]; // compétitions jouées dans la vue
   players: Array<{ userId: string; pseudo: string; avatarAt: number | null }>;
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
+  /** « Nos récompenses de la ligue », seulement une fois verrouillées (premier match de la ligue commencé) */
+  rewards?: { ranks: string[]; last: string } | null;
 }
 
 /** Classement recalculé dans le navigateur selon les compétitions cochées (même règle que partout). */
@@ -79,6 +81,32 @@ function goToMyRow(from: HTMLElement, userId: string) {
   row.classList.remove("row-flash");
   void row.offsetWidth; // relance l'animation si on clique plusieurs fois
   row.classList.add("row-flash");
+}
+
+/** Ordinateur : récompense de la place (1er → 10e) et/ou du dernier, dans le classement de la ligue. */
+function RewardCell({ rewards, rank, lastRank }: { rewards: { ranks: string[]; last: string }; rank: number; lastRank: number }) {
+  const top = rank >= 1 && rank <= 10 ? rewards.ranks[rank - 1] : "";
+  const last = rank === lastRank && rank > 1 ? rewards.last : "";
+  if (!top && !last) return null;
+  return (
+    <span className="flex flex-col gap-0.5 leading-tight">
+      {top && (
+        <span className="flex items-start gap-1.5">
+          <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-[#C9A24A]">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
+            <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+          </svg>
+          <span className="min-w-0 truncate" title={top}>{top}</span>
+        </span>
+      )}
+      {last && (
+        <span className="flex items-start gap-1.5 text-rouge">
+          <span className="shrink-0 font-display text-xs font-bold uppercase">Dernier :</span>
+          <span className="min-w-0 truncate" title={last}>{last}</span>
+        </span>
+      )}
+    </span>
+  );
 }
 
 /** Podium (Général R&N), sans marches : 2e à gauche, 1er au centre (plus haut), 3e à droite (plus bas que le 2e). */
@@ -323,6 +351,11 @@ export function StandingsBoard({
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Bons résultats">Résultats</th>
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`}>Buteurs</th>
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Matchs avec un pronostic saisi">Joués</th>
+                    {view.rewards && (
+                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell`} title="Nos récompenses de la ligue">
+                        Récompense
+                      </th>
+                    )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
@@ -344,6 +377,11 @@ export function StandingsBoard({
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.outcomes}</td>
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.scorers}</td>
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.played}</td>
+                      {view.rewards && (
+                        <td className={`${td} hidden max-w-[16rem] pl-4 text-sm lg:table-cell`}>
+                          <RewardCell rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
+                        </td>
+                      )}
                     </tr>
                   ))}
                 </tbody>

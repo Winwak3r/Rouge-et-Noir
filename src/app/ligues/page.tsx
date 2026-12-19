@@ -17,7 +17,8 @@ import { loadBoard } from "@/lib/board-data";
 import { prisma } from "@/lib/db";
 import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
-import { myLeagues } from "@/lib/leagues";
+import { myLeagues, readRewards, rewardsLocked } from "@/lib/leagues";
+import { RewardsList } from "@/components/RewardsList";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
 export const metadata: Metadata = { title: "Mes Ligues" };
@@ -44,17 +45,22 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       const l = m.league;
       const admin = m.role === "ADMIN";
       const url = appUrl(`/rejoindre/${l.inviteCode}`);
-      const [stock, qrSvg, qrPng] = await Promise.all([
+      const [stock, qrSvg, qrPng, locked] = await Promise.all([
         season ? bonusStock(user.id, l.id, season.id) : null,
         admin ? QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "",
         admin ? QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }) : "",
+        rewardsLocked(l),
       ]);
+      // Récompenses visibles par tous une fois verrouillées (premier match de la ligue commencé)
+      const rewards = locked ? readRewards(l.rewards) : null;
       const isDefault = user.activeLeagueId === l.id;
       panels[l.id] = {
         info: (
           // Bloc compact (même hauteur que la tuile de la ligue sur ordinateur) : nom + compétitions, description,
           // joueurs, puis les boutons de gestion
-          <section className="card flex h-full flex-col justify-center gap-1 px-3 py-2">
+          // Ordinateur : les Trésors du Terroir restants sont à droite de ce bandeau
+          <section className="card flex h-full items-center gap-4 px-3 py-2">
+          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
             <div className="flex min-w-0 items-center gap-2">
               <p className="truncate font-display text-xl font-bold uppercase leading-tight tracking-wide text-noir">{l.name}</p>
               <span className="flex shrink-0 gap-1">
@@ -98,9 +104,26 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
               )}
               <LeaveLeagueForm leagueId={l.id} name={l.name} />
             </div>
+          </div>
+            {stock && (
+              <ul className="hidden shrink-0 space-y-1 border-l border-neutral-200 pl-4 lg:block" aria-label="Mes Trésors du Terroir restants">
+                {BONUS_KINDS.map((k) => (
+                  <li key={k} className="flex items-center gap-2">
+                    <BonusIcon kind={k} size={26} />
+                    <span className="w-[5.5rem] text-xs leading-tight">{BONUS_INFO[k].name}</span>
+                    <span className={`text-sm font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
+                      {stock[k]}/{quotas[k]}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         ),
-        bonus: stock ? (
+        // Téléphone (« Infos de ligue ») : Trésors du Terroir puis récompenses de la ligue
+        bonus: (
+          <>
+          {stock && (
           <section className="card space-y-2">
             <h2 className="whitespace-nowrap font-display text-base font-bold uppercase tracking-normal text-rouge">Mes Trésors du Terroir</h2>
             {/* blanc en thème sombre, gris en thème clair (le blanc y serait invisible sur le bloc blanc) */}
@@ -118,7 +141,15 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
               ))}
             </ul>
           </section>
-        ) : null,
+          )}
+          {rewards && (
+            <section className="card space-y-2">
+              <h2 className="font-display text-base font-bold uppercase tracking-normal text-rouge">Nos récompenses de la ligue</h2>
+              <RewardsList rewards={rewards} />
+            </section>
+          )}
+          </>
+        ),
         invite: null,
       };
     }),

@@ -3,7 +3,9 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Avatar } from "@/components/Avatar";
-import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm } from "@/components/LeagueAdminForms";
+import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm, RewardsEditor } from "@/components/LeagueAdminForms";
+import { RewardsList } from "@/components/RewardsList";
+import { readRewards, rewardsLocked } from "@/lib/leagues";
 import { DeleteLeagueForm } from "@/components/LeagueForms";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
@@ -32,6 +34,8 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
     orderBy: [{ role: "asc" }, { joinedAt: "asc" }],
   });
   const url = appUrl(`/rejoindre/${league.inviteCode}`);
+  const rewards = readRewards(league.rewards);
+  const locked = await rewardsLocked(league);
   const logos = await getLeagueLogos();
   const [qrSvg, qrPng] = await Promise.all([
     QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }),
@@ -67,6 +71,25 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
           <p className="label">Image de la ligue</p>
           <LeagueImageEditor key={league.id} leagueId={league.id} at={league.imageUpdatedAt?.getTime() ?? null} />
         </div>
+      </section>
+
+      {/* Nos récompenses de la ligue : modifiables jusqu'au premier match, puis visibles par tous les joueurs */}
+      <section className="card space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Nos récompenses de la ligue</h2>
+        {locked ? (
+          <>
+            {rewards ? <RewardsList rewards={rewards} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}
+            <p className="text-xs text-neutral-500">Verrouillées depuis le premier match de la ligue : les joueurs les voient dans le classement.</p>
+          </>
+        ) : (
+          <>
+            <p className="text-sm text-neutral-600">
+              Modifiables jusqu’au coup d’envoi du premier match de la ligue. Elles seront ensuite verrouillées et visibles par tous les joueurs
+              dans le classement.
+            </p>
+            <RewardsEditor key={league.id} leagueId={league.id} rewards={rewards} />
+          </>
+        )}
       </section>
 
       {/* Mobile : pas de bloc d'invitation ici (le bouton bleu « Inviter » des infos de la ligue s'en charge) */}
