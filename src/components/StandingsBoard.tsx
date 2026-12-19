@@ -39,7 +39,7 @@ export interface BoardView {
   competitions: CompetitionCode[]; // compétitions jouées dans la vue
   players: Array<{ userId: string; pseudo: string; avatarAt: number | null }>;
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
-  /** « Nos récompenses de la ligue », seulement une fois verrouillées (premier match de la ligue commencé) */
+  /** « Nos récompenses de la ligue », dès qu'elles sont saisies */
   rewards?: { ranks: string[]; last: string } | null;
 }
 

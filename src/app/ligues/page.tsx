@@ -17,7 +17,7 @@ import { loadBoard } from "@/lib/board-data";
 import { prisma } from "@/lib/db";
 import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
-import { myLeagues, readRewards, rewardsLocked } from "@/lib/leagues";
+import { myLeagues, readRewards } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
@@ -45,14 +45,13 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       const l = m.league;
       const admin = m.role === "ADMIN";
       const url = appUrl(`/rejoindre/${l.inviteCode}`);
-      const [stock, qrSvg, qrPng, locked] = await Promise.all([
+      const [stock, qrSvg, qrPng] = await Promise.all([
         season ? bonusStock(user.id, l.id, season.id) : null,
         admin ? QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "",
         admin ? QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }) : "",
-        rewardsLocked(l),
       ]);
-      // Récompenses visibles par tous une fois verrouillées (premier match de la ligue commencé)
-      const rewards = locked ? readRewards(l.rewards) : null;
+      // Récompenses visibles par tous les joueurs de la ligue dès qu'elles sont saisies
+      const rewards = readRewards(l.rewards);
       const isDefault = user.activeLeagueId === l.id;
       panels[l.id] = {
         info: (
@@ -81,7 +80,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
             <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
               {admin && (
                 <Link href={`/ligue?id=${l.id}`} className="btn-primary px-2.5 py-1 text-xs">
-                  Gérer ma ligue
+                  Gérer
                 </Link>
               )}
               <InvitePopup>

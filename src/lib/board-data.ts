@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
-import { activeLeagueScope, generalPlayers, readRewards, rewardsLocked } from "@/lib/leagues";
+import { activeLeagueScope, generalPlayers, readRewards } from "@/lib/leagues";
 import { getLeagueLogos } from "@/lib/league-logos";
 import { withBonuses } from "@/lib/scoring/bonus";
 import type { BoardView } from "@/components/StandingsBoard";
@@ -53,15 +53,8 @@ export async function loadBoard(vue?: string) {
       .map((r) => ({ userId: r.userId, category: r.category, totalPoints: r.totalPoints, correctScorer: r.correctScorer, competition: r.match.competition })),
   });
 
-  // Récompenses de chaque ligue : montrées dans son classement une fois verrouillées
-  const rewardsOf = new Map(
-    await Promise.all(
-      memberships.map(async (m) => {
-        const r = readRewards(m.league.rewards);
-        return [m.leagueId, r && (await rewardsLocked(m.league)) ? r : null] as const;
-      }),
-    ),
-  );
+  // Récompenses de chaque ligue : montrées dans son classement dès qu'elles sont saisies
+  const rewardsOf = new Map(memberships.map((m) => [m.leagueId, readRewards(m.league.rewards)] as const));
 
   const views: BoardView[] = [
     ...memberships.map((m) => ({

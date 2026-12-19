@@ -79,13 +79,13 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         {locked ? (
           <>
             {rewards ? <RewardsList rewards={rewards} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}
-            <p className="text-xs text-neutral-500">Verrouillées depuis le premier match de la ligue : les joueurs les voient dans le classement.</p>
+            <p className="text-xs text-neutral-500">Verrouillées depuis le premier match de la ligue.</p>
           </>
         ) : (
           <>
             <p className="text-sm text-neutral-600">
-              Modifiables jusqu’au coup d’envoi du premier match de la ligue. Elles seront ensuite verrouillées et visibles par tous les joueurs
-              dans le classement.
+              Visibles par tous les joueurs de la ligue (classement sur ordinateur, « Infos de ligue » sur téléphone). Modifiables jusqu’au
+              coup d’envoi du premier match de la ligue, puis verrouillées.
             </p>
             <RewardsEditor key={league.id} leagueId={league.id} rewards={rewards} />
           </>
