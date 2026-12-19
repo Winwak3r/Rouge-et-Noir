@@ -74,7 +74,7 @@ export function SettingsPanels({ sections }: { sections: SettingsSection[] }) {
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 aria-hidden
-                className={`shrink-0 transition-transform duration-300 ${shown ? "rotate-90" : ""}`}
+                className={`shrink-0 ${shown ? "rotate-90" : ""}`}
               >
                 <path d="M9 6l6 6-6 6" />
               </svg>

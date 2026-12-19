@@ -48,7 +48,7 @@ export default async function NewLeaguePage() {
       </p>
 
       {canAdd && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="space-y-4">
           <EditableTile id="ligues.rejoindre" className="card space-y-2">
             {(t) => (
               <>
@@ -63,7 +63,7 @@ export default async function NewLeaguePage() {
               <>
                 <h2 className={H}>{t.inline("title")}</h2>
                 {t.rich("body", "text-sm text-neutral-600")}
-                <CreateLeagueForm logos={logos} />
+                <CreateLeagueForm logos={logos} withRewards />
               </>
             )}
           </EditableTile>

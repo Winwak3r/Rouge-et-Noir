@@ -44,7 +44,16 @@ export function JoinLeagueForm({ onDone }: { onDone?: () => void }) {
   );
 }
 
-export function CreateLeagueForm({ onDone, logos }: { onDone?: () => void; logos?: Partial<Record<CompetitionCode, string>> }) {
+export function CreateLeagueForm({
+  onDone,
+  logos,
+  withRewards = false,
+}: {
+  onDone?: () => void;
+  logos?: Partial<Record<CompetitionCode, string>>;
+  /** Page « Créer / Rejoindre » : cases « Nos récompenses de la ligue » (pas dans la fenêtre de première connexion) */
+  withRewards?: boolean;
+}) {
   const router = useRouter();
   const [state, setState] = useState<LeagueState>({});
   const [pending, start] = useTransition();
@@ -94,12 +103,58 @@ export function CreateLeagueForm({ onDone, logos }: { onDone?: () => void; logos
         </label>
         <span className="text-xs text-neutral-500">facultatif</span>
       </div>
+      {withRewards && <RewardsField />}
       <button disabled={pending} className="btn-primary">
         {pending ? "Création…" : "Créer la ligue"}
       </button>
       <Msg state={state} />
       {imgError && <p className="text-sm text-orange-700">Ligue créée, mais l’image n’a pas pu être envoyée : {imgError}</p>}
     </form>
+  );
+}
+
+/** Couleur des places du podium (mêmes teintes que le podium du classement) */
+const REWARD_MEDALS: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
+
+/**
+ * « Nos récompenses de la ligue » : 10 cases (1er → 10e) et une 11e pour le dernier, toutes facultatives.
+ * Sur téléphone : une colonne ; tablette : deux ; ordinateur : trois, le dernier en fin de grille.
+ */
+function RewardsField() {
+  const places = [...Array.from({ length: 10 }, (_, i) => ({ key: `reward_${i + 1}`, rank: i + 1 })), { key: "reward_last", rank: 0 }];
+  return (
+    <fieldset className="space-y-2">
+      <legend className="label">Nos récompenses de la ligue</legend>
+      <p className="-mt-1 text-xs text-neutral-500">Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier).</p>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {places.map(({ key, rank }) => {
+          const medal = REWARD_MEDALS[rank];
+          return (
+            <label
+              key={key}
+              className={`flex items-center gap-2 rounded-xl border-2 bg-[var(--color-surface)] p-2 ${rank === 0 ? "border-rouge" : "border-neutral-200"}`}
+              style={medal ? { borderColor: medal } : undefined}
+            >
+              <span
+                className={`grid h-9 min-w-[3.25rem] shrink-0 place-items-center rounded-lg px-1.5 font-display text-base font-bold uppercase leading-none ${
+                  rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
+                }`}
+                style={medal ? { backgroundColor: medal } : undefined}
+              >
+                {rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}
+              </span>
+              <input
+                name={key}
+                maxLength={80}
+                className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-neutral-400"
+                placeholder={rank === 1 ? "Ex. Le maillot de la saison" : rank === 0 ? "Ex. Paie sa tournée au Roazhon Park" : "Récompense (facultatif)"}
+                aria-label={rank === 0 ? "Récompense du dernier" : `Récompense du ${rank === 1 ? "1er" : `${rank}e`}`}
+              />
+            </label>
+          );
+        })}
+      </div>
+    </fieldset>
   );
 }
 

@@ -110,6 +110,8 @@ model League {
   createdById    String?
   createdAt      DateTime  @default(now())
   imageUpdatedAt DateTime?
+  // « Nos récompenses de la ligue » (facultatif) : { ranks: [1er … 10e], last: dernier } ; cases vides = ""
+  rewards        Json?
 
   createdBy User?          @relation("LeagueCreator", fields: [createdById], references: [id], onDelete: SetNull)
   members   LeagueMember[]

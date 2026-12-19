@@ -729,3 +729,8 @@ body::before {
 @media (min-width: 1024px) {
   .desk-nav-item { white-space: nowrap; padding: 0.5rem 1rem; font-size: 13px; }
 }
+
+/* Mon compte : Notifications, Adresse e-mail, Changer de mot de passe s'ouvrent et se ferment sans animation */
+.settings-panel,
+.settings-panel[data-open],
+.settings-panel[data-default] { transition: none !important; }

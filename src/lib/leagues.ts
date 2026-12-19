@@ -93,10 +93,29 @@ export async function activeLeagueScope(user: { id: string; activeLeagueId: stri
 }
 
 /** Crée une ligue : le créateur en devient administrateur, elle devient sa ligue active. */
+/** « Nos récompenses de la ligue » : du 1er au 10e (10 cases), puis le dernier. Toutes facultatives. */
+export interface LeagueRewards {
+  ranks: string[];
+  last: string;
+}
+export const REWARD_MAX = 80;
+
+/** Lit les 11 cases du formulaire (reward_1 … reward_10, reward_last) ; null si toutes sont vides. */
+export function parseRewards(get: (k: string) => string): LeagueRewards | null {
+  const clean = (v: string) => v.replace(/\s+/g, " ").trim().slice(0, REWARD_MAX);
+  const ranks = Array.from({ length: 10 }, (_, i) => clean(get(`reward_${i + 1}`)));
+  const last = clean(get("reward_last"));
+  return ranks.some(Boolean) || last ? { ranks, last } : null;
+}
+
 export async function createLeague(
   userId: string,
   name: string,
-  extra: { description?: string | null; competitions?: ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[] } = {},
+  extra: {
+    description?: string | null;
+    competitions?: ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[];
+    rewards?: LeagueRewards | null;
+  } = {},
 ) {
   if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId } }))) {
     throw new Error(`Tu participes déjà à ${MAX_LEAGUES} ligues (le maximum).`);
@@ -108,6 +127,7 @@ export async function createLeague(
           name,
           description: extra.description ?? null,
           ...(extra.competitions ? { competitions: extra.competitions } : {}),
+          ...(extra.rewards ? { rewards: { ranks: extra.rewards.ranks, last: extra.rewards.last } } : {}),
           inviteCode: generateInviteCode(),
           createdById: userId,
           members: { create: { userId, role: "ADMIN" } },

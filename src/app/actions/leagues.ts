@@ -17,7 +17,7 @@ import {
   validateLeagueDescription,
   validateLeagueName,
 } from "@/lib/league-rules";
-import { createLeague, isLeagueAdmin, joinLeague } from "@/lib/leagues";
+import { createLeague, isLeagueAdmin, joinLeague, parseRewards } from "@/lib/leagues";
 
 export interface LeagueState {
   error?: string;
@@ -43,7 +43,11 @@ export async function createLeagueAction(_: LeagueState, form: FormData): Promis
   if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId: user.id } }))) {
     return { error: `Tu participes déjà à ${MAX_LEAGUES} ligues (le maximum) : quittes-en une pour en créer une nouvelle.` };
   }
-  const league = await createLeague(user.id, v.name, { description: d.description, competitions: c.competitions });
+  const league = await createLeague(user.id, v.name, {
+    description: d.description,
+    competitions: c.competitions,
+    rewards: parseRewards((k) => str(form, k)),
+  });
   await viewLeague(league.id);
   refresh();
   return { success: `Ligue « ${league.name} » créée.`, leagueId: league.id };
