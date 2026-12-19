@@ -51,7 +51,7 @@ export function CreateLeagueForm({
 }: {
   onDone?: () => void;
   logos?: Partial<Record<CompetitionCode, string>>;
-  /** Page « Créer / Rejoindre » : cases « Nos récompenses de la ligue » (pas dans la fenêtre de première connexion) */
+  /** Page « Créer / Rejoindre » : cases « Les récompenses de la ligue » (pas dans la fenêtre de première connexion) */
   withRewards?: boolean;
 }) {
   const router = useRouter();
@@ -117,14 +117,14 @@ export function CreateLeagueForm({
 const REWARD_MEDALS: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 
 /**
- * « Nos récompenses de la ligue » : 10 cases (1er → 10e) et une 11e pour le dernier, toutes facultatives.
+ * « Les récompenses de la ligue » : 10 cases (1er → 10e) et une 11e pour le dernier, toutes facultatives.
  * Sur téléphone : une colonne ; tablette : deux ; ordinateur : trois, le dernier en fin de grille.
  */
 export function RewardsField({ defaults }: { defaults?: { ranks: string[]; last: string } | null }) {
   const places = [...Array.from({ length: 10 }, (_, i) => ({ key: `reward_${i + 1}`, rank: i + 1 })), { key: "reward_last", rank: 0 }];
   return (
     <fieldset className="space-y-2">
-      <legend className="label">Nos récompenses de la ligue</legend>
+      <legend className="label">Les récompenses de la ligue</legend>
       <p className="-mt-1 text-xs text-neutral-500">Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier).</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {places.map(({ key, rank }) => {

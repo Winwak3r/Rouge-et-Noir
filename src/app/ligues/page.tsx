@@ -143,7 +143,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
           )}
           {rewards && (
             <section className="card space-y-2">
-              <h2 className="font-display text-base font-bold uppercase tracking-normal text-rouge">Nos récompenses de la ligue</h2>
+              <h2 className="font-display text-base font-bold uppercase tracking-normal text-rouge">Les récompenses de la ligue</h2>
               <RewardsList rewards={rewards} />
             </section>
           )}

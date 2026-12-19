@@ -93,7 +93,7 @@ export async function activeLeagueScope(user: { id: string; activeLeagueId: stri
 }
 
 /** Crée une ligue : le créateur en devient administrateur, elle devient sa ligue active. */
-/** « Nos récompenses de la ligue » : du 1er au 10e (10 cases), puis le dernier. Toutes facultatives. */
+/** « Les récompenses de la ligue » : du 1er au 10e (10 cases), puis le dernier. Toutes facultatives. */
 export interface LeagueRewards {
   ranks: string[];
   last: string;

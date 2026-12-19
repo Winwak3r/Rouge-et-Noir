@@ -39,7 +39,7 @@ export interface BoardView {
   competitions: CompetitionCode[]; // compétitions jouées dans la vue
   players: Array<{ userId: string; pseudo: string; avatarAt: number | null }>;
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
-  /** « Nos récompenses de la ligue », dès qu'elles sont saisies */
+  /** « Les récompenses de la ligue », dès qu'elles sont saisies */
   rewards?: { ranks: string[]; last: string } | null;
 }
 
@@ -352,7 +352,7 @@ export function StandingsBoard({
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`}>Buteurs</th>
                     <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Matchs avec un pronostic saisi">Joués</th>
                     {view.rewards && (
-                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell`} title="Nos récompenses de la ligue">
+                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell`} title="Les récompenses de la ligue">
                         Récompense
                       </th>
                     )}

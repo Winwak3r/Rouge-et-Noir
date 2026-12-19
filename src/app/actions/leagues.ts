@@ -148,7 +148,7 @@ export async function renameLeagueAction(_: LeagueState, form: FormData): Promis
   return { success: "Informations enregistrées." };
 }
 
-/** « Nos récompenses de la ligue » : modifiables par un administrateur jusqu'au premier match de la ligue. */
+/** « Les récompenses de la ligue » : modifiables par un administrateur jusqu'au premier match de la ligue. */
 export async function updateRewardsAction(_: LeagueState, form: FormData): Promise<LeagueState> {
   const ctx = await requireLeagueAdminFor(form);
   if (!ctx) return { error: "Réservé aux administrateurs de la ligue." };

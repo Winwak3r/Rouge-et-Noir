@@ -194,7 +194,7 @@ export function MemberActions(props: { leagueId: string; userId: string; pseudo:
 }
 
 /**
- * Gérer ma ligue : « Nos récompenses de la ligue ». Un bouton ouvre les 11 cases (1er → 10e, dernier),
+ * Gérer ma ligue : « Les récompenses de la ligue ». Un bouton ouvre les 11 cases (1er → 10e, dernier),
  * modifiables jusqu'au premier match de la ligue.
  */
 export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string } | null }) {

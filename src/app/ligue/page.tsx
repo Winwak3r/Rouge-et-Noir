@@ -73,9 +73,9 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         </div>
       </section>
 
-      {/* Nos récompenses de la ligue : modifiables jusqu'au premier match, puis visibles par tous les joueurs */}
+      {/* Les récompenses de la ligue : modifiables jusqu'au premier match, puis visibles par tous les joueurs */}
       <section className="card space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Nos récompenses de la ligue</h2>
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Les récompenses de la ligue</h2>
         {locked ? (
           <>
             {rewards ? <RewardsList rewards={rewards} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}

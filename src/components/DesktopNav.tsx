@@ -15,8 +15,8 @@ const svg = (d: ReactNode, size = 18) => (
 
 /**
  * Menu de l'en-tête sur ordinateur : mêmes rubriques et même ordre que la barre du bas sur téléphone
- * (Zone mixte · Mes Ligues · Pronos · Règles · Mon compte). Cinq blocs de même largeur, posés sur le tifo
- * du Roazhon Park (voile sombre pour la lisibilité) ; la rubrique affichée prend un filtre rouge.
+ * (Zone mixte · Mes Ligues · Pronos · Règles · Mon compte). Cinq blocs gris de même largeur ;
+ * la rubrique affichée est soulignée d'une barre rouge.
  */
 export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: string; avatarAt: number | null }; rennesLogo: string | null }) {
   const path = usePathname();
@@ -29,7 +29,7 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
       tour: "standings",
       aria: "La zone mixte : actualités du Stade Rennais",
       glyph: (
-        <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white">
+        <span className="grid h-6 w-6 place-items-center overflow-hidden rounded-full bg-white ring-1 ring-neutral-300">
           {rennesLogo ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={rennesLogo} alt="" width={16} height={16} className="h-[66%] w-[66%] object-contain" />
@@ -78,7 +78,7 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
       href: "/compte",
       label: "Mon compte",
       tour: "user-menu",
-      glyph: <Avatar userId={user.id} pseudo={user.pseudo} at={user.avatarAt} size={24} className="ring-2 ring-white/70" />,
+      glyph: <Avatar userId={user.id} pseudo={user.pseudo} at={user.avatarAt} size={24} className="ring-1 ring-neutral-300" />,
     },
   ];
 
@@ -86,7 +86,6 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
     <nav
       aria-label="Navigation principale"
       className="desk-nav hidden self-stretch sm:order-3 sm:grid"
-      style={{ backgroundImage: "url(/brand/tifo-roazhon.jpg)" }}
     >
       {items.map((it) => {
         const active = on(it.href);

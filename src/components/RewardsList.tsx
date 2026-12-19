@@ -3,7 +3,7 @@ import type { LeagueRewards } from "@/lib/leagues";
 const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 export const rewardPlace = (rank: number) => (rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`);
 
-/** « Nos récompenses de la ligue » en lecture : seules les places récompensées sont listées. */
+/** « Les récompenses de la ligue » en lecture : seules les places récompensées sont listées. */
 export function RewardsList({ rewards }: { rewards: LeagueRewards }) {
   const rows = [...rewards.ranks.map((text, i) => ({ rank: i + 1, text })), { rank: 0, text: rewards.last }].filter((r) => r.text);
   return (
