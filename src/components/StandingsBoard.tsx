@@ -249,6 +249,49 @@ export function StandingsBoard({
   const view = views.find((v) => v.key === key) ?? views[0];
   const selected = picked[view.key] ?? view.competitions;
   const rows = useMemo(() => computeRows(view, selected), [view, selected]);
+
+  // Général R&N : recherche d'un joueur, filtrée à chaque lettre (sans tenir compte des accents ni des majuscules)
+  const [query, setQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false); // téléphone : barre ouverte par la loupe
+  useEffect(() => {
+    setQuery("");
+    setSearchOpen(false);
+  }, [view.key]);
+  const fold = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const q = view.key === "general" ? fold(query.trim()) : "";
+  const found = q ? rows.filter((r) => fold(r.pseudo).includes(q)) : null;
+  const searchInput = (mobile: boolean) => (
+    <label className="relative block">
+      <span className="sr-only">Rechercher un joueur</span>
+      <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500">
+        <circle cx="11" cy="11" r="7" />
+        <path d="m20 20-3.5-3.5" />
+      </svg>
+      <input
+        type="search"
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        autoFocus={mobile}
+        placeholder="recherche un joueur"
+        className={`input w-full py-2 pl-9 placeholder:italic focus:placeholder:text-transparent ${mobile ? "pr-10" : ""}`}
+      />
+      {mobile && (
+        <button
+          type="button"
+          onClick={() => {
+            setQuery("");
+            setSearchOpen(false);
+          }}
+          aria-label="Fermer la recherche"
+          className="absolute right-1.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100"
+        >
+          <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
+    </label>
+  );
   const toggle = (c: CompetitionCode) =>
     setPicked((p) => {
       const cur = p[view.key] ?? view.competitions;
@@ -335,10 +378,32 @@ export function StandingsBoard({
             })}
             </span>
           </fieldset>
-          {view.key === "general" && rows.length > 0 && <Podium rows={rows.slice(0, 3)} all={rows} me={me} />}
-          {rows.length === 0 ? (
+          {/* Général R&N : recherche (ordinateur : barre en haut à droite ; téléphone : loupe qui ouvre la barre) */}
+          {view.key === "general" && rows.length > 0 && searchOpen && <div className="lg:hidden">{searchInput(true)}</div>}
+          {view.key === "general" && rows.length > 0 && (
+            <div className="relative">
+              <div className="absolute right-0 top-0 z-10 hidden w-72 lg:block">{searchInput(false)}</div>
+              {!searchOpen && (
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  aria-label="Rechercher un joueur"
+                  className="absolute right-0 top-0 z-10 grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-surface text-neutral-600 shadow-sm lg:hidden"
+                >
+                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                </button>
+              )}
+              {found ? <div className="hidden h-12 lg:block" /> : <Podium rows={rows.slice(0, 3)} all={rows} me={me} />}
+            </div>
+          )}
+          {found && found.length === 0 ? (
+            <p className="card text-sm text-neutral-600">Aucun joueur ne correspond à « {query.trim()} ».</p>
+          ) : rows.length === 0 ? (
             <p className="card text-sm text-neutral-600">Aucun participant pour le moment.</p>
-          ) : view.key === "general" && rows.length <= 3 ? null : (
+          ) : !found && view.key === "general" && rows.length <= 3 ? null : (
             <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-surface shadow-sm">
               <table className="w-full text-sm sm:min-w-[640px]">
                 <thead className="whitespace-nowrap bg-neutral-50 text-left text-[10px] uppercase tracking-wide text-neutral-500">
@@ -359,7 +424,7 @@ export function StandingsBoard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {(view.key === "general" ? rows.slice(3) : rows).map((s) => (
+                  {(found ?? (view.key === "general" ? rows.slice(3) : rows)).map((s) => (
                     <tr key={s.userId} data-row={s.userId} className={s.userId === me ? "bg-red-50/60" : undefined}>
                       <td className={`${td} font-display text-lg font-bold`}>
                         <RankMark rank={s.rank} />
