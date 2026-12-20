@@ -337,22 +337,25 @@ export function StandingsBoard({
           </fieldset>
           {/* Général R&N : recherche (ordinateur : barre en haut à droite ; téléphone : loupe qui ouvre la barre) */}
           {view.key === "general" && rows.length > 0 && searchOpen && <div className="lg:hidden">{searchInput(true)}</div>}
+          {/* Téléphone : loupe sur sa propre ligne, à droite, au-dessus du podium (ne chevauche plus le 3e) */}
+          {view.key === "general" && rows.length > 0 && !searchOpen && (
+            <div className="-mb-3 flex justify-end lg:hidden">
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                aria-label="Rechercher un joueur"
+                className="grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-surface text-neutral-600 shadow-sm"
+              >
+                <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+                  <circle cx="11" cy="11" r="7" />
+                  <path d="m20 20-3.5-3.5" />
+                </svg>
+              </button>
+            </div>
+          )}
           {view.key === "general" && rows.length > 0 && (
             <div className="relative">
               <div className="absolute right-0 top-0 z-10 hidden w-72 lg:block">{searchInput(false)}</div>
-              {!searchOpen && (
-                <button
-                  type="button"
-                  onClick={() => setSearchOpen(true)}
-                  aria-label="Rechercher un joueur"
-                  className="absolute right-0 top-0 z-10 grid h-10 w-10 place-items-center rounded-full border border-neutral-200 bg-surface text-neutral-600 shadow-sm lg:hidden"
-                >
-                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
-                    <circle cx="11" cy="11" r="7" />
-                    <path d="m20 20-3.5-3.5" />
-                  </svg>
-                </button>
-              )}
               {found ? <div className="hidden h-12 lg:block" /> : <Podium rows={rows.slice(0, 3)} me={me} />}
             </div>
           )}
