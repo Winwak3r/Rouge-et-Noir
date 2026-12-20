@@ -69,48 +69,8 @@ function RankMark({ rank }: { rank: number }) {
   );
 }
 
-/**
- * « Ma place » : fait défiler jusqu'à ma ligne du classement affiché (ou ma place sur le podium) et la fait
- * clignoter brièvement. La recherche se fait dans le même tableau que la tuile (la page en contient deux).
- */
-function goToMyRow(from: HTMLElement, userId: string) {
-  const board = from.closest("[data-board]") ?? document;
-  const row = board.querySelector<HTMLElement>(`[data-row="${userId}"]`);
-  if (!row) return;
-  row.scrollIntoView({ behavior: "smooth", block: "center" });
-  row.classList.remove("row-flash");
-  void row.offsetWidth; // relance l'animation si on clique plusieurs fois
-  row.classList.add("row-flash");
-}
-
-/** Ordinateur : récompense de la place (1er → 10e) et/ou du dernier, dans le classement de la ligue. */
-function RewardCell({ rewards, rank, lastRank }: { rewards: { ranks: string[]; last: string }; rank: number; lastRank: number }) {
-  const top = rank >= 1 && rank <= 10 ? rewards.ranks[rank - 1] : "";
-  const last = rank === lastRank && rank > 1 ? rewards.last : "";
-  if (!top && !last) return null;
-  return (
-    <span className="flex flex-col gap-0.5 leading-tight">
-      {top && (
-        <span className="flex items-start gap-1.5">
-          <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 shrink-0 text-[#C9A24A]">
-            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
-            <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
-          </svg>
-          <span className="min-w-0 truncate" title={top}>{top}</span>
-        </span>
-      )}
-      {last && (
-        <span className="flex items-start gap-1.5 text-rouge">
-          <span className="shrink-0 font-display text-xs font-bold uppercase">Dernier :</span>
-          <span className="min-w-0 truncate" title={last}>{last}</span>
-        </span>
-      )}
-    </span>
-  );
-}
-
 /** Podium (Général R&N), sans marches : 2e à gauche, 1er au centre (plus haut), 3e à droite (plus bas que le 2e). */
-function Podium({ rows, all, me }: { rows: BoardRow[]; all: BoardRow[]; me: string | null }) {
+function Podium({ rows, me }: { rows: BoardRow[]; me: string | null }) {
   const [first, second, third] = rows;
   const place = (r: BoardRow | undefined, rank: 1 | 2 | 3, lift: string, size: number) =>
     r ? (
@@ -137,59 +97,12 @@ function Podium({ rows, all, me }: { rows: BoardRow[]; all: BoardRow[]; me: stri
     ) : (
       <span className="w-28 sm:w-32" />
     );
-  // Ma place : tuile à droite du podium (contour neutre, ou or / argent / bronze si je suis sur le podium)
-  const mine = me ? all.find((r) => r.userId === me) : undefined;
-  const medal = mine ? MEDAL[mine.rank] : undefined;
-  // hauteurs : le 1er le plus haut, puis le 2e, puis le 3e
+  // Podium compact : le 1er au centre, très légèrement au-dessus ; le 2e et le 3e sur la même ligne
   return (
-    <div className="mt-6 flex flex-col items-center gap-4 sm:flex-row sm:items-stretch sm:justify-center sm:gap-6">
-      <div className="flex items-end justify-center gap-1 pb-2 sm:gap-2">
-        {place(second, 2, "mb-6", 60)}
-        {place(first, 1, "mb-12", 76)}
-        {place(third, 3, "mb-0", 56)}
-      </div>
-      {/* Ordinateur : « Ma place » en tuile horizontale ; un clic amène sur ma ligne du classement */}
-      {mine && (
-        <button
-          type="button"
-          onClick={(e) => goToMyRow(e.currentTarget, mine.userId)}
-          title="Aller à ma place dans le classement"
-          className="hidden items-center gap-4 self-center rounded-xl border-4 bg-[var(--color-surface)] px-5 py-3 text-left shadow-sm transition-shadow hover:shadow-md lg:flex"
-          style={{ borderColor: medal ?? "var(--color-neutral-200)" }}
-        >
-          <span className="text-[10px] font-bold uppercase leading-tight tracking-widest text-neutral-500">
-            Ma
-            <br />
-            place
-          </span>
-          <Avatar userId={mine.userId} pseudo={mine.pseudo} at={mine.avatarAt} size={44} />
-          <span className="whitespace-nowrap font-display text-3xl font-black leading-none">
-            {mine.rank === 1 ? "1er" : `${mine.rank}e`}
-            <span className="text-lg font-bold text-neutral-500"> / {all.length}</span>
-            {mine.tied && <span className="ml-1 align-middle text-xs font-normal text-neutral-500">ex æquo</span>}
-          </span>
-          <span className="whitespace-nowrap rounded-lg bg-neutral-100 px-2.5 py-1.5 font-display text-2xl font-bold leading-none">{mine.totalPoints} pts</span>
-        </button>
-      )}
-      {/* Téléphone et tablette : tuile verticale inchangée */}
-      {mine && (
-        <Link
-          href={`/joueur/${mine.userId}`}
-          title="Mon classement"
-          className="flex w-44 lg:hidden flex-col items-center justify-center gap-1 rounded-xl border-4 bg-[var(--color-surface)] px-3 py-3 text-center shadow-sm"
-          style={{ borderColor: medal ?? "var(--color-neutral-200)" }}
-        >
-          <span className="text-[10px] font-bold uppercase tracking-widest text-neutral-500">Ma place</span>
-          <Avatar userId={mine.userId} pseudo={mine.pseudo} at={mine.avatarAt} size={44} />
-          <span className="font-display text-3xl font-black leading-none">
-            {mine.rank === 1 ? "1er" : `${mine.rank}e`}
-            {mine.tied && <span className="ml-1 align-middle text-xs font-normal text-neutral-500">ex æquo</span>}
-          </span>
-          <span className="max-w-full truncate text-sm font-semibold text-rouge">{mine.pseudo}</span>
-          <span className="font-display text-lg font-bold leading-none">{mine.totalPoints} pts</span>
-          <span className="text-[10px] text-neutral-500">sur {all.length} joueur{all.length > 1 ? "s" : ""}</span>
-        </Link>
-      )}
+    <div className="mt-3 flex items-end justify-center gap-2 pb-1 sm:gap-6">
+      {place(second, 2, "mb-0", 56)}
+      {place(first, 1, "mb-4", 68)}
+      {place(third, 3, "mb-0", 56)}
     </div>
   );
 }
@@ -396,7 +309,7 @@ export function StandingsBoard({
                   </svg>
                 </button>
               )}
-              {found ? <div className="hidden h-12 lg:block" /> : <Podium rows={rows.slice(0, 3)} all={rows} me={me} />}
+              {found ? <div className="hidden h-12 lg:block" /> : <Podium rows={rows.slice(0, 3)} me={me} />}
             </div>
           )}
           {found && found.length === 0 ? (
