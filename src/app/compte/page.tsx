@@ -63,7 +63,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             action={logoutAction}
             className={user.role === "ADMIN" ? "col-span-2 w-[calc(50%-0.25rem)] justify-self-center lg:w-auto" : ""}
           >
-            <button type="submit" className="btn-secondary w-full lg:w-auto">
+            {/* Se déconnecter : bouton rouge du site */}
+            <button type="submit" className="btn-primary w-full lg:w-auto">
               Se déconnecter
             </button>
           </form>
