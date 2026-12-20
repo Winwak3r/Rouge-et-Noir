@@ -13,7 +13,8 @@ import {
 } from "@/app/actions/leagues";
 import { leagueImageUrl } from "@/lib/league-url";
 import { RewardsField, uploadLeagueImage } from "./LeagueForms";
-import { RewardPhotoDialog, rewardImageSrc, toRewardJpeg } from "./RewardPhoto";
+import { RewardPhotoDialog, toRewardJpeg } from "./RewardPhoto";
+import { rewardImageSrc } from "@/lib/reward-image";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 

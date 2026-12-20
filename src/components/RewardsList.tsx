@@ -1,5 +1,6 @@
 import type { LeagueRewards } from "@/lib/leagues";
-import { RewardPhotoButton, rewardImageSrc } from "./RewardPhoto";
+import { RewardPhotoButton } from "./RewardPhoto";
+import { rewardImageSrc } from "@/lib/reward-image";
 
 const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 export const rewardPlace = (rank: number) => (rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`);

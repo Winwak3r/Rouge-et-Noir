@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { RewardPhotoButton, rewardImageSrc } from "./RewardPhoto";
+import { RewardPhotoButton } from "./RewardPhoto";
+import { rewardImageSrc } from "@/lib/reward-image";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { buildStandings } from "@/lib/scoring/ranking";
 import { Avatar } from "./Avatar";
