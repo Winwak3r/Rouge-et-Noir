@@ -297,7 +297,7 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
             <span className="mb-1.5 flex items-center gap-2 text-xs sm:hidden">
               <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">{badges(true)}</span>
               {pickers && (
-                <span aria-hidden className={`pointer-events-none -my-1 shrink-0 ${open ? "text-white" : "text-rouge"}`}>
+                <span aria-hidden className={`pointer-events-none -my-1 shrink-0 ${open ? "text-white" : "text-noir"}`}>
                   <SwipeLeftIcon />
                 </span>
               )}
