@@ -87,7 +87,6 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
     <nav
       aria-label="Navigation principale"
       className="desk-nav hidden self-stretch sm:order-3 sm:grid"
-      style={{ backgroundImage: "url(/brand/roazhon-park.jpg)" }}
     >
       {items.map((it) => {
         const active = on(it.href);

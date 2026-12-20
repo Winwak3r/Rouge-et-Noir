@@ -685,13 +685,8 @@ body::before {
 }
 @media (prefers-reduced-motion: reduce) { .row-flash { animation: none; } }
 
-/* Menu de l'en-tête sur ordinateur : 5 blocs de même largeur sur une photo du Roazhon Park
-   (une seule image pour tout le menu, voile sombre pour la lisibilité) */
+/* Menu de l'en-tête sur ordinateur : 5 blocs de même largeur, gris comme les boutons de l'en-tête */
 .desk-nav {
-  background-size: cover;
-  background-position: center 32%; /* drapeaux breton et rennais, bannière du club */
-  background-repeat: no-repeat;
-  background-color: #1a1a1a;
   grid-auto-flow: column;
   grid-auto-columns: 4.9rem; /* tablette : largeur fixe, libellés sur deux lignes si besoin */
 }
@@ -712,12 +707,12 @@ body::before {
   font-size: 12px;
   font-weight: 600;
   line-height: 1.15;
-  color: #ffffff;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-  background-color: rgba(0, 0, 0, 0.5);
-  border-left: 1px solid rgba(255, 255, 255, 0.18);
+  color: var(--hbtn-fg);
+  background-color: var(--hbtn-bg);
+  border-left: 1px solid rgba(0, 0, 0, 0.22);
 }
-.desk-nav-item:hover { background-color: rgba(0, 0, 0, 0.32); }
+:root[data-theme="dark"] .desk-nav-item { border-left-color: rgba(255, 255, 255, 0.2); }
+.desk-nav-item:hover { background-color: var(--hbtn-hover); }
 .desk-nav-item:focus-visible { outline: 2px solid var(--color-rouge); outline-offset: -3px; }
 /* rubrique affichée : barre rouge du site en bas du bloc */
 .desk-nav-item.is-active { box-shadow: inset 0 -4px 0 var(--color-rouge); }
