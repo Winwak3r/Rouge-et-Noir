@@ -13,7 +13,6 @@ import {
 } from "@/app/actions/leagues";
 import { leagueImageUrl } from "@/lib/league-url";
 import { RewardsField, uploadLeagueImage } from "./LeagueForms";
-import { RewardsList } from "./RewardsList";
 import { RewardPhotoDialog, rewardImageSrc, toRewardJpeg } from "./RewardPhoto";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
@@ -204,7 +203,7 @@ export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards
   if (!open)
     return (
       <div className="space-y-3">
-        {rewards && <RewardsList rewards={rewards} leagueId={leagueId} />}
+        {rewards && <AdminRewardsList leagueId={leagueId} rewards={rewards} />}
         <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setOpen(true)} className="btn-primary">
           {rewards ? "Modifier les récompenses" : "Ajouter des récompenses"}
@@ -230,11 +229,14 @@ export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards
   );
 }
 
+const REWARD_MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
+
 /**
- * Gérer : photo de chaque récompense (JPEG, JPG ou PNG), ajoutable, remplaçable ou supprimable à tout moment,
- * même une fois les récompenses verrouillées. Les joueurs la voient via l'icône « image » de la récompense.
+ * Gérer : liste des récompenses avec, en bout de chaque ligne, la photo de la récompense (JPEG, JPG ou PNG) :
+ * « Ajouter une photo », ou icône pour la voir + « Remplacer » / « Supprimer ». Possible à tout moment,
+ * même une fois les récompenses verrouillées.
  */
-export function RewardPhotosEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string; images?: Record<string, number> } }) {
+export function AdminRewardsList({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string; images?: Record<string, number> } }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -243,7 +245,6 @@ export function RewardPhotosEditor({ leagueId, rewards }: { leagueId: string; re
   const rows = [...rewards.ranks.map((text, i) => ({ slot: String(i + 1), rank: i + 1, text })), { slot: "last", rank: 0, text: rewards.last }].filter(
     (r) => r.text,
   );
-  if (rows.length === 0) return null;
   const base = `/api/league/${encodeURIComponent(leagueId)}/reward-image/`;
 
   async function upload(slot: string, file: File | undefined) {
@@ -277,40 +278,49 @@ export function RewardPhotosEditor({ leagueId, rewards }: { leagueId: string; re
   }
 
   return (
-    <div className="space-y-2 border-t border-neutral-200 pt-3">
-      <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-600">Photos des récompenses</h3>
-      <p className="text-xs text-neutral-500">JPEG, JPG ou PNG. Modifiables à tout moment, même une fois les récompenses verrouillées.</p>
-      <ul className="divide-y divide-neutral-100">
+    <div className="space-y-2">
+      <ul className="space-y-1.5">
         {rows.map(({ slot, rank, text }) => {
+          const medal = REWARD_MEDAL[rank];
           const at = rewards.images?.[slot];
           const src = at ? rewardImageSrc(leagueId, slot, at) : null;
           return (
-            <li key={slot} className="flex flex-wrap items-center gap-2 py-2">
-              <span className="w-16 shrink-0 font-display text-sm font-bold uppercase">{rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}</span>
-              <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
-              {src ? (
-                <button type="button" onClick={() => setView({ src, title: text })} className="shrink-0 overflow-hidden rounded-md ring-1 ring-neutral-200" title="Voir la photo">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={src} alt="" className="h-10 w-14 object-cover" />
+            <li key={slot} className="flex flex-wrap items-center gap-2 text-sm">
+              <span
+                className={`grid h-7 min-w-[3.25rem] shrink-0 place-items-center rounded-md px-1.5 font-display text-sm font-bold uppercase leading-none ${
+                  rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
+                }`}
+                style={medal ? { backgroundColor: medal } : undefined}
+              >
+                {rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}
+              </span>
+              <span className="min-w-0 flex-1">{text}</span>
+              {/* Bout de ligne : photo de la récompense */}
+              <span className="ml-auto flex shrink-0 items-center gap-2">
+                {src && (
+                  <button type="button" onClick={() => setView({ src, title: text })} className="overflow-hidden rounded-md ring-1 ring-neutral-200" title="Voir la photo">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={src} alt="" className="h-8 w-11 object-cover" />
+                  </button>
+                )}
+                <input
+                  ref={(el) => {
+                    inputs.current[slot] = el;
+                  }}
+                  type="file"
+                  accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                  className="hidden"
+                  onChange={(e) => upload(slot, e.target.files?.[0])}
+                />
+                <button type="button" disabled={busy === slot} onClick={() => inputs.current[slot]?.click()} className="btn-secondary px-3 py-1.5 text-xs">
+                  {busy === slot ? "Envoi…" : src ? "Remplacer" : "Ajouter une photo"}
                 </button>
-              ) : null}
-              <input
-                ref={(el) => {
-                  inputs.current[slot] = el;
-                }}
-                type="file"
-                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
-                className="hidden"
-                onChange={(e) => upload(slot, e.target.files?.[0])}
-              />
-              <button type="button" disabled={busy === slot} onClick={() => inputs.current[slot]?.click()} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">
-                {busy === slot ? "Envoi…" : src ? "Remplacer" : "Ajouter une photo"}
-              </button>
-              {src && (
-                <button type="button" disabled={busy === slot} onClick={() => remove(slot)} className="shrink-0 text-xs font-semibold text-red-600 hover:underline">
-                  Supprimer
-                </button>
-              )}
+                {src && (
+                  <button type="button" disabled={busy === slot} onClick={() => remove(slot)} className="text-xs font-semibold text-red-600 hover:underline">
+                    Supprimer
+                  </button>
+                )}
+              </span>
             </li>
           );
         })}

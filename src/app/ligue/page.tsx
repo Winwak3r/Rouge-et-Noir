@@ -3,8 +3,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Avatar } from "@/components/Avatar";
-import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm, RewardPhotosEditor, RewardsEditor } from "@/components/LeagueAdminForms";
-import { RewardsList } from "@/components/RewardsList";
+import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm, AdminRewardsList, RewardsEditor } from "@/components/LeagueAdminForms";
 import { readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
 import { DeleteLeagueForm } from "@/components/LeagueForms";
 import { prisma } from "@/lib/db";
@@ -79,7 +78,7 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Les récompenses de la ligue</h2>
         {locked ? (
           <>
-            {rewards ? <RewardsList rewards={rewards} leagueId={league.id} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}
+            {rewards ? <AdminRewardsList leagueId={league.id} rewards={rewards} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}
             <p className="text-xs text-neutral-500">Verrouillées depuis le premier match de la ligue.</p>
           </>
         ) : (
@@ -91,8 +90,6 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
             <RewardsEditor key={league.id} leagueId={league.id} rewards={rewards} />
           </>
         )}
-        {/* Photos des récompenses : modifiables à tout moment, même verrouillées */}
-        {rewards && <RewardPhotosEditor leagueId={league.id} rewards={rewards} />}
       </section>
 
       {/* Mobile : pas de bloc d'invitation ici (le bouton bleu « Inviter » des infos de la ligue s'en charge) */}

@@ -105,10 +105,13 @@ export interface LeagueRewards {
 export async function rewardImageVersions(leagueIds: string[]): Promise<Map<string, Record<string, number>>> {
   const map = new Map<string, Record<string, number>>();
   if (leagueIds.length === 0) return map;
-  const rows = await prisma.leagueRewardImage.findMany({
-    where: { leagueId: { in: leagueIds } },
-    select: { leagueId: true, slot: true, updatedAt: true },
-  });
+  // Jamais bloquant : sans les photos (table absente, base indisponible…), les pages s'affichent quand même
+  const rows = await prisma.leagueRewardImage
+    .findMany({ where: { leagueId: { in: leagueIds } }, select: { leagueId: true, slot: true, updatedAt: true } })
+    .catch((e: unknown) => {
+      console.error("[reward-images] lecture impossible", e);
+      return [];
+    });
   for (const r of rows) map.set(r.leagueId, { ...(map.get(r.leagueId) ?? {}), [r.slot]: r.updatedAt.getTime() });
   return map;
 }

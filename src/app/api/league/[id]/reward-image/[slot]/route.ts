@@ -48,13 +48,18 @@ export async function PUT(req: Request, ctx: { params: Promise<{ id: string; slo
   const bytes = new Uint8Array(await file.arrayBuffer());
   const type = sniffImageType(bytes);
   if (type !== "image/jpeg" && type !== "image/png") return json({ error: "Format non accepté : JPEG, JPG ou PNG." }, 415);
-  const row = await prisma.leagueRewardImage.upsert({
-    where: { leagueId_slot: { leagueId: id, slot } },
-    create: { leagueId: id, slot, data: bytes, type },
-    update: { data: bytes, type },
-    select: { updatedAt: true },
-  });
-  return json({ ok: true, at: row.updatedAt.getTime() });
+  try {
+    const row = await prisma.leagueRewardImage.upsert({
+      where: { leagueId_slot: { leagueId: id, slot } },
+      create: { leagueId: id, slot, data: bytes, type },
+      update: { data: bytes, type },
+      select: { updatedAt: true },
+    });
+    return json({ ok: true, at: row.updatedAt.getTime() });
+  } catch (e) {
+    console.error("[reward-images] enregistrement impossible", e);
+    return json({ error: "Enregistrement de la photo impossible (base de données). Réessaie plus tard." }, 500);
+  }
 }
 
 export async function DELETE(_req: Request, ctx: { params: Promise<{ id: string; slot: string }> }) {
