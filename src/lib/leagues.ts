@@ -97,6 +97,20 @@ export async function activeLeagueScope(user: { id: string; activeLeagueId: stri
 export interface LeagueRewards {
   ranks: string[];
   last: string;
+  /** Photos des récompenses : place (« 1 » … « 10 », « last ») → date de la photo (pour son adresse) */
+  images?: Record<string, number>;
+}
+
+/** Photos des récompenses de plusieurs ligues : ligue → { place → date } */
+export async function rewardImageVersions(leagueIds: string[]): Promise<Map<string, Record<string, number>>> {
+  const map = new Map<string, Record<string, number>>();
+  if (leagueIds.length === 0) return map;
+  const rows = await prisma.leagueRewardImage.findMany({
+    where: { leagueId: { in: leagueIds } },
+    select: { leagueId: true, slot: true, updatedAt: true },
+  });
+  for (const r of rows) map.set(r.leagueId, { ...(map.get(r.leagueId) ?? {}), [r.slot]: r.updatedAt.getTime() });
+  return map;
 }
 export const REWARD_MAX = 80;
 

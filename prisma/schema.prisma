@@ -116,6 +116,7 @@ model League {
   createdBy User?          @relation("LeagueCreator", fields: [createdById], references: [id], onDelete: SetNull)
   members   LeagueMember[]
   image     LeagueImage?
+  rewardImages LeagueRewardImage[]
   bonusUses   BonusUse[]
   bonusGrants BonusGrant[]
 }
@@ -140,6 +141,19 @@ model LeagueImage {
   type      String
   updatedAt DateTime @updatedAt
   league    League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+}
+
+// Photo d'une récompense de ligue (place « 1 » à « 10 » ou « last » pour le dernier), réduite dans le
+// navigateur (1600 px au plus). Ajoutable même après le verrouillage des récompenses.
+model LeagueRewardImage {
+  leagueId  String
+  slot      String
+  data      Bytes
+  type      String
+  updatedAt DateTime @updatedAt
+  league    League   @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@id([leagueId, slot])
 }
 
 // Lien de confirmation d'adresse e-mail envoyé à l'inscription.

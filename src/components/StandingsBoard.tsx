@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RewardPhotoButton, rewardImageSrc } from "./RewardPhoto";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { buildStandings } from "@/lib/scoring/ranking";
 import { Avatar } from "./Avatar";
@@ -40,7 +41,7 @@ export interface BoardView {
   players: Array<{ userId: string; pseudo: string; avatarAt: number | null }>;
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
   /** « Les récompenses de la ligue », dès qu'elles sont saisies */
-  rewards?: { ranks: string[]; last: string } | null;
+  rewards?: { ranks: string[]; last: string; images?: Record<string, number> } | null;
 }
 
 /** Classement recalculé dans le navigateur selon les compétitions cochées (même règle que partout). */
@@ -65,6 +66,48 @@ function RankMark({ rank }: { rank: number }) {
   return (
     <span className="inline-grid h-7 w-7 place-items-center rounded-full border-[3px] leading-none" style={{ borderColor: c }}>
       {rank}
+    </span>
+  );
+}
+
+/** Ordinateur : récompense de la place (1er → 10e) et/ou du dernier, avec l'icône de sa photo s'il y en a une. */
+function RewardCell({
+  leagueId,
+  rewards,
+  rank,
+  lastRank,
+}: {
+  leagueId: string;
+  rewards: { ranks: string[]; last: string; images?: Record<string, number> };
+  rank: number;
+  lastRank: number;
+}) {
+  const top = rank >= 1 && rank <= 10 ? rewards.ranks[rank - 1] : "";
+  const last = rank === lastRank && rank > 1 ? rewards.last : "";
+  if (!top && !last) return null;
+  const photo = (slot: string, text: string) => {
+    const at = rewards.images?.[slot];
+    return at ? <RewardPhotoButton src={rewardImageSrc(leagueId, slot, at)} title={text} /> : null;
+  };
+  return (
+    <span className="flex flex-col gap-0.5 leading-tight">
+      {top && (
+        <span className="flex items-center gap-1.5">
+          <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#C9A24A]">
+            <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
+            <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
+          </svg>
+          <span className="min-w-0 truncate" title={top}>{top}</span>
+          {photo(String(rank), top)}
+        </span>
+      )}
+      {last && (
+        <span className="flex items-center gap-1.5 text-rouge">
+          <span className="shrink-0 font-display text-xs font-bold uppercase">Dernier :</span>
+          <span className="min-w-0 truncate" title={last}>{last}</span>
+          {photo("last", last)}
+        </span>
+      )}
     </span>
   );
 }
@@ -357,7 +400,7 @@ export function StandingsBoard({
                       <td className={`${td} hidden text-right sm:table-cell`}>{s.played}</td>
                       {view.rewards && (
                         <td className={`${td} hidden max-w-0 pl-4 text-sm lg:table-cell`}>
-                          <RewardCell rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
+                          <RewardCell leagueId={view.key} rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
                         </td>
                       )}
                     </tr>

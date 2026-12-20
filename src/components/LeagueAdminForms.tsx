@@ -14,6 +14,7 @@ import {
 import { leagueImageUrl } from "@/lib/league-url";
 import { RewardsField, uploadLeagueImage } from "./LeagueForms";
 import { RewardsList } from "./RewardsList";
+import { RewardPhotoDialog, rewardImageSrc, toRewardJpeg } from "./RewardPhoto";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 
@@ -197,13 +198,13 @@ export function MemberActions(props: { leagueId: string; userId: string; pseudo:
  * Gérer ma ligue : « Les récompenses de la ligue ». Un bouton ouvre les 11 cases (1er → 10e, dernier),
  * modifiables jusqu'au premier match de la ligue.
  */
-export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string } | null }) {
+export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string; images?: Record<string, number> } | null }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<LeagueState, FormData>(updateRewardsAction, {});
   if (!open)
     return (
       <div className="space-y-3">
-        {rewards && <RewardsList rewards={rewards} />}
+        {rewards && <RewardsList rewards={rewards} leagueId={leagueId} />}
         <div className="flex flex-wrap items-center gap-2">
         <button type="button" onClick={() => setOpen(true)} className="btn-primary">
           {rewards ? "Modifier les récompenses" : "Ajouter des récompenses"}
@@ -226,5 +227,100 @@ export function RewardsEditor({ leagueId, rewards }: { leagueId: string; rewards
         <Msg state={state} />
       </div>
     </form>
+  );
+}
+
+/**
+ * Gérer : photo de chaque récompense (JPEG, JPG ou PNG), ajoutable, remplaçable ou supprimable à tout moment,
+ * même une fois les récompenses verrouillées. Les joueurs la voient via l'icône « image » de la récompense.
+ */
+export function RewardPhotosEditor({ leagueId, rewards }: { leagueId: string; rewards: { ranks: string[]; last: string; images?: Record<string, number> } }) {
+  const router = useRouter();
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [view, setView] = useState<{ src: string; title: string } | null>(null);
+  const inputs = useRef<Record<string, HTMLInputElement | null>>({});
+  const rows = [...rewards.ranks.map((text, i) => ({ slot: String(i + 1), rank: i + 1, text })), { slot: "last", rank: 0, text: rewards.last }].filter(
+    (r) => r.text,
+  );
+  if (rows.length === 0) return null;
+  const base = `/api/league/${encodeURIComponent(leagueId)}/reward-image/`;
+
+  async function upload(slot: string, file: File | undefined) {
+    if (!file) return;
+    setError(null);
+    if (!/^image\/(jpeg|png)$/.test(file.type)) return setError("Format non accepté : JPEG, JPG ou PNG.");
+    setBusy(slot);
+    try {
+      const fd = new FormData();
+      fd.append("file", await toRewardJpeg(file), "recompense.jpg");
+      const res = await fetch(base + slot, { method: "PUT", body: fd });
+      if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Envoi de la photo impossible.");
+      router.refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(null);
+      const el = inputs.current[slot];
+      if (el) el.value = "";
+    }
+  }
+
+  async function remove(slot: string) {
+    if (!window.confirm("Supprimer la photo de cette récompense ?")) return;
+    setBusy(slot);
+    setError(null);
+    const res = await fetch(base + slot, { method: "DELETE" });
+    setBusy(null);
+    if (res.ok) router.refresh();
+    else setError("Suppression impossible.");
+  }
+
+  return (
+    <div className="space-y-2 border-t border-neutral-200 pt-3">
+      <h3 className="text-sm font-bold uppercase tracking-wide text-neutral-600">Photos des récompenses</h3>
+      <p className="text-xs text-neutral-500">JPEG, JPG ou PNG. Modifiables à tout moment, même une fois les récompenses verrouillées.</p>
+      <ul className="divide-y divide-neutral-100">
+        {rows.map(({ slot, rank, text }) => {
+          const at = rewards.images?.[slot];
+          const src = at ? rewardImageSrc(leagueId, slot, at) : null;
+          return (
+            <li key={slot} className="flex flex-wrap items-center gap-2 py-2">
+              <span className="w-16 shrink-0 font-display text-sm font-bold uppercase">{rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}</span>
+              <span className="min-w-0 flex-1 truncate text-sm">{text}</span>
+              {src ? (
+                <button type="button" onClick={() => setView({ src, title: text })} className="shrink-0 overflow-hidden rounded-md ring-1 ring-neutral-200" title="Voir la photo">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={src} alt="" className="h-10 w-14 object-cover" />
+                </button>
+              ) : null}
+              <input
+                ref={(el) => {
+                  inputs.current[slot] = el;
+                }}
+                type="file"
+                accept="image/jpeg,image/png,.jpg,.jpeg,.png"
+                className="hidden"
+                onChange={(e) => upload(slot, e.target.files?.[0])}
+              />
+              <button type="button" disabled={busy === slot} onClick={() => inputs.current[slot]?.click()} className="btn-secondary shrink-0 px-3 py-1.5 text-xs">
+                {busy === slot ? "Envoi…" : src ? "Remplacer" : "Ajouter une photo"}
+              </button>
+              {src && (
+                <button type="button" disabled={busy === slot} onClick={() => remove(slot)} className="shrink-0 text-xs font-semibold text-red-600 hover:underline">
+                  Supprimer
+                </button>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+      {error && (
+        <p role="alert" className="text-sm text-red-700">
+          {error}
+        </p>
+      )}
+      {view && <RewardPhotoDialog src={view.src} title={view.title} onClose={() => setView(null)} />}
+    </div>
   );
 }

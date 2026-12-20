@@ -1,11 +1,18 @@
 import type { LeagueRewards } from "@/lib/leagues";
+import { RewardPhotoButton, rewardImageSrc } from "./RewardPhoto";
 
 const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 export const rewardPlace = (rank: number) => (rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`);
 
 /** « Les récompenses de la ligue » en lecture : seules les places récompensées sont listées. */
-export function RewardsList({ rewards }: { rewards: LeagueRewards }) {
+export function RewardsList({ rewards, leagueId }: { rewards: LeagueRewards; leagueId?: string }) {
   const rows = [...rewards.ranks.map((text, i) => ({ rank: i + 1, text })), { rank: 0, text: rewards.last }].filter((r) => r.text);
+  // Icône « image » à droite de chaque récompense qui a une photo
+  const photo = (rank: number, text: string) => {
+    const slot = rank === 0 ? "last" : String(rank);
+    const at = rewards.images?.[slot];
+    return leagueId && at ? <RewardPhotoButton src={rewardImageSrc(leagueId, slot, at)} title={text} /> : null;
+  };
   return (
     <ul className="space-y-1.5">
       {rows.map(({ rank, text }) => {
@@ -21,6 +28,7 @@ export function RewardsList({ rewards }: { rewards: LeagueRewards }) {
               {rewardPlace(rank)}
             </span>
             <span className="min-w-0 flex-1">{text}</span>
+            {photo(rank, text)}
           </li>
         );
       })}

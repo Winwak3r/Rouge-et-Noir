@@ -17,7 +17,7 @@ import { loadBoard } from "@/lib/board-data";
 import { prisma } from "@/lib/db";
 import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
-import { myLeagues, readRewards } from "@/lib/leagues";
+import { myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
@@ -40,6 +40,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
   // Panneau d'infos de chaque ligue (à droite du classement)
   const panels: Record<string, LeaguePanel> = {};
   const quotas = await bonusQuotas();
+  const photos = await rewardImageVersions(active.map((m) => m.leagueId));
   await Promise.all(
     active.map(async (m) => {
       const l = m.league;
@@ -50,8 +51,9 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         admin ? QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "",
         admin ? QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }) : "",
       ]);
-      // Récompenses visibles par tous les joueurs de la ligue dès qu'elles sont saisies
-      const rewards = readRewards(l.rewards);
+      // Récompenses visibles par tous les joueurs de la ligue dès qu'elles sont saisies (avec leurs photos)
+      const base = readRewards(l.rewards);
+      const rewards = base ? { ...base, images: photos.get(l.id) ?? {} } : null;
       const isDefault = user.activeLeagueId === l.id;
       panels[l.id] = {
         info: (
@@ -144,7 +146,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
           {rewards && (
             <section className="card space-y-2">
               <h2 className="font-display text-base font-bold uppercase tracking-normal text-rouge">Les récompenses de la ligue</h2>
-              <RewardsList rewards={rewards} />
+              <RewardsList rewards={rewards} leagueId={l.id} />
             </section>
           )}
           </>
