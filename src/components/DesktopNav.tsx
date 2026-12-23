@@ -20,7 +20,9 @@ const svg = (d: ReactNode, size = 18) => (
  */
 export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: string; avatarAt: number | null }; rennesLogo: string | null }) {
   const path = usePathname();
-  const on = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  // « Mes Ligues » reste actif sur la gestion d'une ligue (/ligue) et sur Créer / Rejoindre (/ligues/nouvelle)
+  const on = (href: string) =>
+    href === "/" ? path === "/" : href === "/ligues" ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues") : path.startsWith(href);
 
   const items: { href: string; label: string; tour?: string; aria?: string; glyph: ReactNode }[] = [
     {

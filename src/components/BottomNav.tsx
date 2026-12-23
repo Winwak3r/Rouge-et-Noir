@@ -28,7 +28,9 @@ export function BottomNav(props: { user: { id: string; pseudo: string; avatarAt:
   // Rendue directement dans <body> : hors de l'en-tête sticky et des pages animées, la barre ne suit plus le défilement
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
-  const on = (href: string) => (href === "/" ? path === "/" : path.startsWith(href));
+  // « Mes Ligues » reste actif sur la gestion d'une ligue (/ligue) et sur Créer / Rejoindre (/ligues/nouvelle)
+  const on = (href: string) =>
+    href === "/" ? path === "/" : href === "/ligues" ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues") : path.startsWith(href);
   const item = (href: string, label: string, glyph: ReactNode, tour?: string) => (
     <Link
       href={href}
