@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import {
   regenerateInviteAction,
   removeLeagueMemberAction,
@@ -13,6 +13,7 @@ import {
 } from "@/app/actions/leagues";
 import { leagueImageUrl } from "@/lib/league-url";
 import { RewardsField, uploadLeagueImage } from "./LeagueForms";
+import { LeagueAvatar } from "./LeagueAvatar";
 import { RewardPhotoDialog, toRewardJpeg } from "./RewardPhoto";
 import { rewardImageSrc } from "@/lib/reward-image";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
@@ -50,45 +51,145 @@ export function RenameLeagueForm(props: {
   );
 }
 
-export function LeagueImageEditor({ leagueId, at }: { leagueId: string; at: number | null }) {
+/**
+ * Gérer : image de la ligue, à gauche du nom et de la description. Même fonctionnement que la photo de profil :
+ * ordinateur → voile avec un crayon et « Changer » au survol ; téléphone → petit crayon posé sur l'image ;
+ * un clic propose « Choisir une nouvelle image » ou « Supprimer l'image ».
+ */
+export function LeagueImageEditor({ leagueId, name, at, size = 128 }: { leagueId: string; name: string; at: number | null; size?: number }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  // Fermeture du choix : clic ailleurs ou touche Échap
+  useEffect(() => {
+    if (!menu) return;
+    const out = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setMenu(false);
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && setMenu(false);
+    document.addEventListener("pointerdown", out);
+    window.addEventListener("keydown", esc);
+    return () => {
+      document.removeEventListener("pointerdown", out);
+      window.removeEventListener("keydown", esc);
+    };
+  }, [menu]);
+
+  // Message de confirmation : disparaît tout seul
+  useEffect(() => {
+    if (!msg?.ok) return;
+    const t = setTimeout(() => setMsg(null), 3000);
+    return () => clearTimeout(t);
+  }, [msg]);
+
   const pick = async (f: File | undefined) => {
     if (!f) return;
     setBusy(true);
     setMsg(null);
     try {
       await uploadLeagueImage(leagueId, f);
-      setMsg("Image enregistrée.");
+      setMsg({ ok: true, text: "Image enregistrée." });
       router.refresh();
     } catch (e) {
-      setMsg((e as Error).message);
+      setMsg({ ok: false, text: (e as Error).message });
     } finally {
       setBusy(false);
+      if (input.current) input.current.value = "";
     }
   };
   const remove = async () => {
+    setMenu(false);
     if (!window.confirm("Supprimer l’image de la ligue ?")) return;
-    await fetch(`/api/league/${encodeURIComponent(leagueId)}/image`, { method: "DELETE" });
-    router.refresh();
+    setBusy(true);
+    const res = await fetch(`/api/league/${encodeURIComponent(leagueId)}/image`, { method: "DELETE" });
+    setBusy(false);
+    if (res.ok) {
+      setMsg({ ok: true, text: "Image supprimée." });
+      router.refresh();
+    } else setMsg({ ok: false, text: "Suppression impossible." });
   };
+
   return (
-    <div className="flex flex-wrap items-center gap-3">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      {at ? <img src={leagueImageUrl(leagueId, at)} alt="" className="h-16 w-16 rounded-lg object-cover ring-1 ring-neutral-300" /> : null}
-      <button type="button" disabled={busy} onClick={() => input.current?.click()} className="btn-secondary px-3 py-1.5">
-        {busy ? "Envoi…" : at ? "Changer l’image" : "Ajouter une image"}
+    <div ref={box} className="relative shrink-0 self-start" style={{ width: size }}>
+      <button
+        type="button"
+        disabled={busy}
+        onClick={() => setMenu((m) => !m)}
+        aria-label="Changer l’image de la ligue"
+        aria-haspopup="menu"
+        aria-expanded={menu}
+        className="group relative block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-rouge"
+        style={{ width: size, height: size }}
+      >
+        <LeagueAvatar leagueId={leagueId} name={name} at={at} size={size} radius={12} />
+        {/* Ordinateur : voile avec crayon au survol */}
+        <span
+          className={`absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-xl bg-black/60 text-xs font-bold uppercase text-white transition-opacity duration-200 ${
+            busy ? "opacity-100" : "opacity-0 lg:group-hover:opacity-100 group-focus-visible:opacity-100"
+          }`}
+        >
+          {busy ? (
+            "Envoi…"
+          ) : (
+            <>
+              <PencilGlyph size={22} />
+              Changer
+            </>
+          )}
+        </span>
+        {/* Téléphone : petit crayon posé sur l'image */}
+        <span className="absolute -bottom-1 -right-1 inline-flex h-7 w-7 items-center justify-center rounded-full border border-neutral-200 bg-surface text-neutral-600 shadow lg:hidden">
+          <PencilGlyph size={14} />
+        </span>
       </button>
-      {at && (
-        <button type="button" onClick={remove} className="btn-secondary px-3 py-1.5">
-          Supprimer
-        </button>
+
+      {menu && (
+        <div role="menu" aria-label="Image de la ligue" className="pickers-dialog absolute left-0 top-full z-50 mt-2 w-60 overflow-hidden rounded-xl bg-surface py-1 shadow-xl ring-1 ring-neutral-200">
+          <button
+            type="button"
+            role="menuitem"
+            onClick={() => {
+              setMenu(false);
+              input.current?.click();
+            }}
+            className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold hover:bg-neutral-100"
+          >
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+              <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
+              <circle cx="12" cy="13" r="3.5" />
+            </svg>
+            {at ? "Choisir une nouvelle image" : "Ajouter une image"}
+          </button>
+          {at && (
+            <button type="button" role="menuitem" onClick={remove} className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm font-semibold text-red-600 hover:bg-neutral-100">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+              </svg>
+              Supprimer l’image
+            </button>
+          )}
+          <p className="border-t border-neutral-200 px-4 py-2 text-[11px] leading-snug text-neutral-500">Image recadrée au carré automatiquement.</p>
+        </div>
       )}
+
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => pick(e.target.files?.[0])} />
-      {msg && <span className="text-sm text-neutral-600">{msg}</span>}
+      {msg && (
+        <p role="status" className={`mt-2 text-center text-xs font-semibold ${msg.ok ? "text-green-700" : "text-red-700"}`}>
+          {msg.text}
+        </p>
+      )}
     </div>
+  );
+}
+
+function PencilGlyph({ size }: { size: number }) {
+  return (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+      <path d="M12 20h9" />
+      <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+    </svg>
   );
 }
 

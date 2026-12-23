@@ -61,19 +61,19 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         )}
       </div>
 
-      <section className="card space-y-4">
+      {/* Image de la ligue à gauche (comme la photo de profil : crayon au survol, choix au clic), puis nom et description */}
+      <section className="card flex flex-col gap-5 sm:flex-row">
+        <LeagueImageEditor key={`img-${league.id}`} leagueId={league.id} name={league.name} at={league.imageUpdatedAt?.getTime() ?? null} />
         {/* key : chaque ligue a son propre formulaire (sinon les valeurs de la ligue précédente restaient affichées) */}
-        <RenameLeagueForm
-          key={league.id}
-          leagueId={league.id}
-          name={league.name}
-          description={league.description}
-          competitions={league.competitions}
-          logos={logos}
-        />
-        <div>
-          <p className="label">Image de la ligue</p>
-          <LeagueImageEditor key={league.id} leagueId={league.id} at={league.imageUpdatedAt?.getTime() ?? null} />
+        <div className="min-w-0 flex-1">
+          <RenameLeagueForm
+            key={league.id}
+            leagueId={league.id}
+            name={league.name}
+            description={league.description}
+            competitions={league.competitions}
+            logos={logos}
+          />
         </div>
       </section>
 
@@ -97,11 +97,17 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
       </section>
 
       {/* Mobile : pas de bloc d'invitation ici (le bouton bleu « Inviter » des infos de la ligue s'en charge) */}
+      <section className="card hidden space-y-3 sm:block">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Inviter des joueurs</h2>
+        <p className="text-sm text-neutral-600">Partage le lien ou fais scanner le QR code : le joueur s’inscrit (ou se connecte) et rejoint la ligue directement.</p>
+        <InviteBox key={league.id} leagueId={league.id} url={url} code={league.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
+      </section>
+
       {/* Affiche d'invitation à imprimer ou partager (PDF A4 paysage) */}
       <section className="card space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Affiche d’invitation</h2>
         <p className="text-sm text-neutral-600">
-          Une affiche A4 paysage aux couleurs de ta ligue : son nom, son image, sa description, les récompenses et un QR code pour la rejoindre.
+          Une affiche A4 paysage à l’effigie de ta ligue : son nom, son image, sa description, les récompenses et un QR code pour la rejoindre.
           À imprimer ou à partager.
         </p>
         <LeaguePosterButton
@@ -113,12 +119,6 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
           inviteCode={league.inviteCode}
           rewards={baseRewards}
         />
-      </section>
-
-      <section className="card hidden space-y-3 sm:block">
-        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Inviter des joueurs</h2>
-        <p className="text-sm text-neutral-600">Partage le lien ou fais scanner le QR code : le joueur s’inscrit (ou se connecte) et rejoint la ligue directement.</p>
-        <InviteBox key={league.id} leagueId={league.id} url={url} code={league.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
       </section>
 
       <section className="space-y-3">
