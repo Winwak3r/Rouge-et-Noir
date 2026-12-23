@@ -12,6 +12,8 @@ import { formatDate } from "@/lib/dates";
 import { appUrl } from "@/lib/email";
 import { getLeagueLogos } from "@/lib/league-logos";
 import { PageTitle } from "@/components/PageTitle";
+import { LeaguePosterButton } from "@/components/LeaguePosterButton";
+import { leagueImageUrl } from "@/lib/league-url";
 
 export const metadata: Metadata = { title: "Gérer ma ligue" };
 export const dynamic = "force-dynamic";
@@ -37,9 +39,11 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
   const rewards = baseRewards ? { ...baseRewards, images: (await rewardImageVersions([league.id])).get(league.id) ?? {} } : null;
   const locked = await rewardsLocked(league);
   const logos = await getLeagueLogos();
-  const [qrSvg, qrPng] = await Promise.all([
+  const [qrSvg, qrPng, qrPoster] = await Promise.all([
     QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }),
     QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }),
+    // QR de l'affiche : grande taille, marge fine (la carte blanche sert de bordure)
+    QRCode.toDataURL(url, { width: 1080, margin: 1, errorCorrectionLevel: "M" }),
   ]);
 
   return (
@@ -93,6 +97,24 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
       </section>
 
       {/* Mobile : pas de bloc d'invitation ici (le bouton bleu « Inviter » des infos de la ligue s'en charge) */}
+      {/* Affiche d'invitation à imprimer ou partager (PDF A4 paysage) */}
+      <section className="card space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Affiche d’invitation</h2>
+        <p className="text-sm text-neutral-600">
+          Une affiche A4 paysage aux couleurs de ta ligue : son nom, son image, sa description, les récompenses et un QR code pour la rejoindre.
+          À imprimer ou à partager.
+        </p>
+        <LeaguePosterButton
+          key={league.id}
+          name={league.name}
+          description={league.description}
+          imageSrc={league.imageUpdatedAt ? leagueImageUrl(league.id, league.imageUpdatedAt.getTime()) : null}
+          qrSrc={qrPoster}
+          inviteCode={league.inviteCode}
+          rewards={baseRewards}
+        />
+      </section>
+
       <section className="card hidden space-y-3 sm:block">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Inviter des joueurs</h2>
         <p className="text-sm text-neutral-600">Partage le lien ou fais scanner le QR code : le joueur s’inscrit (ou se connecte) et rejoint la ligue directement.</p>
