@@ -31,7 +31,16 @@ export function DescriptionField({ defaultValue = "" }: { defaultValue?: string 
 }
 
 /** Compétitions jouées dans la ligue (au moins une). */
-export function CompetitionsField({ defaultValue = CODES, logos = {} }: { defaultValue?: string[]; logos?: Partial<Record<CompetitionCode, string>> }) {
+export function CompetitionsField({
+  defaultValue = CODES,
+  logos = {},
+  locked = [],
+}: {
+  defaultValue?: string[];
+  logos?: Partial<Record<CompetitionCode, string>>;
+  /** Compétitions commencées depuis la création de la ligue : choix figé (cadenas) jusqu'à la fin de la saison */
+  locked?: string[];
+}) {
   const [checked, setChecked] = useState<string[]>(defaultValue);
   return (
     <fieldset className="text-sm">
@@ -39,10 +48,12 @@ export function CompetitionsField({ defaultValue = CODES, logos = {} }: { defaul
       <div className="flex flex-wrap gap-2">
         {CODES.map((code) => {
           const on = checked.includes(code);
+          const frozen = locked.includes(code);
           return (
             <label
               key={code}
-              className={`inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${
+              title={frozen ? "Compétition commencée depuis la création de la ligue : choix figé jusqu’à la fin de la saison" : undefined}
+              className={`inline-flex items-center gap-2 rounded-lg border px-2.5 py-1.5 transition-colors ${frozen ? "cursor-not-allowed opacity-60" : "cursor-pointer"} ${
                 on ? "border-noir bg-neutral-50 font-semibold" : "border-neutral-300 text-neutral-500"
               }`}
             >
@@ -51,18 +62,32 @@ export function CompetitionsField({ defaultValue = CODES, logos = {} }: { defaul
                 name="competitions"
                 value={code}
                 checked={on}
+                disabled={frozen}
                 onChange={(e) => setChecked((c) => (e.target.checked ? [...c, code] : c.filter((x) => x !== code)))}
                 className="sr-only"
               />
+              {/* une case désactivée n'est pas envoyée : on renvoie son état figé */}
+              {frozen && on && <input type="hidden" name="competitions" value={code} />}
               <CompetitionBadge code={code} logo={logos[code]} />
               {COMPETITIONS[code].label}
               <span aria-hidden className={on ? "text-rouge" : "text-transparent"}>✓</span>
+              {frozen && (
+                <svg aria-label="verrouillée" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" className="text-neutral-500">
+                  <rect x="5" y="11" width="14" height="10" rx="2" />
+                  <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                </svg>
+              )}
             </label>
           );
         })}
       </div>
       {checked.length === 0 && <p className="mt-1 text-xs text-orange-700">Coche au moins une compétition.</p>}
       <p className="mt-1 text-xs text-neutral-500">Seuls les matchs de ces compétitions comptent dans le classement de la ligue.</p>
+      {locked.length > 0 && (
+        <p className="mt-1 text-xs text-neutral-500">
+          🔒 Une compétition dont un match a commencé depuis la création de la ligue est figée (cochée ou non) jusqu’au dernier match de la saison.
+        </p>
+      )}
     </fieldset>
   );
 }

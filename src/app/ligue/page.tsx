@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Avatar } from "@/components/Avatar";
 import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm, AdminRewardsList, RewardsEditor } from "@/components/LeagueAdminForms";
-import { readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
+import { lockedCompetitions, readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
 import { DeleteLeagueForm } from "@/components/LeagueForms";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
@@ -38,6 +38,7 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
   const baseRewards = readRewards(league.rewards);
   const rewards = baseRewards ? { ...baseRewards, images: (await rewardImageVersions([league.id])).get(league.id) ?? {} } : null;
   const locked = await rewardsLocked(league);
+  const frozenComps = await lockedCompetitions(league);
   const logos = await getLeagueLogos();
   const [qrSvg, qrPng, qrPoster] = await Promise.all([
     QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }),
@@ -73,6 +74,7 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
             description={league.description}
             competitions={league.competitions}
             logos={logos}
+            lockedCompetitions={frozenComps}
           />
         </div>
       </section>

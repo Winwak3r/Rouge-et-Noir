@@ -17,7 +17,7 @@ import {
   validateLeagueDescription,
   validateLeagueName,
 } from "@/lib/league-rules";
-import { createLeague, isLeagueAdmin, joinLeague, parseRewards, rewardsLocked } from "@/lib/leagues";
+import { createLeague, isLeagueAdmin, joinLeague, lockedCompetitions, parseRewards, rewardsLocked } from "@/lib/leagues";
 import { Prisma } from "@prisma/client";
 
 export interface LeagueState {
@@ -141,7 +141,16 @@ export async function renameLeagueAction(_: LeagueState, form: FormData): Promis
   if (!v.ok) return { error: v.error };
   const d = validateLeagueDescription(str(form, "description"));
   if (!d.ok) return { error: d.error };
-  const c = validateCompetitions(form.getAll("competitions").map(String));
+  // Compétitions commencées depuis la création de la ligue : leur choix est figé (on garde l'état actuel, coché ou non)
+  const current = await prisma.league.findUnique({ where: { id: ctx.leagueId }, select: { competitions: true, createdAt: true } });
+  if (!current) return { error: "Ligue introuvable." };
+  const locked = await lockedCompetitions(current);
+  const asked = form.getAll("competitions").map(String);
+  const merged = [
+    ...asked.filter((x) => !locked.includes(x as (typeof locked)[number])),
+    ...current.competitions.filter((x) => locked.includes(x)),
+  ];
+  const c = validateCompetitions([...new Set(merged)]);
   if (!c.ok) return { error: c.error };
   await prisma.league.update({ where: { id: ctx.leagueId }, data: { name: v.name, description: d.description, competitions: c.competitions } });
   refresh();

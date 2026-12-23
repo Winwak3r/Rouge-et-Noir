@@ -32,6 +32,8 @@ export function RenameLeagueForm(props: {
   description: string | null;
   competitions: string[];
   logos?: Partial<Record<CompetitionCode, string>>;
+  /** Compétitions déjà commencées cette saison (choix figé) */
+  lockedCompetitions?: string[];
 }) {
   const [state, action, pending] = useActionState<LeagueState, FormData>(renameLeagueAction, {});
   return (
@@ -42,7 +44,7 @@ export function RenameLeagueForm(props: {
         <input name="name" defaultValue={props.name} required minLength={3} maxLength={40} className="input" />
       </label>
       <DescriptionField defaultValue={props.description ?? ""} />
-      <CompetitionsField defaultValue={props.competitions} logos={props.logos} />
+      <CompetitionsField defaultValue={props.competitions} logos={props.logos} locked={props.lockedCompetitions} />
       <div className="flex flex-wrap items-center gap-2">
         <button disabled={pending} className="btn-primary">Enregistrer</button>
         <Msg state={state} />

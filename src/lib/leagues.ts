@@ -150,6 +150,37 @@ export async function rewardsLocked(league: { createdAt: Date; competitions: ("L
   return !!first;
 }
 
+type Comp = "LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE";
+
+/**
+ * Compétitions verrouillées dans « Gérer » : celles dont un match a commencé depuis la création de la ligue
+ * (que la ligue les joue ou non ; matchs reportés ou annulés exclus) ne peuvent plus être cochées ni décochées. Tout est débloqué quand la saison est finie pour la
+ * ligue, c'est-à-dire après le dernier match de la saison des compétitions qu'elle joue.
+ */
+export async function lockedCompetitions(league: { createdAt: Date; competitions: Comp[] }): Promise<Comp[]> {
+  const leagueComps = league.competitions;
+  const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { id: true } });
+  if (!season) return [];
+  const now = new Date();
+  // Saison terminée pour la ligue : ses compétitions ont des matchs, et plus aucun n'est à venir ni en cours
+  if (leagueComps.length) {
+    const mine = { seasonId: season.id, competition: { in: leagueComps } };
+    const [any, remaining] = await Promise.all([
+      prisma.match.findFirst({ where: mine, select: { id: true } }),
+      prisma.match.findFirst({
+        where: { ...mine, OR: [{ kickoffAt: { gt: now } }, { status: { in: ["SCHEDULED", "LIVE", "INTERRUPTED"] } }] },
+        select: { id: true },
+      }),
+    ]);
+    if (any && !remaining) return [];
+  }
+  const started = await prisma.match.groupBy({
+    by: ["competition"],
+    where: { seasonId: season.id, kickoffAt: { gte: league.createdAt, lte: now }, status: { notIn: ["POSTPONED", "CANCELLED"] } },
+  });
+  return started.map((r) => r.competition as Comp);
+}
+
 export async function createLeague(
   userId: string,
   name: string,
