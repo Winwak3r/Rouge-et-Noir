@@ -151,7 +151,7 @@
 /* Interrupteur de thème soleil / lune (repris de F1 Pronos) */
 .tsw { --h: 1.75rem; --w: calc(var(--h) * 1.86); position: relative; flex-shrink: 0; align-items: center; justify-content: space-between;
   width: var(--w); height: var(--h); padding: 0 calc(var(--h) * 0.21); border-radius: 9999px; border: 1px solid; cursor: pointer; transition: background-color .25s, border-color .25s; }
-@media (min-width: 640px) { .tsw { --h: 2rem; } }
+@media (min-width: 640px) { .tsw { --h: 2rem; } .tsw.tsw-compact { --h: 1.4rem; } }
 .tsw svg { position: relative; z-index: 1; width: calc(var(--h) * 0.5); height: calc(var(--h) * 0.5); transition: color .25s; }
 .tsw-knob { position: absolute; top: 2px; left: 2px; width: calc(var(--h) - 6px); height: calc(var(--h) - 6px); border-radius: 9999px; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .25s, background-color .25s; }
 .tsw { background: #e5e5e5; border-color: #a3a3a3; }

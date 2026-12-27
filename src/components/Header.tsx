@@ -122,7 +122,7 @@ export async function Header() {
           <div className="col-start-1 row-start-1 flex items-center gap-1 justify-self-start sm:contents">
 
             {/* Compteur de Triskells : en haut à gauche sur téléphone, avant le thème sur ordinateur */}
-            {user && triskells !== null && <TriskellCounter balance={triskells} className="sm:order-2 sm:mr-3 sm:self-center" />}
+            {user && triskells !== null && <TriskellCounter balance={triskells} className="sm:order-2 sm:mr-2 sm:self-center" />}
             {user ? null : (
               <>
                 <Link href="/connexion" className="hbtn sm:order-6 sm:self-center">
@@ -144,10 +144,12 @@ export async function Header() {
           <div className="col-start-3 row-span-2 row-start-1 flex min-w-0 flex-col items-end gap-1 justify-self-end sm:contents">
             <div className="flex items-center gap-2 sm:contents">
             {/* Ordinateur : thème, et la dernière synchro dessous */}
-            <div className="hidden sm:order-2 sm:mr-3 sm:flex sm:flex-col sm:items-center sm:justify-center sm:gap-1">
-              <ThemeSwitch className="inline-flex" />
-              <span className="whitespace-nowrap text-center text-[10px] leading-tight text-neutral-500">
-                Synchro : {lastSync ? formatStamp(lastSync.finishedAt ?? lastSync.startedAt) : "jamais"}
+            {/* Interrupteur réduit et synchro sur deux lignes : la colonne reste étroite (place pour le compteur de Triskells) */}
+            <div className="hidden sm:order-2 sm:mr-2 sm:flex sm:flex-col sm:items-center sm:justify-center sm:gap-0.5">
+              <ThemeSwitch className="tsw-compact inline-flex" />
+              <span className="text-center text-[9px] leading-tight text-neutral-500">
+                Synchro :<br />
+                <span className="whitespace-nowrap">{lastSync ? formatStamp(lastSync.finishedAt ?? lastSync.startedAt) : "jamais"}</span>
               </span>
             </div>
             {/* Ordinateur : menu en 5 blocs sur le tifo, même ordre que la barre du bas sur téléphone */}
