@@ -91,6 +91,13 @@ model User {
   leaguesMade  League[]      @relation("LeagueCreator")
   bonusUses    BonusUse[]
   bonusGrants  BonusGrant[]
+
+  // Triskells : code de parrainage personnel (créé à la première visite de « Mon compte ») et parrain éventuel
+  referralCode  String?  @unique
+  referredById  String?
+  referredBy    User?    @relation("Referral", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals     User[]   @relation("Referral")
+  triskellPurchases TriskellPurchase[]
 }
 
 // ─── Ligues : groupes de joueurs qui jouent entre eux ───────────────────────
@@ -634,4 +641,36 @@ model BonusGrant {
   league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
 
   @@index([userId, leagueId])
+}
+
+// ─── Le Triskell : monnaie de fidélité ──────────────────────────────────────
+// Les gains ne sont pas stockés : ils se recalculent à partir des pronostics (src/lib/triskells.ts).
+// Seules les dépenses (achats dans la boutique) sont enregistrées ici.
+
+enum TriskellOrderStatus {
+  PENDING   // cadeau réel commandé, à envoyer par l'administrateur
+  DONE      // livré (ou bonus appliqué tout de suite)
+  CANCELLED // annulé par l'administrateur : Triskells rendus
+}
+
+model TriskellPurchase {
+  id        String              @id @default(cuid())
+  userId    String
+  item      String // identifiant de l'article (src/lib/triskell-shop.ts)
+  label     String // nom de l'article au moment de l'achat
+  cost      Int
+  season    String // saison de l'achat, ex. « 2026-2027 »
+  drawYear  Int? // ticket du tirage de Noël : année du tirage
+  status    TriskellOrderStatus @default(DONE)
+  // Cadeau réel : adresse de livraison ou « remise en main propre » ; effacée une fois le cadeau envoyé
+  details   String?
+  leagueId  String? // trésor supplémentaire : ligue choisie
+  bonusKind BonusKind?
+  createdAt DateTime            @default(now())
+  handledAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([season, item])
 }

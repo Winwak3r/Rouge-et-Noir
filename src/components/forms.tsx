@@ -48,6 +48,7 @@ function Field(props: {
   autoComplete?: string;
   hint?: string;
   required?: boolean;
+  defaultValue?: string;
 }) {
   const id = `f-${props.name}`;
   const isPassword = props.type === "password";
@@ -64,6 +65,7 @@ function Field(props: {
           type={isPassword && visible ? "text" : (props.type ?? "text")}
           autoComplete={props.autoComplete}
           required={props.required ?? true}
+          defaultValue={props.defaultValue}
           className={`input ${isPassword ? "pr-11" : ""}`}
           aria-describedby={props.hint ? `${id}-hint` : undefined}
         />
@@ -135,7 +137,7 @@ export function LoginForm({ next }: { next: string }) {
   );
 }
 
-export function RegisterForm({ needsCode }: { needsCode: boolean }) {
+export function RegisterForm({ needsCode, parrain }: { needsCode: boolean; parrain?: string }) {
   const [state, action] = useActionState(registerAction, initial);
   return (
     <form action={action} className="space-y-4">
@@ -149,6 +151,14 @@ export function RegisterForm({ needsCode }: { needsCode: boolean }) {
         hint="8 caractères minimum, avec au moins une lettre et un chiffre."
       />
       {needsCode && <Field name="code" label="Code d’invitation" autoComplete="off" />}
+      <Field
+        name="parrain"
+        label="Code de parrainage (facultatif)"
+        autoComplete="off"
+        required={false}
+        defaultValue={parrain}
+        hint="Le code d’un ami déjà inscrit : il gagne des Triskells, et toi 10 Triskells de bienvenue."
+      />
       <Message state={state} />
       <Submit>Créer mon compte</Submit>
       <p className="text-center text-sm text-neutral-600">

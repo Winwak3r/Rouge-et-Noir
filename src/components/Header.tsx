@@ -24,6 +24,8 @@ import { getLeagueLogos } from "@/lib/league-logos";
 import { VerifyEmailBanner } from "./AccountForms";
 import { LeagueOnboarding } from "./LeagueForms";
 import { activeLeagueScope, generalPlayers, scopeResultFilter } from "@/lib/leagues";
+import { myTriskells } from "@/lib/triskells";
+import { TriskellCounter } from "./TriskellCounter";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -79,6 +81,8 @@ export async function Header() {
         select: { league: { select: { id: true, name: true, imageUpdatedAt: true } } },
       })
     : [];
+  // Compteur de Triskells (le calcul ne doit jamais empêcher l'en-tête de s'afficher)
+  const triskells = user ? await myTriskells(user.id).then((l) => l.balance).catch(() => null) : null;
   const me = standings?.find((s) => s.userId === user?.id) ?? null;
   const rankText = me && me.scoredMatches > 0 ? ordinalFr(me.rank) : "—";
 
@@ -117,6 +121,8 @@ export async function Header() {
         <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-x-2 sm:flex sm:items-stretch sm:gap-x-0">
           <div className="col-start-1 row-start-1 flex items-center gap-1 justify-self-start sm:contents">
 
+            {/* Compteur de Triskells : en haut à gauche sur téléphone, avant le thème sur ordinateur */}
+            {user && triskells !== null && <TriskellCounter balance={triskells} className="sm:order-2 sm:mr-3 sm:self-center" />}
             {user ? null : (
               <>
                 <Link href="/connexion" className="hbtn sm:order-6 sm:self-center">

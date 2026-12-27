@@ -26,6 +26,8 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
   code: z.string().trim().optional(),
+  // Code de parrainage d'un joueur déjà inscrit (facultatif)
+  parrain: z.string().trim().max(20).optional(),
 });
 
 export const loginSchema = z.object({

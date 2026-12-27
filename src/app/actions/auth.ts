@@ -19,6 +19,7 @@ import { cookies } from "next/headers";
 import { JOIN_COOKIE, VIEW_COOKIE, WELCOME_COOKIE } from "@/lib/league-rules";
 import { joinLeague } from "@/lib/leagues";
 import { appUrl, sendEmail } from "@/lib/email";
+import { REFERRALS_PER_SEASON, REFERRAL_DELAY_MS, seasonStartFor } from "@/lib/triskell-rules";
 import {
   emailSchema,
   firstError,
@@ -50,9 +51,10 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
     email: str(form, "email"),
     password: str(form, "password"),
     code: str(form, "code"),
+    parrain: str(form, "parrain"),
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
-  const { pseudo, email, password, code } = parsed.data;
+  const { pseudo, email, password, code, parrain } = parsed.data;
 
   const requiredCode = process.env.REGISTRATION_CODE?.trim();
   if (requiredCode && code !== requiredCode) {
@@ -69,10 +71,28 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
   if (taken?.email === email) return { error: "Cette adresse e-mail est déjà utilisée." };
   if (taken) return { error: "Ce pseudo est déjà pris." };
 
+  // Parrainage : code d'un joueur inscrit depuis au moins 24 h, 5 filleuls au plus par saison
+  let referredById: string | null = null;
+  if (parrain) {
+    const sponsor = await prisma.user.findUnique({
+      where: { referralCode: parrain.toUpperCase() },
+      select: { id: true, isActive: true, createdAt: true },
+    });
+    if (!sponsor || !sponsor.isActive) return { error: "Code de parrainage inconnu. Vérifie-le, ou laisse le champ vide." };
+    if (Date.now() - sponsor.createdAt.getTime() < REFERRAL_DELAY_MS) {
+      return { error: "Ce code de parrainage sera valable 24 h après l’inscription de ton parrain. Tu peux aussi t’inscrire sans code." };
+    }
+    const count = await prisma.user.count({ where: { referredById: sponsor.id, createdAt: { gte: seasonStartFor(new Date()) } } });
+    if (count >= REFERRALS_PER_SEASON) {
+      return { error: "Ton parrain a déjà ses 5 filleuls de la saison. Tu peux t’inscrire sans code." };
+    }
+    referredById = sponsor.id;
+  }
+
   let user;
   try {
     user = await prisma.user.create({
-      data: { pseudo, email, passwordHash: await hashPassword(password) },
+      data: { pseudo, email, passwordHash: await hashPassword(password), referredById },
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {

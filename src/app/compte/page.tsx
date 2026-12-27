@@ -18,6 +18,10 @@ import { SeasonHistory } from "@/components/SeasonHistory";
 import { prisma } from "@/lib/db";
 import { activeLeagueScope } from "@/lib/leagues";
 import { PageTitle } from "@/components/PageTitle";
+import { TriskellIcon } from "@/components/TriskellIcon";
+import { ReferralSection } from "@/components/triskells/ReferralSection";
+import { formatTk } from "@/lib/triskell-rules";
+import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mon compte" };
 export const dynamic = "force-dynamic";
@@ -28,6 +32,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const scope = await activeLeagueScope(user);
   const memberIds = scope?.memberIds ?? null;
   const leagueRows = await playerLeagueRows(user.id);
+  const [ledger, season] = await Promise.all([
+    myTriskells(user.id).catch(() => null),
+    prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } }),
+  ]);
   return (
     <div className="space-y-8">
       {emailChanged === "ok" && (
@@ -86,6 +94,27 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les statistiques</h2>
         <StatTiles stats={await playerStats(user.id)} />
       </section>
+
+      {/* Mes Triskells : compteur (vers l'historique et la boutique) et parrainage */}
+      {ledger && (
+        <section aria-label="Les Triskells" className="space-y-3">
+          <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les Triskells</h2>
+          <div className="grid gap-3 lg:grid-cols-2">
+            <Link href="/triskells" className="card group flex items-center gap-4 transition-colors hover:border-rouge">
+              <TriskellIcon size={56} />
+              <div className="min-w-0 flex-1">
+                <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Mon solde</p>
+                <p className="font-display text-4xl font-bold tabular-nums leading-none">{formatTk(ledger.balance)}</p>
+                <p className="mt-1 text-sm text-neutral-600">
+                  +{formatTk(season ? (ledger.bySeason[season.label] ?? 0) : 0)} cette saison
+                </p>
+              </div>
+              <span className="text-sm font-semibold text-rouge group-hover:underline">Historique et boutique →</span>
+            </Link>
+            <ReferralSection userId={user.id} createdAt={user.createdAt} />
+          </div>
+        </section>
+      )}
 
       {/* Mes Trésors du Terroir, ligue par ligue (mêmes données que Mes Ligues et le profil public) */}
       <PlayerTreasures userId={user.id} />

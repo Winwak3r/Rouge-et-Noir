@@ -1,0 +1,102 @@
+"use client";
+
+import { useActionState, useState } from "react";
+import { buyTriskellItemAction } from "@/app/actions/triskells";
+import type { AdminState } from "@/app/actions/admin";
+
+/** Achat d'un article : un clic ouvre les choix (trésor et ligue, lieu d'envoi), puis confirmation. */
+export function BuyForm({
+  itemId,
+  itemName,
+  cost,
+  kind,
+  leagues,
+  treasures,
+}: {
+  itemId: string;
+  itemName: string;
+  cost: string;
+  kind: "bonus" | "draw" | "gift" | "cosmetic";
+  leagues?: { id: string; name: string }[];
+  treasures?: { kind: string; name: string }[];
+}) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState<AdminState, FormData>(buyTriskellItemAction, {});
+
+  if (state.message) {
+    return (
+      <p role="status" className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">
+        ✓ {state.message}
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button type="button" onClick={() => setOpen(true)} className="btn-primary w-full">
+        Échanger contre {cost}
+      </button>
+    );
+  }
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!window.confirm(`Dépenser ${cost} Triskells pour « ${itemName} » ?`)) e.preventDefault();
+      }}
+      className="space-y-3"
+    >
+      <input type="hidden" name="item" value={itemId} />
+      {kind === "bonus" && (
+        <>
+          <label className="block text-sm">
+            <span className="label">Trésor</span>
+            <select name="bonusKind" className="input" required>
+              {treasures?.map((t) => (
+                <option key={t.kind} value={t.kind}>
+                  {t.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="label">Dans la ligue</span>
+            <select name="leagueId" className="input" required>
+              {leagues?.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </>
+      )}
+      {kind === "gift" && (
+        <label className="block text-sm">
+          <span className="label">Où recevoir ton cadeau ?</span>
+          <textarea
+            name="details"
+            rows={3}
+            maxLength={400}
+            required
+            className="input"
+            placeholder="Nom, adresse ou point de retrait La Poste… ou « remise en main propre à Rennes »"
+          />
+          <span className="mt-1 block text-xs text-neutral-500">Effacé dès que le cadeau est envoyé.</span>
+        </label>
+      )}
+      <div className="flex gap-2">
+        <button type="submit" disabled={pending} className="btn-primary flex-1">
+          {pending ? "Un instant…" : `Confirmer (${cost})`}
+        </button>
+        <button type="button" onClick={() => setOpen(false)} className="btn-secondary">
+          Annuler
+        </button>
+      </div>
+      {state.error && (
+        <p role="alert" className="text-sm text-red-700">
+          {state.error}
+        </p>
+      )}
+    </form>
+  );
+}

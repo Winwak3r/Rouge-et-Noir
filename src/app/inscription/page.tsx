@@ -6,8 +6,8 @@ import { PageTitle } from "@/components/PageTitle";
 
 export const metadata: Metadata = { title: "Inscription" };
 
-export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ ligue?: string }> }) {
-  const { ligue } = await searchParams;
+export default async function RegisterPage({ searchParams }: { searchParams: Promise<{ ligue?: string; parrain?: string }> }) {
+  const { ligue, parrain } = await searchParams;
   if (await getCurrentUser()) redirect("/");
   return (
     <div className="mx-auto max-w-md">
@@ -18,7 +18,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         </p>
       )}
       <div className="card">
-        <RegisterForm needsCode={Boolean(process.env.REGISTRATION_CODE?.trim())} />
+        <RegisterForm needsCode={Boolean(process.env.REGISTRATION_CODE?.trim())} parrain={parrain?.slice(0, 20)} />
       </div>
     </div>
   );

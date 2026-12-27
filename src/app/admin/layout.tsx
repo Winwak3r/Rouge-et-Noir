@@ -13,6 +13,7 @@ const LINKS = [
   ["/admin/cotes", "Cotes"],
   ["/admin/bareme", "Barème"],
   ["/admin/bonus", "Trésors du Terroir"],
+  ["/admin/triskells", "Triskells"],
   ["/admin/logos", "Logos"],
   ["/admin/fond", "Fond d’écran"],
   ["/admin/messages", "Messages push"],
