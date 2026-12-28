@@ -422,6 +422,38 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
+/* Thèmes photo (Coup d'envoi, Schéma de jeu, Rouge & Noir) : une image par thème, plein écran et fixe */
+:root[data-wp-user="envoi"]:not([data-theme="dark"]), :root[data-wp-user="envoi"][data-theme="dark"],
+:root[data-wp-user="schema"]:not([data-theme="dark"]), :root[data-wp-user="schema"][data-theme="dark"],
+:root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] {
+  --wp-repeat: no-repeat;
+  --wp-size: cover;
+  --wp-pos: center;
+}
+:root[data-wp-user="envoi"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/envoi-clair.jpg"); --color-page: #e4f0dc; }
+:root[data-wp-user="envoi"][data-theme="dark"] {
+  --wallpaper: url("/backgrounds/envoi-sombre.jpg");
+  --color-page: #0b120b;
+  --header-bg: #0d150e;
+  --color-surface: #141f16;
+  --color-neutral-50: #17241a;
+  --color-neutral-100: #1d2d20;
+  --color-neutral-200: #273b2b;
+  --color-neutral-300: #344b38;
+  --hbtn-bg: #1c2c20;
+  --hbtn-hover: #26392a;
+}
+:root[data-wp-user="envoi"][data-theme="dark"] .match-head { background-color: #182a1c; }
+:root[data-wp-user="envoi"][data-theme="dark"] .bonus-card { background-color: #0d150e; border-color: #0d150e; }
+:root[data-wp-user="schema"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/schema-clair.jpg"); --color-page: #f1f1f2; }
+:root[data-wp-user="schema"][data-theme="dark"] { --wallpaper: url("/backgrounds/schema-sombre.jpg"); --color-page: #141414; }
+:root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-clair.jpg"); }
+:root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-sombre.jpg"); --color-page: #08080a; }
+/* Téléphone en hauteur : on garde le coin à points rouges de la trame plutôt que le centre vide */
+@media (orientation: portrait) {
+  :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] { --wp-pos: left bottom; }
+}
+
 /* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) se place derrière le contenu */
 :root[data-wp-user^="anim-"]:not([data-wp-user="anim-soir"]):not([data-theme="dark"]),
 :root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
@@ -446,6 +478,15 @@ body::before {
 .wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/terrain-clair.svg"); }
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
 .wp-swatch-tactique > span:first-child { background-image: var(--wp-tactique-light); }
+.wp-swatch-envoi > span, .wp-swatch-schema > span, .wp-swatch-trame > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
+.wp-swatch-envoi > span:first-child { background-image: url("/backgrounds/envoi-clair-mini.jpg"); }
+.wp-swatch-envoi > span:last-child { background-image: url("/backgrounds/envoi-sombre-mini.jpg"); }
+.wp-swatch-schema > span:first-child { background-image: url("/backgrounds/schema-clair-mini.jpg"); }
+.wp-swatch-schema > span:last-child { background-image: url("/backgrounds/schema-sombre-mini.jpg"); }
+.wp-swatch-trame > span { background-position: left bottom; }
+.wp-swatch-trame > span:first-child { background-image: url("/backgrounds/trame-clair-mini.jpg"); }
+.wp-swatch-trame > span:last-child { background-image: url("/backgrounds/trame-sombre-mini.jpg"); }
+
 .wp-swatch-tactique > span:last-child { background-image: var(--wp-tactique-dark); }
 
 /* Thème clair : en-têtes des matchs (fermés) grisés ; au survol, teinte légère de la couleur de la compétition */
