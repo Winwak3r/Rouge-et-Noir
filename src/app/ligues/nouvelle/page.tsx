@@ -1,6 +1,5 @@
 import { EditableTile } from "@/components/EditableTile";
 import type { Metadata } from "next";
-import Link from "next/link";
 import { CreateLeagueForm, JoinLeagueForm } from "@/components/LeagueForms";
 import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth/session";
@@ -73,11 +72,8 @@ export default async function NewLeaguePage() {
           </span>
         ) : (
           <span>
-            Tu participes déjà à <strong>{MAX_LEAGUES} ligues</strong>, le maximum : quittes-en une depuis{" "}
-            <Link href="/ligues" className="font-semibold underline">
-              Mes Ligues
-            </Link>{" "}
-            pour en rejoindre ou en créer une autre.
+            Tu participes déjà à <strong>{MAX_LEAGUES} ligues</strong>, le maximum : quittes-en une pour en rejoindre ou en créer une
+            autre.
           </span>
         )}
       </p>

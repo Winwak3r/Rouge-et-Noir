@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { leaveLeagueAction, type LeagueState } from "@/app/actions/leagues";
@@ -71,9 +72,12 @@ function Row({ row }: { row: UnsubscribeRow }) {
           </ul>
           <p>Tes pronostics restent comptés dans le Général R&amp;N et dans tes autres ligues.</p>
           {row.soleAdmin && !last && (
-            <p className="font-semibold text-red-700">
-              Tu es le seul administrateur : nomme d’abord un autre administrateur depuis « Gérer » dans Mes Ligues.
-            </p>
+            <div className="flex flex-wrap items-center gap-3">
+              <p className="font-semibold text-red-700">Tu es le seul administrateur : nomme d’abord un autre administrateur.</p>
+              <Link href={`/ligue?id=${row.leagueId}#joueurs`} className="btn-secondary border-rouge px-4 py-2 text-rouge">
+                Nommer un administrateur
+              </Link>
+            </div>
           )}
           <div className="flex flex-wrap gap-2">
             <button type="submit" disabled={pending || (row.soleAdmin && !last)} className="btn-primary px-5 py-2.5">

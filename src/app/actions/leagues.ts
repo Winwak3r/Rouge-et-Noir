@@ -192,9 +192,21 @@ export async function toggleLeagueAdminAction(_: LeagueState, form: FormData): P
   const admins = await prisma.leagueMember.count({ where: { leagueId: ctx.leagueId, role: "ADMIN", isActive: true } });
   if (m.role === "ADMIN" && !canLoseAdmin(admins, true)) return { error: "Il doit rester au moins un administrateur." };
   if (m.role !== "ADMIN" && !m.isActive) return { error: "Réactive d’abord ce joueur." };
-  await prisma.leagueMember.update({ where: { leagueId_userId: { leagueId: ctx.leagueId, userId } }, data: { role: m.role === "ADMIN" ? "MEMBER" : "ADMIN" } });
+  // Nommé administrateur : il en sera prévenu par une fenêtre à sa prochaine visite (sauf s'il se nomme lui-même)
+  const promote = m.role !== "ADMIN";
+  await prisma.leagueMember.update({
+    where: { leagueId_userId: { leagueId: ctx.leagueId, userId } },
+    data: { role: promote ? "ADMIN" : "MEMBER", adminNotice: promote && userId !== ctx.user.id },
+  });
   refresh();
   return { success: m.role === "ADMIN" ? `${m.user.pseudo} n’est plus administrateur.` : `${m.user.pseudo} est administrateur de la ligue.` };
+}
+
+/** Fenêtre « Tu es administrateur » vue : elle ne réapparaît plus. */
+export async function dismissAdminNoticeAction(): Promise<void> {
+  const user = await getCurrentUser();
+  if (!user) return;
+  await prisma.leagueMember.updateMany({ where: { userId: user.id, adminNotice: true }, data: { adminNotice: false } });
 }
 
 /** Suspendre / réactiver un joueur dans la ligue (il disparaît du classement de la ligue). */

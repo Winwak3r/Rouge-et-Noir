@@ -26,6 +26,7 @@ import { LeagueOnboarding } from "./LeagueForms";
 import { activeLeagueScope, generalPlayers, scopeResultFilter } from "@/lib/leagues";
 import { myTriskells, recordVisit } from "@/lib/triskells";
 import { TriskellCounter } from "./TriskellCounter";
+import { AdminPromotedNotice } from "./AdminPromotedNotice";
 
 export async function Header() {
   const user = await getCurrentUser();
@@ -71,6 +72,16 @@ export async function Header() {
         include: { _count: { select: { members: { where: { isActive: true } } } } },
       })
     : null;
+  // Nommé administrateur d'une ligue depuis sa dernière visite : fenêtre d'annonce (après celle de bienvenue)
+  const promoted =
+    user && !welcomeLeague
+      ? await prisma.leagueMember
+          .findMany({
+            where: { userId: user.id, adminNotice: true, isActive: true, role: "ADMIN" },
+            select: { league: { select: { id: true, name: true, imageUpdatedAt: true } } },
+          })
+          .catch(() => [])
+      : [];
   const logos = user ? await getLeagueLogos() : {};
   // Compétitions jouées dans la ligue affichée (toutes pour « Général »)
   const leagueComps = (scope?.competitions ?? ["LIGUE_1", "EUROPA_LEAGUE", "COUPE_DE_FRANCE"]) as ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[];
@@ -108,6 +119,9 @@ export async function Header() {
           waitForEvent={!user.notifPromptAt ? "notif-prompt-closed" : welcomeLeague ? "league-welcome-closed" : undefined}
           points={(await getActiveRules()).points}
         />
+      )}
+      {promoted.length > 0 && (
+        <AdminPromotedNotice leagues={promoted.map((p) => ({ id: p.league.id, name: p.league.name, imageAt: p.league.imageUpdatedAt?.getTime() ?? null }))} />
       )}
       {welcomeLeague && (
         <LeagueWelcome

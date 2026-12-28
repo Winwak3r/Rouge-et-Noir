@@ -123,7 +123,7 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         />
       </section>
 
-      <section className="space-y-3">
+      <section id="joueurs" className="scroll-mt-24 space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Joueurs ({members.filter((m) => m.isActive).length})</h2>
         <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-surface shadow-sm">
           <table className="w-full min-w-[560px] text-sm">

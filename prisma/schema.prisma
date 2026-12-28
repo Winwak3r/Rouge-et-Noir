@@ -141,6 +141,8 @@ model LeagueMember {
   role     LeagueRole @default(MEMBER)
   isActive Boolean    @default(true) // false : suspendu par un admin de la ligue
   joinedAt DateTime   @default(now())
+  // Nommé administrateur par un autre admin : fenêtre d'annonce à sa prochaine visite
+  adminNotice Boolean @default(false)
 
   league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
