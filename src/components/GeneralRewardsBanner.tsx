@@ -11,11 +11,11 @@ const MEDALS = [
 function Medal({ i }: { i: number }) {
   const m = MEDALS[i];
   return (
-    <span aria-hidden className="relative inline-block h-11 w-9 shrink-0">
-      <span className="absolute bottom-0 left-1 h-4 w-3 origin-top -rotate-12 bg-rouge [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]" />
-      <span className="absolute bottom-0 right-1 h-4 w-3 origin-top rotate-12 bg-rouge [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]" />
+    <span aria-hidden className="relative inline-block h-9 w-7 shrink-0">
+      <span className="absolute bottom-0 left-0.5 h-3.5 w-2.5 origin-top -rotate-12 bg-rouge [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]" />
+      <span className="absolute bottom-0 right-0.5 h-3.5 w-2.5 origin-top rotate-12 bg-rouge [clip-path:polygon(0_0,100%_0,100%_100%,50%_75%,0_100%)]" />
       <span
-        className="absolute left-0 top-0 grid h-9 w-9 place-items-center rounded-full font-display text-sm font-bold text-[#1a1a1a] shadow-[inset_0_-2px_3px_rgba(0,0,0,0.25),0_2px_4px_rgba(0,0,0,0.4)] ring-2 ring-white/40"
+        className="absolute left-0 top-0 grid h-7 w-7 place-items-center rounded-full font-display text-xs font-bold text-[#1a1a1a] shadow-[inset_0_-2px_3px_rgba(0,0,0,0.25),0_2px_4px_rgba(0,0,0,0.4)] ring-2 ring-white/40"
         style={{ background: `radial-gradient(circle at 35% 30%, ${m.from}, ${m.to})` }}
       >
         {m.label}
@@ -27,7 +27,7 @@ function Medal({ i }: { i: number }) {
 /** Coupe dorée en relief : coupe, anses, pied et socle noir avec plaque dorée */
 function Trophy() {
   return (
-    <svg aria-hidden viewBox="0 0 120 130" className="h-16 w-auto drop-shadow-[0_4px_8px_rgba(0,0,0,0.35)] sm:h-20">
+    <svg aria-hidden viewBox="0 0 120 130" className="h-11 w-auto shrink-0 drop-shadow-[0_3px_5px_rgba(0,0,0,0.35)] sm:h-12">
       <defs>
         <linearGradient id="rw-gold" x1="0" x2="1">
           <stop offset="0" stopColor="#8a5a12" />
@@ -79,40 +79,40 @@ export function GeneralRewardsBanner({ rewards }: { rewards: GeneralRewards }) {
       aria-label={rewards.heading}
       className="relative overflow-hidden rounded-2xl border-2 border-rouge bg-surface text-noir shadow-[0_0_18px_rgba(225,0,26,0.25)]"
     >
-      <div className="relative flex flex-col gap-3 p-3 sm:p-4 lg:flex-row lg:items-stretch lg:gap-0">
-        {/* Titre */}
-        <div className="flex flex-col items-center gap-2 text-center lg:w-72 lg:shrink-0 lg:justify-center lg:pr-4">
-          <Trophy />
-          <div className="min-w-0">
-            <p className="font-display text-xl font-bold uppercase leading-none tracking-wide sm:text-2xl">
+      <div className="relative flex flex-col gap-2.5 px-3 py-2.5 sm:px-4 lg:flex-row lg:items-stretch lg:gap-0">
+        {/* Titre : la coupe à gauche, le titre à droite, puis la phrase sur deux lignes */}
+        <div className="flex flex-col justify-center gap-1.5 lg:w-[22rem] lg:shrink-0 lg:pr-4">
+          <div className="flex items-center gap-2.5">
+            <Trophy />
+            <p className="font-display text-lg font-bold uppercase leading-[1.05] tracking-wide sm:text-xl">
               {rewards.heading.split(" ").slice(0, 2).join(" ")}{" "}
               <span className="text-rouge">{rewards.heading.split(" ").slice(2).join(" ")}</span>
             </p>
-            {rewards.intro && <p className="mt-1.5 text-xs text-neutral-700 sm:text-sm">{rewards.intro}</p>}
           </div>
+          {rewards.intro && <p className="line-clamp-2 text-xs leading-snug text-neutral-700 sm:text-[13px]">{rewards.intro}</p>}
         </div>
         {/* Les trois lots */}
         <ul className="grid grid-cols-3 gap-2 lg:flex-1 lg:gap-0">
           {places.map((p) => (
-            <li key={p.i} className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl bg-neutral-50 px-1.5 py-2 text-center lg:rounded-none lg:border-l lg:border-neutral-200 lg:bg-transparent lg:px-3">
+            <li key={p.i} className="flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl bg-neutral-50 px-1.5 py-1.5 text-center lg:rounded-none lg:border-l lg:border-neutral-200 lg:bg-transparent lg:px-3">
               <div className="flex items-end justify-center gap-1.5">
                 <Medal i={p.i} />
                 {isPictureUrl(p.picture) ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={p.picture} alt="" className="h-11 w-auto max-w-[5rem] object-contain sm:h-14" />
+                  <img src={p.picture} alt="" className="h-9 w-auto max-w-[4rem] object-contain sm:h-10" />
                 ) : (
-                  <span aria-hidden className="text-3xl leading-none sm:text-4xl">
+                  <span aria-hidden className="text-2xl leading-none sm:text-3xl">
                     {p.picture}
                   </span>
                 )}
               </div>
-              <p className="line-clamp-3 flex-1 text-xs font-semibold leading-snug sm:text-sm">{p.title}</p>
+              <p className="line-clamp-2 text-xs font-semibold leading-tight sm:text-[13px]">{p.title}</p>
               {p.url && p.cta && (
                 <a
                   href={p.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-rouge px-2.5 py-1 text-[11px] font-bold text-white shadow transition-colors hover:bg-[#ff1f33] sm:px-4 sm:py-1.5 sm:text-sm"
+                  className="inline-flex max-w-full items-center gap-1 rounded-full bg-rouge px-2.5 py-0.5 text-[11px] font-bold text-white shadow transition-colors hover:bg-[#ff1f33] sm:px-3.5 sm:py-1 sm:text-[13px]"
                 >
                   <span className="truncate">{p.cta}</span>
                   <svg aria-hidden viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
