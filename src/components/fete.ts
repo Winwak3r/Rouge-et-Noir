@@ -6,34 +6,98 @@ type FeteCtx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolea
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
+
+/** Trame de points rouges dont les points grossissent vers (cx, cy), sur un rayon R */
+export function dotsCorner(g: CanvasRenderingContext2D, w: number, h: number, U: number, dark: boolean, cx: number, cy: number, R: number) {
+  const step = 13 * U;
+  g.fillStyle = "#e1001a";
+  for (let yy = -R; yy <= R; yy += step)
+    for (let xx = -R; xx <= R; xx += step) {
+      const px = cx + xx + ((Math.abs(Math.round(yy / step)) % 2) * step) / 2,
+        py = cy + yy;
+      if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
+      const d = Math.hypot(px - cx, py - cy) / R;
+      if (d >= 1) continue;
+      const r = (1 - d) * (1 - d) * 5.2 * U;
+      if (r < 0.5) continue;
+      g.globalAlpha = dark ? 0.95 : 0.85 * (1 - d * 0.5);
+      g.beginPath();
+      g.arc(px, py, r, 0, Math.PI * 2);
+      g.fill();
+    }
+  g.globalAlpha = 1;
+}
+
+/** Bandes obliques rouge, noir et gris dans le coin haut gauche (0) ou bas droit (1) */
+export function bandsCorner(g: CanvasRenderingContext2D, w: number, h: number, U: number, dark: boolean, corner: 0 | 1) {
+  g.save();
+  if (corner === 1) {
+    g.translate(w, h);
+    g.rotate(Math.PI);
+  }
+  const list: [number, number, string][] = dark
+    ? [
+        [0, 34, "#e1001a"],
+        [40, 16, "#1c1c1c"],
+        [62, 6, "#9a9a9a"],
+        [118, 5, "#c8001a"],
+      ]
+    : [
+        [0, 34, "#e1001a"],
+        [40, 16, "#151515"],
+        [62, 10, "#d9d9d9"],
+        [118, 5, "#e1001a"],
+      ];
+  for (const [off, wd, col] of list) {
+    const o = (off * 1.3 + 90) * U,
+      ww = wd * 1.3 * U;
+    const lg = g.createLinearGradient(0, 0, o * 1.6, o * 1.6);
+    lg.addColorStop(0, col);
+    lg.addColorStop(0.75, col);
+    lg.addColorStop(1, dark ? "rgba(0,0,0,0)" : "rgba(255,255,255,0)");
+    g.fillStyle = lg;
+    g.beginPath();
+    g.moveTo(o, 0);
+    g.lineTo(o + ww, 0);
+    g.lineTo(0, o + ww);
+    g.lineTo(0, o);
+    g.closePath();
+    g.fill();
+  }
+  g.restore();
+}
+
+/** Volute de fumée floue (plusieurs disques flous), dessinée une fois par couleur */
+const puffs = new Map<string, HTMLCanvasElement>();
+export function smokePuff(rgb: string) {
+  let cv = puffs.get(rgb);
+  if (cv) return cv;
+  cv = document.createElement("canvas");
+  cv.width = cv.height = 128;
+  const g = cv.getContext("2d")!;
+  for (let i = 0; i < 10; i++) {
+    const cx = 64 + rnd(-22, 22),
+      cy = 64 + rnd(-22, 22),
+      r = rnd(22, 40);
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
+    gr.addColorStop(0, `rgba(${rgb},0.22)`);
+    gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.fillStyle = gr;
+    g.beginPath();
+    g.arc(cx, cy, r, 0, Math.PI * 2);
+    g.fill();
+  }
+  puffs.set(rgb, cv);
+  return cv;
+}
+
 export function fete() {
   type Conf = { x: number; y: number; z: number; vy: number; ph: number; rot: number; vr: number; flip: number; vf: number; c: number };
   let conf: Conf[] = [];
   let t = 0;
   let key = "";
   let decor: HTMLCanvasElement | null = null;
-  const smoke = new Map<string, HTMLCanvasElement>();
-  const puff = (rgb: string) => {
-    let cv = smoke.get(rgb);
-    if (cv) return cv;
-    cv = document.createElement("canvas");
-    cv.width = cv.height = 128;
-    const g = cv.getContext("2d")!;
-    for (let i = 0; i < 10; i++) {
-      const cx = 64 + rnd(-22, 22),
-        cy = 64 + rnd(-22, 22),
-        r = rnd(22, 40);
-      const gr = g.createRadialGradient(cx, cy, 0, cx, cy, r);
-      gr.addColorStop(0, `rgba(${rgb},0.22)`);
-      gr.addColorStop(1, `rgba(${rgb},0)`);
-      g.fillStyle = gr;
-      g.beginPath();
-      g.arc(cx, cy, r, 0, Math.PI * 2);
-      g.fill();
-    }
-    smoke.set(rgb, cv);
-    return cv;
-  };
+  const puff = smokePuff;
   const blobs = Array.from({ length: 14 }, (_, i) => ({ side: i < 8 ? 0 : 1, u: Math.random(), v: Math.random(), s: rnd(0.8, 1.4), ph: rnd(0, 6.28), sp: rnd(0.002, 0.005) }));
 
   /** Décor fixe : fond, bandes obliques, trames de points, projecteur (sombre) */
@@ -74,68 +138,10 @@ export function fete() {
       }
       g.restore();
     }
-    // trames de points : en haut à droite et en bas à gauche, les points grossissent vers le coin
-    const dots = (cx: number, cy: number, R: number) => {
-      const step = 13 * U;
-      g.fillStyle = "#e1001a";
-      for (let yy = -R; yy <= R; yy += step)
-        for (let xx = -R; xx <= R; xx += step) {
-          const px = cx + xx + ((Math.round(yy / step) % 2) * step) / 2,
-            py = cy + yy;
-          if (px < -10 || px > w + 10 || py < -10 || py > h + 10) continue;
-          const d = Math.hypot(px - cx, py - cy) / R;
-          if (d >= 1) continue;
-          const r = (1 - d) * (1 - d) * 5.2 * U;
-          if (r < 0.5) continue;
-          g.globalAlpha = dark ? 0.95 : 0.85 * (1 - d * 0.5);
-          g.beginPath();
-          g.arc(px, py, r, 0, Math.PI * 2);
-          g.fill();
-        }
-      g.globalAlpha = 1;
-    };
-    dots(w + 10, -10, 420 * U);
-    dots(-10, h + 10, 460 * U);
-    // bandes obliques : en haut à gauche et en bas à droite
-    const bands = (corner: 0 | 1) => {
-      g.save();
-      if (corner === 1) {
-        g.translate(w, h);
-        g.rotate(Math.PI);
-      }
-      const list: [number, number, string][] = dark
-        ? [
-            [0, 34, "#e1001a"],
-            [40, 16, "#1c1c1c"],
-            [62, 6, "#9a9a9a"],
-            [118, 5, "#c8001a"],
-          ]
-        : [
-            [0, 34, "#e1001a"],
-            [40, 16, "#151515"],
-            [62, 10, "#d9d9d9"],
-            [118, 5, "#e1001a"],
-          ];
-      for (const [off, wd, col] of list) {
-        const o = (off * 1.3 + 90) * U,
-          ww = wd * 1.3 * U;
-        const lg = g.createLinearGradient(0, 0, o * 1.6, o * 1.6);
-        lg.addColorStop(0, col);
-        lg.addColorStop(0.75, col);
-        lg.addColorStop(1, dark ? "rgba(0,0,0,0)" : "rgba(255,255,255,0)");
-        g.fillStyle = lg;
-        g.beginPath();
-        g.moveTo(o, 0);
-        g.lineTo(o + ww, 0);
-        g.lineTo(0, o + ww);
-        g.lineTo(0, o);
-        g.closePath();
-        g.fill();
-      }
-      g.restore();
-    };
-    bands(0);
-    bands(1);
+    dotsCorner(g, w, h, U, dark, w + 10, -10, 420 * U);
+    dotsCorner(g, w, h, U, dark, -10, h + 10, 460 * U);
+    bandsCorner(g, w, h, U, dark, 0);
+    bandsCorner(g, w, h, U, dark, 1);
     // projecteur en haut à droite (sombre)
     if (dark) {
       const lx = w - 70 * U,

@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { AnimKey } from "@/lib/animated-wallpapers";
 import { soirDeMatch } from "./soir-de-match";
 import { fete } from "./fete";
+import { projecteurs } from "./projecteurs";
 
 // Fonds d'écran animés (boutique des Triskells) : un canevas fixe derrière tout le contenu, sans clic possible.
 // Léger : nombre de particules selon la taille de l'écran, pause quand l'onglet est caché, image fixe si le joueur
@@ -544,6 +545,7 @@ const SCENES: Record<AnimKey, () => Scene> = {
   "anim-fumis": fumis,
   "anim-soir": () => soir(),
   "anim-fete": fete,
+  "anim-projecteurs": projecteurs,
 };
 
 /** Scène d'un thème animé ; « Soir de match » reçoit l'écusson du club pour la bannière centrale. */

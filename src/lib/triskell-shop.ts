@@ -173,6 +173,16 @@ export const SHOP: ShopItem[] = [
     wallpaper: "anim-fete",
   },
   {
+    id: "fond-anim-projecteurs",
+    kind: "cosmetic",
+    name: "Thème « Sous les projecteurs »",
+    description: "Animé. Le toit du stade en arc, ses rampes de projecteurs et ses panneaux rouges ; les faisceaux balayent la brume. Nuit et fumigènes rouges en thème sombre, ciel blanc et charpente en clair.",
+    cost: 75,
+    emoji: "💡",
+    available: true,
+    wallpaper: "anim-projecteurs",
+  },
+  {
     id: "fond-anim-soir",
     kind: "cosmetic",
     name: "Thème « Soir de match »",
