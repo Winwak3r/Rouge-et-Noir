@@ -11,7 +11,7 @@ export function WallpaperPicker({ current, owned }: { current: string | null; ow
   return (
     <form action={action} className="space-y-2 text-sm">
       {options.map((o) => (
-        <label key={o.key || "site"} className="flex items-center gap-2">
+        <label key={o.key || "site"} className="flex items-center gap-3">
           <input
             type="radio"
             name="wallpaper"
@@ -19,6 +19,12 @@ export function WallpaperPicker({ current, owned }: { current: string | null; ow
             defaultChecked={(current ?? "") === o.key}
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
           />
+          {o.key && (
+            <span aria-hidden className={`wp-swatch wp-swatch-${o.key} !h-10 w-20 shrink-0 !rounded-md`}>
+              <span />
+              <span />
+            </span>
+          )}
           <span>{o.name}</span>
         </label>
       ))}

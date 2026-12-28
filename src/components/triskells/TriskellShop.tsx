@@ -77,18 +77,35 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
               const left = item.stock !== undefined ? item.stock - (takenBy.get(item.id) ?? 0) : null;
               return (
                 <article key={item.id} className={`card flex flex-col gap-3 !p-4 ${item.available ? "" : "opacity-60"}`}>
-                  <div className="flex items-start gap-3">
-                    <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-neutral-100 text-3xl">
-                      {item.emoji}
-                    </span>
-                    <div className="min-w-0 flex-1">
-                      <h4 className="font-display text-lg font-bold uppercase leading-tight">{item.name}</h4>
-                      <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold tabular-nums">
-                        <TriskellIcon size={18} />
-                        {tk(item.cost)}
-                      </p>
+                  {item.wallpaper ? (
+                    // Fond d'écran : aperçu du motif (moitié thème clair, moitié thème sombre) à la place de l'icône
+                    <>
+                      <div aria-hidden className={`wp-swatch wp-swatch-${item.wallpaper}`}>
+                        <span />
+                        <span />
+                      </div>
+                      <div>
+                        <h4 className="font-display text-lg font-bold uppercase leading-tight">{item.name.replace(/^Fond d’écran « (.*) »$/, "$1")}</h4>
+                        <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold tabular-nums">
+                          <TriskellIcon size={18} />
+                          {tk(item.cost)}
+                        </p>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="flex items-start gap-3">
+                      <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-neutral-100 text-3xl">
+                        {item.emoji}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="font-display text-lg font-bold uppercase leading-tight">{item.name}</h4>
+                        <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold tabular-nums">
+                          <TriskellIcon size={18} />
+                          {tk(item.cost)}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                   <p className="flex-1 text-sm text-neutral-600">{item.description}</p>
                   {left !== null && item.available && (
                     <p className="text-xs font-semibold text-neutral-500">
