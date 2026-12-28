@@ -153,16 +153,6 @@ export const SHOP: ShopItem[] = [
     wallpaper: "envoi",
   },
   {
-    id: "fond-schema",
-    kind: "cosmetic",
-    name: "Thème « Schéma de jeu »",
-    description: "Le terrain vu d’en haut avec les déplacements du coach, croix, ronds et flèches rouges : sur fond blanc ou sur fond noir.",
-    cost: 50,
-    emoji: "🧠",
-    available: true,
-    wallpaper: "schema",
-  },
-  {
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « Rouge & Noir »",

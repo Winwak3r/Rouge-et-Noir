@@ -9,43 +9,128 @@ import { soirDeMatch } from "./soir-de-match";
 // a demandé moins d'animations (réglage du téléphone ou de l'ordinateur).
 
 
-type Ctx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolean; bottom: number; top?: number; dpr?: number };
+type Ctx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolean; bottom: number; top?: number; dpr?: number; surf?: Surf[] };
 type Scene = { step: (c: Ctx) => void; reset?: () => void };
 
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 
-/** Neige de Noël : les flocons tombent et forment un tas en bas, qui fond doucement quand il devient haut. */
+/** Haut d'un élément du site (tuile, carte, accordéon) sur lequel la neige, la pluie et les confettis tombent. */
+type Surf = { el: object; x: number; y: number; w: number; h: number };
+
+/** L'élément dont la particule (qui descend de y0 à y1 en x) vient de toucher le haut, s'il y en a un.
+ *  Les particules lointaines ne se posent pas : elles passent derrière les éléments et réapparaissent dessous. */
+function hit(surf: Surf[] | undefined, px: number, y0: number, y1: number): Surf | null {
+  if (!surf) return null;
+  for (const s of surf) if (px >= s.x && px <= s.x + s.w && y0 < s.y && y1 >= s.y) return s;
+  return null;
+}
+
+/** Disque flou (flocon, goutte) dessiné une fois, puis copié */
+function softDot(color: string) {
+  const cv = document.createElement("canvas");
+  cv.width = cv.height = 32;
+  const g = cv.getContext("2d")!;
+  const gr = g.createRadialGradient(16, 16, 0, 16, 16, 16);
+  gr.addColorStop(0, color.replace("A", "1"));
+  gr.addColorStop(0.45, color.replace("A", "0.85"));
+  gr.addColorStop(1, color.replace("A", "0"));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 32, 32);
+  return cv;
+}
+
+/**
+ * Neige de Noël : flocons à plusieurs profondeurs (les proches sont plus gros, plus rapides, plus nets), qui
+ * dérivent avec un vent changeant. Les flocons proches se posent sur le haut des tuiles et des cartes et y forment
+ * une couche qui s'épaissit ; tous forment un tas en bas de l'écran, qui fond doucement quand il devient haut.
+ */
 function neige(): Scene {
-  let flakes: { x: number; y: number; r: number; v: number; p: number }[] = [];
+  type Flake = { x: number; y: number; z: number; p: number; ps: number };
+  let flakes: Flake[] = [];
   const N = 240;
   let pile = new Float32Array(N);
   let melting = false;
+  let t = 0;
+  const COL = 3;
+  const caps = new WeakMap<object, Float32Array>();
+  const dots = new Map<boolean, HTMLCanvasElement>();
+  const capOf = (s: Surf) => {
+    const n = Math.max(2, Math.ceil(s.w / COL));
+    let c = caps.get(s.el);
+    if (!c || c.length !== n) {
+      c = new Float32Array(n);
+      caps.set(s.el, c);
+    }
+    return c;
+  };
   return {
     reset: () => {
       flakes = [];
       pile = new Float32Array(N);
     },
-    step: ({ x, w, h, dark, bottom }) => {
-      const max = Math.min(70, h * 0.09);
-      const want = Math.round((w * h) / 5000);
-      for (let k = 0; k < 2 && flakes.length < want; k++) flakes.push({ x: rnd(0, w), y: -6, r: rnd(1.2, 3), v: rnd(0.4, 1.1), p: rnd(0, 6) });
-      x.fillStyle = dark ? "rgba(232,237,242,0.85)" : "rgba(170,186,204,0.75)";
+    step: ({ x, w, h, dark, bottom, surf }) => {
+      t++;
+      let dot = dots.get(dark);
+      if (!dot) dots.set(dark, (dot = softDot(dark ? "rgba(240,244,248,A)" : "rgba(160,178,198,A)")));
       const ground = h - bottom;
+      const max = Math.min(70, h * 0.09);
+      const want = Math.round((w * h) / 4200);
+      const wind = Math.sin(t * 0.0021) * 0.35 + Math.sin(t * 0.0057 + 1.3) * 0.15;
+      for (let k = 0; k < 3 && flakes.length < want; k++) flakes.push({ x: rnd(-40, w + 40), y: -8, z: Math.pow(Math.random(), 0.8), p: rnd(0, 6), ps: rnd(0.01, 0.03) });
       flakes = flakes.filter((f) => {
-        f.y += f.v;
-        f.p += 0.02;
-        f.x += Math.sin(f.p) * 0.35;
-        const i = Math.max(0, Math.min(N - 1, Math.round((f.x / w) * (N - 1))));
-        if (f.y >= ground - pile[i]) {
-          if (!melting) for (let k = -4; k <= 4; k++) if (i + k >= 0 && i + k < N) pile[i + k] = Math.min(max, pile[i + k] + 1.5 * (1 - Math.abs(k) / 5));
+        const y0 = f.y;
+        f.y += 0.3 + f.z * 0.95;
+        f.p += f.ps;
+        f.x += Math.sin(f.p) * (0.25 + f.z * 0.45) + wind * (0.4 + f.z * 0.8);
+        const r = 0.7 + f.z * 2.8;
+        // Sur un élément du site : les flocons proches s'y posent, les lointains passent derrière
+        const hh = f.z > 0.4 ? hit(surf, f.x, y0, f.y) : null;
+        if (hh) {
+          {
+            const c = capOf(hh);
+            const i = Math.floor((f.x - hh.x) / COL);
+            const capMax = 9 + 3 * Math.sin(i * 0.3);
+            for (let k = -3; k <= 3; k++) {
+              const j = i + k;
+              if (j < 0 || j >= c.length) continue;
+              const edge = Math.min(1, (Math.min(j, c.length - 1 - j) * COL) / 14); // moins de neige près des coins arrondis
+              c[j] = Math.min(capMax * edge, c[j] + 1.5 * f.z * Math.exp(-(k * k) / 3));
+            }
+          }
           return false;
         }
-        x.beginPath();
-        x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        x.fill();
+        if (f.y >= ground - pile[Math.max(0, Math.min(N - 1, Math.round((f.x / w) * (N - 1))))]) {
+          const i = Math.max(0, Math.min(N - 1, Math.round((f.x / w) * (N - 1))));
+          if (!melting) for (let k = -4; k <= 4; k++) if (i + k >= 0 && i + k < N) pile[i + k] = Math.min(max, pile[i + k] + 1.6 * f.z * (1 - Math.abs(k) / 5));
+          return false;
+        }
+        if (f.x < -60 || f.x > w + 60) return false;
+        x.globalAlpha = 0.45 + f.z * 0.55;
+        x.drawImage(dot!, f.x - r * 1.6, f.y - r * 1.6, r * 3.2, r * 3.2);
         return true;
       });
-      // Le tas fond quand il atteint sa hauteur maximale, puis se reforme
+      x.globalAlpha = 1;
+
+      const snow = dark ? "#eef2f6" : "#ffffff";
+      const rim = dark ? "rgba(180,195,210,0.55)" : "rgba(150,170,192,0.75)";
+      // Couches de neige sur les tuiles et les cartes (elles suivent la page quand elle défile)
+      for (const s of surf ?? []) {
+        const c = caps.get(s.el);
+        if (!c || c.length !== Math.max(2, Math.ceil(s.w / COL))) continue;
+        for (let i = 0; i < c.length; i++) c[i] = Math.max(0, c[i] - 0.0004); // fonte très lente
+        x.beginPath();
+        x.moveTo(s.x, s.y + 1);
+        for (let i = 0; i < c.length; i++) x.lineTo(s.x + i * COL + COL / 2, s.y + 1 - c[i]);
+        x.lineTo(s.x + s.w, s.y + 1);
+        x.closePath();
+        x.fillStyle = snow;
+        x.fill();
+        x.strokeStyle = rim;
+        x.lineWidth = 1;
+        x.stroke();
+      }
+
+      // Le tas du bas fond quand il atteint sa hauteur maximale, puis se reforme
       let top = 0;
       for (let i = 0; i < N; i++) top = Math.max(top, pile[i]);
       if (top >= max * 0.98) melting = true;
@@ -57,42 +142,97 @@ function neige(): Scene {
       x.moveTo(0, ground);
       for (let i = 0; i < N; i++) x.lineTo((i / (N - 1)) * w, ground - pile[i]);
       x.lineTo(w, ground);
-      x.lineTo(w, h);
-      x.lineTo(0, h);
       x.closePath();
+      x.fillStyle = snow;
       x.fill();
+      x.strokeStyle = rim;
+      x.stroke();
     },
   };
 }
 
-/** Crachin breton : pluie fine en biais et ronds dans les flaques en bas. */
+/**
+ * Crachin breton : pluie fine à plusieurs profondeurs, poussée par un vent qui forcit par rafales. Les gouttes
+ * proches éclatent sur le haut des tuiles et des cartes (couronne et gouttelettes qui rebondissent) ; en bas,
+ * éclaboussures et ronds dans les flaques.
+ */
 function crachin(): Scene {
-  let drops: { x: number; y: number; v: number }[] = [];
+  type Drop = { x: number; y: number; z: number };
+  type Bit = { x: number; y: number; vx: number; vy: number; floor: number; life: number };
+  type Crown = { x: number; y: number; t: number; z: number };
+  let drops: Drop[] = [];
+  let bits: Bit[] = [];
+  let crowns: Crown[] = [];
   let rings: { x: number; r: number; a: number }[] = [];
+  let t = 0;
+  const splash = (px: number, py: number, z: number, wind: number) => {
+    crowns.push({ x: px, y: py, t: 0, z });
+    const n = 2 + Math.floor(Math.random() * 3 * z + 1);
+    for (let k = 0; k < n; k++) bits.push({ x: px, y: py - 1, vx: rnd(-1.3, 1.3) + wind * 0.25, vy: -rnd(0.8, 2.2) * z, floor: py, life: 40 });
+  };
   return {
     reset: () => {
       drops = [];
+      bits = [];
+      crowns = [];
       rings = [];
     },
-    step: ({ x, w, h, dark, bottom }) => {
-      const per = Math.max(1, Math.round(w / 300));
-      for (let k = 0; k < per; k++) drops.push({ x: rnd(0, w + 80), y: -12, v: rnd(5, 7.5) });
-      x.strokeStyle = dark ? "rgba(90,112,138,0.7)" : "rgba(150,172,196,0.7)";
-      x.lineWidth = 1;
-      const ground = h - bottom - 10;
+    step: ({ x, w, h, dark, bottom, surf }) => {
+      t++;
+      const gust = Math.max(0, Math.sin(t * 0.004) * Math.sin(t * 0.0013 + 1));
+      const wind = -(0.18 + 0.12 * Math.sin(t * 0.0017) + gust * 0.35); // pente de la pluie (vers la gauche)
+      const per = Math.max(1, Math.round(w / 220));
+      for (let k = 0; k < per; k++) drops.push({ x: rnd(0, w + 160), y: rnd(-30, -6), z: Math.pow(Math.random(), 0.7) });
+      const rgb = dark ? "150,172,198" : "120,146,176";
+      const ground = h - bottom - 8;
+      x.lineCap = "round";
       drops = drops.filter((d) => {
-        d.y += d.v;
-        d.x -= d.v * 0.25;
+        const v = 5 + d.z * 6;
+        const y0 = d.y;
+        d.y += v;
+        d.x += v * wind;
+        const len = 5 + d.z * 11;
+        x.strokeStyle = `rgba(${rgb},${(0.18 + d.z * 0.5).toFixed(2)})`;
+        x.lineWidth = 0.6 + d.z * 0.8;
         x.beginPath();
         x.moveTo(d.x, d.y);
-        x.lineTo(d.x + 2.5, d.y - 10);
+        x.lineTo(d.x - wind * len, d.y - len);
         x.stroke();
-        if (d.y > ground) {
-          if (Math.random() < 0.12) rings.push({ x: d.x, r: 1, a: 1 });
+        const hh = d.z > 0.45 ? hit(surf, d.x, y0, d.y) : null;
+        if (hh) {
+          splash(d.x, hh.y, d.z, wind);
           return false;
         }
+        if (d.y > ground) {
+          if (d.z > 0.5) splash(d.x, ground, d.z * 0.8, wind);
+          if (Math.random() < 0.1) rings.push({ x: d.x, r: 1, a: 0.9 });
+          return false;
+        }
+        return d.x > -40;
+      });
+      // Couronnes : petite gerbe aplatie au point d'impact
+      x.lineWidth = 1;
+      crowns = crowns.filter((c) => {
+        c.t++;
+        const k = c.t / 9;
+        x.strokeStyle = `rgba(${rgb},${(0.7 * (1 - k) * c.z).toFixed(2)})`;
+        x.beginPath();
+        x.ellipse(c.x, c.y, 1 + k * 5 * c.z, 0.6 + k * 1.6 * c.z, 0, Math.PI, Math.PI * 2);
+        x.stroke();
+        return c.t < 9;
+      });
+      // Gouttelettes : montent, retombent sur la surface et disparaissent
+      x.fillStyle = `rgba(${rgb},0.75)`;
+      bits = bits.filter((b) => {
+        b.vy += 0.16;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life--;
+        if (b.y > b.floor || b.life <= 0) return false;
+        x.fillRect(b.x - 0.6, b.y - 0.6, 1.3, 1.3);
         return true;
       });
+      x.strokeStyle = `rgba(${rgb},0.6)`;
       rings = rings.filter((r) => {
         r.r += 0.6;
         r.a -= 0.018;
@@ -107,29 +247,135 @@ function crachin(): Scene {
   };
 }
 
-/** Confettis rouges et noirs (blancs en thème sombre) qui tombent en tournoyant. */
+/**
+ * Confettis de victoire : papiers rectangles, ronds et serpentins rouges et noirs (blancs en thème sombre), qui
+ * tournoient et flottent dans l'air (freinage, battement d'un côté à l'autre, faces qui brillent en se retournant).
+ * De temps en temps, deux canons tirent une gerbe depuis les coins du bas. Les confettis se posent à plat sur
+ * le haut des tuiles et des cartes, et en bas de l'écran, puis s'effacent au bout d'un moment.
+ */
 function confettis(): Scene {
-  let conf: { x: number; y: number; v: number; a: number; s: number; red: boolean }[] = [];
+  type Conf = { x: number; y: number; vx: number; vy: number; drag: number; rot: number; vr: number; flip: number; vf: number; ph: number; c: number; shape: 0 | 1 | 2 };
+  type Rest = { dx: number; c: number; shape: 0 | 1 | 2; tilt: number; age: number };
+  let conf: Conf[] = [];
+  let t = 0;
+  const rested = new WeakMap<object, Rest[]>();
+  let groundRest: Rest[] = [];
+  const colors = (dark: boolean) => (dark ? ["#e1001a", "#ff2e43", "#f2f2f2", "#c9a227"] : ["#e1001a", "#b8001a", "#111111", "#c9a227"]);
+  const make = (px: number, py: number, vx: number, vy: number): Conf => {
+    const r = Math.random();
+    return {
+      x: px,
+      y: py,
+      vx,
+      vy,
+      drag: rnd(0.025, 0.05),
+      rot: rnd(0, 6.28),
+      vr: rnd(-0.08, 0.08),
+      flip: rnd(0, 6.28),
+      vf: rnd(0.06, 0.22),
+      ph: rnd(0, 6.28),
+      c: Math.random() < 0.55 ? 0 : Math.random() < 0.3 ? 1 : Math.random() < 0.8 ? 2 : 3,
+      shape: r < 0.68 ? 0 : r < 0.85 ? 1 : 2,
+    };
+  };
+  const shapeAt = (shape: 0 | 1 | 2, flat: number) => {
+    if (shape === 0) x0.fillRect(-4, -2.2 * flat, 8, 4.4 * flat);
+    else if (shape === 1) {
+      x0.beginPath();
+      x0.ellipse(0, 0, 2.8, Math.max(0.2, 2.8 * flat), 0, 0, Math.PI * 2);
+      x0.fill();
+    } else x0.fillRect(-7, -1.2 * flat, 14, 2.4 * flat);
+  };
+  let x0: CanvasRenderingContext2D;
   return {
     reset: () => {
       conf = [];
+      groundRest = [];
     },
-    step: ({ x, w, h, dark, bottom }) => {
-      const want = Math.round((w * h) / 14000);
-      if (conf.length < want) conf.push({ x: rnd(0, w), y: -10, v: rnd(0.7, 1.6), a: rnd(0, 6), s: rnd(0.04, 0.12), red: Math.random() < 0.6 });
+    step: ({ x, w, h, dark, bottom, surf }) => {
+      x0 = x;
+      t++;
+      const pal = colors(dark);
+      const ground = h - bottom;
+      const want = Math.round((w * h) / 6500);
+      for (let k = 0; k < 2 && conf.length < want; k++) conf.push(make(rnd(0, w), -10, rnd(-0.3, 0.3), rnd(0.5, 1.2)));
+      // Coups de canon depuis les deux coins du bas
+      if (t % 720 === 200) {
+        const n = Math.round(Math.min(70, w / 14));
+        for (let k = 0; k < n; k++) {
+          const a = rnd(0.95, 1.35),
+            sp = rnd(7, 12) * Math.min(1, h / 700 + 0.25);
+          conf.push(make(4, ground - 4, Math.cos(a) * sp * 0.75, -Math.sin(a) * sp));
+          conf.push(make(w - 4, ground - 4, -Math.cos(a) * sp * 0.75, -Math.sin(a) * sp));
+        }
+      }
+      const wind = Math.sin(t * 0.002) * 0.25;
+      const land = (list: Rest[], dx: number, p: Conf, cap: number) => {
+        list.push({ dx, c: p.c, shape: p.shape, tilt: rnd(-0.35, 0.35), age: 0 });
+        if (list.length > cap) list.shift();
+      };
       conf = conf.filter((p) => {
-        p.y += p.v;
-        p.a += p.s;
-        p.x += Math.sin(p.a) * 0.7;
+        const y0 = p.y;
+        // gravité, freinage de l'air (vitesse limite), battement d'un côté à l'autre
+        p.vy += 0.06;
+        p.vy -= p.vy * Math.abs(p.vy) * p.drag;
+        p.vx -= p.vx * Math.abs(p.vx) * p.drag * 0.6;
+        p.ph += 0.05;
+        p.x += p.vx + wind + Math.sin(p.ph) * 0.6;
+        p.y += p.vy;
+        p.rot += p.vr;
+        p.flip += p.vf;
+        if (p.vy > 0) {
+          const hh = hit(surf, p.x, y0, p.y);
+          if (hh && p.x - hh.x > 6 && p.x - hh.x < hh.w - 6) {
+            let list = rested.get(hh.el);
+            if (!list) rested.set(hh.el, (list = []));
+            land(list, p.x - hh.x, p, Math.floor(hh.w / 7));
+            return false;
+          }
+          if (p.y >= ground - 1) {
+            land(groundRest, p.x, p, Math.floor(w / 3));
+            return false;
+          }
+        }
+        if (p.x < -30 || p.x > w + 30) return false;
+        const cf = Math.cos(p.flip);
         x.save();
         x.translate(p.x, p.y);
-        x.rotate(p.a);
-        x.scale(1, Math.cos(p.a * 1.7));
-        x.fillStyle = p.red ? (dark ? "rgba(225,0,26,0.75)" : "rgba(225,0,26,0.55)") : dark ? "rgba(242,242,242,0.6)" : "rgba(17,17,17,0.45)";
-        x.fillRect(-4, -2, 8, 4);
+        x.rotate(p.rot);
+        x.fillStyle = pal[p.c];
+        shapeAt(p.shape, cf);
+        // face qui se détourne : plus sombre ; face bien en face : reflet
+        const shade = 1 - Math.abs(cf);
+        x.fillStyle = Math.abs(cf) > 0.92 ? "rgba(255,255,255,0.35)" : `rgba(0,0,0,${(shade * 0.35).toFixed(2)})`;
+        shapeAt(p.shape, cf);
         x.restore();
-        return p.y < h - bottom + 6;
+        return true;
       });
+      // Confettis posés : vus de face, ce ne sont plus que de fines lamelles sur le bord des éléments
+      const drawRest = (list: Rest[], ox: number, oy: number) => {
+        for (let i = list.length - 1; i >= 0; i--) {
+          const r = list[i];
+          r.age++;
+          const fade = r.age > 2400 ? 1 - (r.age - 2400) / 300 : 1;
+          if (fade <= 0) {
+            list.splice(i, 1);
+            continue;
+          }
+          x.save();
+          x.globalAlpha = fade;
+          x.translate(ox + r.dx, oy - 1.2);
+          x.rotate(r.tilt * 0.3);
+          x.fillStyle = pal[r.c];
+          shapeAt(r.shape, 0.3);
+          x.restore();
+        }
+      };
+      for (const s of surf ?? []) {
+        const list = rested.get(s.el);
+        if (list) drawRest(list, s.x, s.y);
+      }
+      drawRest(groundRest, 0, ground);
     },
   };
 }
@@ -330,6 +576,21 @@ export function AnimatedWallpaper({ kind, logo, className = "" }: { kind: AnimKe
 
     // Le haut : sous l'en-tête du site quand il est à l'écran (projecteurs et drapeaux de « Soir de match »)
     const top = () => Math.max(0, document.querySelector("header")?.getBoundingClientRect().bottom ?? 0);
+    // Les éléments du site où la neige, la pluie et les confettis se posent : le haut des tuiles et des cartes
+    // (pas celles rangées dans une autre carte), visibles sous l'en-tête et au-dessus du sol.
+    const SEL = ".card, .match-head, .bonus-card";
+    let els: Element[] = [];
+    let frame = 0;
+    const surfaces = (b: number, tp: number): Surf[] => {
+      if (frame++ % 30 === 0) els = Array.from(document.querySelectorAll(SEL)).filter((e) => !e.parentElement?.closest(SEL) && !e.closest("[role=dialog]"));
+      const out: Surf[] = [];
+      for (const el of els) {
+        const r = el.getBoundingClientRect();
+        if (r.width < 60 || r.top < tp || r.top > h - b - 4) continue;
+        out.push({ el, x: r.left, y: r.top, w: r.width, h: r.height });
+      }
+      return out;
+    };
     const resize = () => {
       dpr = Math.min(kind === "anim-soir" ? 1.5 : 2, window.devicePixelRatio || 1);
       w = window.innerWidth;
@@ -347,7 +608,8 @@ export function AnimatedWallpaper({ kind, logo, className = "" }: { kind: AnimKe
       x.beginPath();
       x.rect(0, 0, w, h - b);
       x.clip();
-      scene.step({ x, w, h, dark: isDark(), bottom: b, top: top(), dpr });
+      const tp = top();
+      scene.step({ x, w, h, dark: isDark(), bottom: b, top: tp, dpr, surf: surfaces(b, tp) });
       x.restore();
     };
     const loop = () => {
@@ -358,7 +620,10 @@ export function AnimatedWallpaper({ kind, logo, className = "" }: { kind: AnimKe
       cancelAnimationFrame(raf);
       if (reduce) {
         // Moins d'animations : une image arrêtée, calculée d'avance
-        for (let i = 0; i < 500; i++) scene.step({ x, w, h, dark: isDark(), bottom: bottom(), top: top(), dpr });
+        for (let i = 0; i < 500; i++) {
+          x.clearRect(0, 0, w, h);
+          scene.step({ x, w, h, dark: isDark(), bottom: bottom(), top: top(), dpr, surf: surfaces(bottom(), top()) });
+        }
         draw();
       } else if (!document.hidden) raf = requestAnimationFrame(loop);
     };
@@ -386,6 +651,8 @@ export function AnimatedWallpaper({ kind, logo, className = "" }: { kind: AnimKe
   return <canvas ref={ref} aria-hidden className={`pointer-events-none fixed inset-0 h-full w-full ${className}`} style={{ zIndex: -1 }} />;
 }
 
+const TILE_KINDS: AnimKey[] = ["anim-neige", "anim-crachin", "anim-confettis"];
+
 /** Aperçu animé (boutique, Mon compte) : la même scène dans un petit cadre, version claire puis sombre. */
 function MiniScene({ kind, dark, logo }: { kind: AnimKey; dark: boolean; logo?: string | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
@@ -403,12 +670,26 @@ function MiniScene({ kind, dark, logo }: { kind: AnimKey; dark: boolean; logo?: 
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let raf = 0;
     let visible = true;
+    // Neige, pluie et confettis : une fausse tuile montre ce qui se pose sur les éléments du site
+    const tile = TILE_KINDS.includes(kind) ? [{ el: {}, x: Math.round(w * 0.16), y: Math.round(h * 0.58), w: Math.round(w * 0.68), h: Math.round(h * 0.3) }] : undefined;
     const draw = () => {
       x.clearRect(0, 0, w, h);
-      scene.step({ x, w, h, dark, bottom: 0, dpr });
+      scene.step({ x, w, h, dark, bottom: 0, dpr, surf: tile });
+      if (tile) {
+        const t0 = tile[0];
+        x.fillStyle = dark ? "#1c1c1c" : "#f1f1f1";
+        x.strokeStyle = dark ? "#2c2c2c" : "#e2e2e2";
+        x.beginPath();
+        x.roundRect(t0.x + 0.5, t0.y + 0.5, t0.w - 1, t0.h - 1, 6);
+        x.fill();
+        x.stroke();
+      }
     };
     // Avance un peu la scène pour que l'aperçu soit tout de suite parlant
-    for (let i = 0; i < 240; i++) scene.step({ x, w, h, dark, bottom: 0, dpr });
+    for (let i = 0; i < 240; i++) {
+      x.clearRect(0, 0, w, h);
+      scene.step({ x, w, h, dark, bottom: 0, dpr, surf: tile });
+    }
     draw();
     const loop = () => {
       if (visible && !document.hidden) draw();
