@@ -90,15 +90,16 @@ export const SHOP: ShopItem[] = [
     available: true,
     wallpaper: "kop",
   },
+
   {
-    id: "couleur-or",
+    id: "fond-terrain",
     kind: "cosmetic",
-    name: "Pseudo en or",
-    description: "Ton pseudo en or dans tous les classements, toute la saison.",
-    cost: 280,
-    emoji: "✨",
-    perSeason: 1,
-    available: false,
+    name: "Fond d’écran « Le Terrain »",
+    description: "La pelouse vue des tribunes : bandes de tonte, ligne médiane et rond central. Tout le site prend la couleur du gazon.",
+    cost: 50,
+    emoji: "🏟️",
+    available: true,
+    wallpaper: "terrain",
   },
   {
     id: "fond-tactique",
@@ -120,31 +121,16 @@ export const SHOP: ShopItem[] = [
     available: true,
     wallpaper: "menhirs",
   },
-  {
-    id: "cadre",
-    kind: "cosmetic",
-    name: "Cadre Rouge & Noir",
-    description: "Un cadre rouge et noir autour de ta photo de profil.",
-    cost: 150,
-    emoji: "🟥",
-    available: false,
-  },
-  {
-    id: "titre",
-    kind: "cosmetic",
-    name: "Titre sous ton pseudo",
-    description: "« Fidèle du Roazhon », « Jamais un oubli »… affiché sur ton profil.",
-    cost: 100,
-    emoji: "🏷️",
-    available: false,
-  },
+
+
 ];
 
+// Ordre d'affichage de la boutique
 export const SHOP_SECTIONS: { kind: ShopKind; title: string; intro: string }[] = [
+  { kind: "cosmetic", title: "Fonds d’écran", intro: "Achetés une fois, à toi pour toujours. Change de fond quand tu veux dans Mon compte." },
   { kind: "bonus", title: "Bonus dans le jeu", intro: "Appliqués tout de suite." },
   { kind: "draw", title: "Le tirage de Noël", intro: "Une seule chance par joueur et par tirage." },
   { kind: "gift", title: "Cadeaux", intro: "Stock limité chaque saison, un seul cadeau par joueur et par saison. Envoi en point de retrait ou remise en main propre à Rennes." },
-  { kind: "cosmetic", title: "Personnalisation", intro: "Achetés une fois, à toi pour toujours. Choisis ton fond d’écran dans Mon compte." },
 ];
 
 export const shopItem = (id: string) => SHOP.find((i) => i.id === id) ?? null;

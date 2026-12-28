@@ -404,6 +404,43 @@ body::before {
 :root[data-wp-user="kop"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
 :root[data-wp-user="kop"][data-theme="dark"] { --wallpaper: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
 
+/* Le Terrain : la pelouse en perspective en plein écran (image fixe), et tout le site aux couleurs du gazon */
+:root[data-wp-user="terrain"]:not([data-theme="dark"]),
+:root[data-wp-user="terrain"][data-theme="dark"] {
+  --wp-repeat: no-repeat;
+  --wp-size: cover;
+  --wp-pos: center;
+}
+:root[data-wp-user="terrain"]:not([data-theme="dark"]) {
+  --wallpaper: url("/backgrounds/terrain-clair.svg");
+  --color-page: #dcebdf;
+  --header-bg: #eef6ef;
+  --color-surface: #f6fbf7;
+  --color-neutral-50: #eef6ef;
+  --color-neutral-100: #e3efe5;
+  --color-neutral-200: #cfe1d3;
+  --color-neutral-300: #b9d3be;
+  --hbtn-bg: #e3efe5;
+  --hbtn-hover: #d4e7d8;
+}
+:root[data-wp-user="terrain"][data-theme="dark"] {
+  --wallpaper: url("/backgrounds/terrain-sombre.svg");
+  --color-page: #131f17;
+  --header-bg: #101a13;
+  --color-surface: #1a2a1f;
+  --color-neutral-50: #1d2e22;
+  --color-neutral-100: #233629;
+  --color-neutral-200: #2d4433;
+  --color-neutral-300: #3a543f;
+  --hbtn-bg: #22342a;
+  --hbtn-hover: #2c4236;
+}
+:root[data-wp-user="terrain"]:not([data-theme="dark"]) .match-head { background-color: #e6f1e8; }
+:root[data-wp-user="terrain"]:not([data-theme="dark"]) .card { border-color: #c3d8c8; }
+:root[data-wp-user="terrain"][data-theme="dark"] .match-head { background-color: #1e3024; }
+:root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
+:root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
+
 /* Aperçu dans la boutique : moitié thème clair, moitié thème sombre */
 .wp-swatch { display: grid; grid-template-columns: 1fr 1fr; height: 7rem; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); }
 .wp-swatch > span { background-repeat: repeat; background-position: top left; }
@@ -413,6 +450,9 @@ body::before {
 .wp-swatch-kop > span { background-repeat: no-repeat; background-size: 75% auto, 50% auto; background-position: left bottom, right top; }
 .wp-swatch-kop > span:first-child { background-image: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
 .wp-swatch-kop > span:last-child { background-image: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
+.wp-swatch-terrain > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
+.wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/terrain-clair.svg"); }
+.wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
 .wp-swatch-maisons > span { background-repeat: repeat-x; background-size: auto 100%; background-position: bottom left; }
 .wp-swatch-tactique > span:first-child { background-image: var(--wp-tactique-light); }
 .wp-swatch-tactique > span:last-child { background-image: var(--wp-tactique-dark); }

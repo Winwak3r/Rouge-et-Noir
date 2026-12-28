@@ -49,8 +49,8 @@ export default async function TriskellsPage({ searchParams }: { searchParams: Pr
       <PageTabs
         initial={onglet}
         tabs={[
-          { key: "historique", label: "Historique", content: <TriskellHistory entries={ledger.entries} /> },
           { key: "boutique", label: "La Boutique", content: <TriskellShop userId={user.id} balance={ledger.balance} /> },
+          { key: "historique", label: "Historique", content: <TriskellHistory entries={ledger.entries} /> },
           {
             key: "gagner",
             label: "Comment en gagner",
