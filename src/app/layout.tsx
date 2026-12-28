@@ -9,6 +9,7 @@ import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { wallpapers } from "@/lib/wallpaper";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
 import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
+import { clubCrest } from "@/lib/club-crest";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import "./globals.css";
@@ -48,8 +49,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} data-wp-user={myWp} className={`${inter.variable} ${barlow.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-page font-sans text-neutral-900 antialiased">
-        {/* Fond d'écran animé acheté dans la boutique des Triskells (neige, crachin, confettis, fumigènes) */}
-        {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} />}
+        {/* Thème animé acheté dans la boutique des Triskells (neige, crachin, confettis, fumigènes, soir de match) */}
+        {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} logo={myWp === "anim-soir" ? await clubCrest() : null} className="anim-wp-user" />}
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}
         <div aria-hidden className="status-cap" />

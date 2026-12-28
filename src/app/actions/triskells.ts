@@ -64,9 +64,9 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
         where: { userId: user.id, status: { not: "CANCELLED" }, season: season.label },
         select: { item: true, drawYear: true },
       });
-      // Fond d'écran : acheté une seule fois, pour toujours
+      // Thème : acheté une seule fois, pour toujours
       if (item.wallpaper && (await tx.triskellPurchase.count({ where: { userId: user.id, item: item.id, status: { not: "CANCELLED" } } })) > 0) {
-        throw new BuyError("Ce fond d’écran est déjà à toi : choisis-le dans Mon compte.");
+        throw new BuyError("Ce thème est déjà à toi : choisis-le dans Mon compte.");
       }
       if (item.perSeason && mine.filter((p) => p.item === item.id).length >= item.perSeason) {
         throw new BuyError("Tu as déjà pris cet article cette saison.");
@@ -99,7 +99,7 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
       if (item.kind === "bonus" && leagueId && bonusKind) {
         await tx.bonusGrant.create({ data: { userId: user.id, leagueId, kind: bonusKind, delta: 1 } });
       }
-      // Nouveau fond d'écran : appliqué tout de suite
+      // Nouveau thème : appliqué tout de suite
       if (item.wallpaper) await tx.user.update({ where: { id: user.id }, data: { wallpaper: item.wallpaper } });
     });
   } catch (e) {
@@ -110,7 +110,7 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
   if (item.kind === "bonus") revalidatePath("/ligues");
   return {
     message: item.wallpaper
-      ? "C’est fait : ton nouveau fond d’écran est appliqué. Tu peux en changer dans Mon compte."
+      ? "C’est fait : ton nouveau thème est appliqué. Tu peux en changer dans Mon compte."
       : item.kind === "gift"
         ? "Commande enregistrée : l’équipe te recontacte pour l’envoi."
         : item.kind === "draw"
@@ -119,19 +119,19 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
   };
 }
 
-/** Fond d'écran personnel : un fond acheté, ou celui du site (valeur vide). */
+/** Thème personnel : un thème acheté, ou celui du site (valeur vide). */
 export async function setMyWallpaperAction(_: AdminState, form: FormData): Promise<AdminState> {
   const user = await requireUser();
   const key = str(form, "wallpaper");
   if (key) {
     const item = SHOP.find((i) => i.wallpaper === key);
-    if (!item) return { error: "Fond d’écran inconnu." };
+    if (!item) return { error: "Thème inconnu." };
     const owned = await prisma.triskellPurchase.count({ where: { userId: user.id, item: item.id, status: { not: "CANCELLED" } } });
-    if (!owned) return { error: "Ce fond d’écran s’achète d’abord dans la boutique des Triskells." };
+    if (!owned) return { error: "Ce thème s’achète d’abord dans la boutique des Triskells." };
   }
   await prisma.user.update({ where: { id: user.id }, data: { wallpaper: key || null } });
   revalidatePath("/", "layout");
-  return { message: key ? "Fond d’écran appliqué." : "Retour au fond d’écran du site." };
+  return { message: key ? "Thème appliqué." : "Retour au thème du site." };
 }
 
 // ─── Administration ─────────────────────────────────────────────────────────

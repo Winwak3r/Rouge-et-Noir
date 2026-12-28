@@ -23,6 +23,7 @@ import { ReferralSection } from "@/components/triskells/ReferralSection";
 import { tk } from "@/lib/triskell-rules";
 import { SHOP_WALLPAPERS } from "@/lib/triskell-shop";
 import { WallpaperPicker } from "@/components/triskells/WallpaperPicker";
+import { clubCrest } from "@/lib/club-crest";
 import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mon compte" };
@@ -39,7 +40,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } }),
     prisma.user.findUnique({ where: { id: user.id }, select: { firstName: true, lastName: true, phone: true, postalAddress: true, wallpaper: true } }),
   ]);
-  // Fonds d'écran achetés dans la boutique
+  // Thèmes achetés dans la boutique
   const ownedWp = await prisma.triskellPurchase
     .findMany({ where: { userId: user.id, status: { not: "CANCELLED" }, item: { in: SHOP_WALLPAPERS.map((w) => w.itemId) } }, select: { item: true } })
     .then((rows) => SHOP_WALLPAPERS.filter((w) => rows.some((r) => r.item === w.itemId)))
@@ -166,12 +167,12 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           },
           {
             id: "fond",
-            title: "Fond d’écran",
+            title: "Thème",
             content: (
               <div className="space-y-3">
-                <WallpaperPicker current={contact?.wallpaper ?? null} owned={ownedWp.map((w) => ({ key: w.key, name: w.name }))} />
+                <WallpaperPicker current={contact?.wallpaper ?? null} owned={ownedWp.map((w) => ({ key: w.key, name: w.name }))} logo={ownedWp.some((w) => w.key === "anim-soir") ? await clubCrest() : null} />
                 <p className="text-xs text-neutral-500">
-                  D’autres fonds d’écran t’attendent dans{" "}
+                  D’autres thèmes t’attendent dans{" "}
                   <Link href="/triskells?onglet=boutique" className="font-semibold text-rouge underline-offset-2 hover:underline">
                     la boutique des Triskells
                   </Link>

@@ -351,7 +351,7 @@ body::before {
   --wp-tactique-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' fill='none' stroke='%23c3ddc8' stroke-width='2.2' stroke-linecap='round'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3Cg transform='translate(320 0)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(0 240)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(320 240)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3C/svg%3E");
   --wp-tactique-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' fill='none' stroke='%234a5f52' stroke-width='2.2' stroke-linecap='round'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3Cg transform='translate(320 0)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(0 240)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(320 240)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#18231c, #18231c);
 }
-:root[data-wp-user]:not([data-theme="dark"]),
+:root[data-wp-user]:not([data-wp-user="anim-soir"]):not([data-theme="dark"]),
 :root[data-wp-user][data-theme="dark"] {
   --wp-repeat: repeat;
   --wp-size: auto;
@@ -423,8 +423,15 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
 /* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) se place derrière le contenu */
-:root[data-wp-user^="anim-"]:not([data-theme="dark"]),
+:root[data-wp-user^="anim-"]:not([data-wp-user="anim-soir"]):not([data-theme="dark"]),
 :root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
+/* « Soir de match » : thème sombre uniquement (en clair, le fond habituel du site reste affiché) ; nuit plus noire */
+:root[data-wp-user="anim-soir"][data-theme="dark"] { --color-page: #050505; }
+/* Aperçu d'un thème dans la boutique : le thème animé du joueur s'efface le temps de l'essai */
+:root[data-wp-preview] .anim-wp-user { display: none; }
+/* Barre d'aperçu : au-dessus du menu du bas sur téléphone */
+.theme-preview-bar { bottom: 1rem; }
+@media (max-width: 639px) { .theme-preview-bar { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }
 
 /* Aperçu dans la boutique : moitié thème clair, moitié thème sombre */
 .wp-swatch { display: grid; grid-template-columns: 1fr 1fr; height: 7rem; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); }

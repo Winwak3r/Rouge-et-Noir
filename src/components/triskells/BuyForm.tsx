@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { buyTriskellItemAction } from "@/app/actions/triskells";
 import type { AdminState } from "@/app/actions/admin";
 
@@ -13,6 +13,7 @@ export function BuyForm({
   leagues,
   treasures,
   defaultDetails,
+  onDone,
 }: {
   itemId: string;
   itemName: string;
@@ -21,9 +22,14 @@ export function BuyForm({
   leagues?: { id: string; name: string }[];
   treasures?: { kind: string; name: string }[];
   defaultDetails?: string;
+  /** Appelé une fois l'achat enregistré */
+  onDone?: () => void;
 }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<AdminState, FormData>(buyTriskellItemAction, {});
+  useEffect(() => {
+    if (state.message) onDone?.();
+  }, [state.message]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (state.message) {
     return (

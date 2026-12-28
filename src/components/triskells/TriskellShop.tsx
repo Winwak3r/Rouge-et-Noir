@@ -1,13 +1,15 @@
 import { prisma } from "@/lib/db";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 import { tk, nextDrawYear } from "@/lib/triskell-rules";
-import { SHOP, SHOP_SECTIONS, type ShopItem } from "@/lib/triskell-shop";
+import { SHOP, SHOP_SECTIONS, themeName, type ShopItem } from "@/lib/triskell-shop";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
 import { UseWallpaperButton } from "./WallpaperPicker";
 import { ShopNav } from "./ShopNav";
 import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
 import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
+import { clubCrest } from "@/lib/club-crest";
+import { ThemePreviewHost, TryThemeButton } from "./ThemePreview";
 
 const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 
@@ -34,10 +36,11 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
       select: { league: { select: { id: true, name: true } } },
     }),
     prisma.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true, phone: true, postalAddress: true, wallpaper: true } }),
-    // Achats définitifs (fonds d'écran), toutes saisons confondues
+    // Achats définitifs (thèmes), toutes saisons confondues
     prisma.triskellPurchase.findMany({ where: { userId, status: { not: "CANCELLED" } }, select: { item: true } }),
   ]);
   const ownedItems = new Set(ownedAll.map((p) => p.item));
+  const crest = await clubCrest();
   // Lieu d'envoi pré-rempli avec les coordonnées de « Mon compte »
   const defaultDetails = contact
     ? [[contact.firstName, contact.lastName].filter(Boolean).join(" "), contact.postalAddress, contact.phone].filter(Boolean).join("\n")
@@ -109,14 +112,14 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
     </span>
   );
 
-  /** Fond d'écran : grand aperçu (clair | sombre), prix en surimpression */
+  /** Thème : grand aperçu (clair | sombre), prix en surimpression ; l'achat passe par l'essai en grand */
   const wallpaperCard = (item: ShopItem) => {
     const owned = ownedItems.has(item.id);
     return (
       <article key={item.id} className="card flex flex-col gap-3 !p-3">
         <div className="relative">
           {isAnimatedWallpaper(item.wallpaper) ? (
-            <AnimatedSwatch kind={item.wallpaper} className="h-36" />
+            <AnimatedSwatch kind={item.wallpaper} logo={crest} className="h-36" />
           ) : (
             <div aria-hidden className={`wp-swatch wp-swatch-${item.wallpaper} !h-36`}>
               <span />
@@ -126,10 +129,21 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
           <span className="absolute right-2 top-2">{owned ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-xs font-bold text-white">À toi</span> : price(item.cost)}</span>
         </div>
         <div className="flex-1 px-1">
-          <h4 className="font-display text-lg font-bold uppercase leading-tight">{item.name.replace(/^Fond d’écran « (.*) »$/, "$1")}</h4>
+          <h4 className="font-display text-lg font-bold uppercase leading-tight">{themeName(item.name)}</h4>
           <p className="mt-1 line-clamp-3 text-sm text-neutral-600">{item.description}</p>
         </div>
-        {action(item)}
+        {owned || blocker(item) ? (
+          action(item)
+        ) : (
+          <TryThemeButton
+            itemId={item.id}
+            wallpaper={item.wallpaper!}
+            name={themeName(item.name)}
+            cost={tk(item.cost)}
+            missing={item.cost > balance ? tk(item.cost - balance) : null}
+            logo={crest}
+          />
+        )}
       </article>
     );
   };
@@ -179,10 +193,12 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
         <ShopNav sections={SHOP_SECTIONS.map((sec) => ({ id: `rayon-${sec.kind}`, title: sec.title }))} />
       </div>
 
-      {/* Fonds d'écran : grande grille d'aperçus */}
+      {/* Thèmes : grande grille d'aperçus, essai en grand avant l'achat */}
       <section id="rayon-cosmetic" aria-label={section("cosmetic").title} className="space-y-3">
         {head(section("cosmetic"))}
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{itemsOf("cosmetic").map(wallpaperCard)}</div>
+        <ThemePreviewHost>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{itemsOf("cosmetic").map(wallpaperCard)}</div>
+        </ThemePreviewHost>
       </section>
 
       {/* Bonus et tirage de Noël, côte à côte sur ordinateur */}

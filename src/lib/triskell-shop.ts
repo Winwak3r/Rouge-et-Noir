@@ -16,7 +16,7 @@ export interface ShopItem {
   stock?: number;
   /** false : affiché « Bientôt disponible » */
   available: boolean;
-  /** Fond d'écran personnel : acheté une fois, gardé pour toujours (clé utilisée par le CSS : data-wp-user) */
+  /** Thème personnel : acheté une fois, gardé pour toujours (clé utilisée par le CSS : data-wp-user) */
   wallpaper?: string;
 }
 
@@ -74,7 +74,7 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-kop",
     kind: "cosmetic",
-    name: "Fond d’écran « Le Kop »",
+    name: "Thème « Le Kop »",
     description: "Une trame de points rouges qui gronde depuis les coins de l’écran, comme une tribune en fusion. Blanc en thème clair, noir en thème sombre.",
     cost: 50,
     emoji: "🔴",
@@ -85,7 +85,7 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-terrain",
     kind: "cosmetic",
-    name: "Fond d’écran « Le Terrain »",
+    name: "Thème « Le Terrain »",
     description: "La pelouse vue des tribunes : bandes de tonte, ligne médiane et rond central. Tout le site prend la couleur du gazon.",
     cost: 50,
     emoji: "🏟️",
@@ -95,7 +95,7 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-anim-neige",
     kind: "cosmetic",
-    name: "Fond d’écran « Neige de Noël »",
+    name: "Thème « Neige de Noël »",
     description: "Animé. Les flocons tombent et forment un tas en bas de l’écran, qui fond puis se reforme.",
     cost: 75,
     emoji: "❄️",
@@ -105,7 +105,7 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-anim-crachin",
     kind: "cosmetic",
-    name: "Fond d’écran « Crachin breton »",
+    name: "Thème « Crachin breton »",
     description: "Animé. Une pluie fine en biais et des ronds dans les flaques en bas de l’écran.",
     cost: 75,
     emoji: "🌧️",
@@ -115,7 +115,7 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-anim-confettis",
     kind: "cosmetic",
-    name: "Fond d’écran « Confettis de victoire »",
+    name: "Thème « Confettis de victoire »",
     description: "Animé. Une pluie de confettis rouges et noirs qui tournoient.",
     cost: 75,
     emoji: "🎉",
@@ -125,8 +125,8 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-anim-fumis",
     kind: "cosmetic",
-    name: "Fond d’écran « Fumigènes »",
-    description: "Animé. Des nuages rouges qui montent doucement depuis le bas de l’écran, ambiance tribune.",
+    name: "Thème « Fumigènes »",
+    description: "Animé. Deux torches allumées dans les coins du bas : flamme qui crépite, étincelles et épaisse fumée rouge qui monte en volutes et dérive avec le vent.",
     cost: 75,
     emoji: "🔥",
     available: true,
@@ -135,12 +135,22 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-tactique",
     kind: "cosmetic",
-    name: "Fond d’écran « Tableau tactique »",
+    name: "Thème « Tableau tactique »",
     description: "Croix, ronds et flèches du tableau du coach : en vert sur fond clair, à la craie sur fond vert très foncé en thème sombre.",
     cost: 50,
     emoji: "📋",
     available: true,
     wallpaper: "tactique",
+  },
+  {
+    id: "fond-anim-soir",
+    kind: "cosmetic",
+    name: "Thème « Soir de match »",
+    description: "Animé, thème sombre uniquement. Projecteurs du stade, faisceaux qui balayent la pelouse et drapeaux bretons au vent autour de la bannière du club.",
+    cost: 75,
+    emoji: "🏟️",
+    available: true,
+    wallpaper: "anim-soir",
   },
 
 
@@ -149,7 +159,7 @@ export const SHOP: ShopItem[] = [
 
 // Ordre d'affichage de la boutique
 export const SHOP_SECTIONS: { kind: ShopKind; title: string; intro: string }[] = [
-  { kind: "cosmetic", title: "Fonds d’écran", intro: "Achetés une fois, à toi pour toujours. Change de fond quand tu veux dans Mon compte." },
+  { kind: "cosmetic", title: "Thèmes", intro: "Essaie-les avant d’acheter. Achetés une fois, à toi pour toujours. Change de thème quand tu veux dans Mon compte." },
   { kind: "bonus", title: "Bonus dans le jeu", intro: "Appliqués tout de suite." },
   { kind: "draw", title: "Le tirage de Noël", intro: "Une chance par joueur." },
   { kind: "gift", title: "Cadeaux", intro: "Stock limité chaque saison, un seul cadeau par joueur et par saison. Envoi en point de retrait ou remise en main propre à Rennes." },
@@ -157,5 +167,8 @@ export const SHOP_SECTIONS: { kind: ShopKind; title: string; intro: string }[] =
 
 export const shopItem = (id: string) => SHOP.find((i) => i.id === id) ?? null;
 
-/** Fonds d'écran personnels vendus dans la boutique. */
-export const SHOP_WALLPAPERS = SHOP.filter((i) => i.wallpaper).map((i) => ({ itemId: i.id, key: i.wallpaper as string, name: i.name.replace(/^Fond d’écran « (.*) »$/, "$1") }));
+/** « Thème « X » » → « X » */
+export const themeName = (name: string) => name.replace(/^Thème « (.*) »$/, "$1");
+
+/** Thèmes personnels vendus dans la boutique. */
+export const SHOP_WALLPAPERS = SHOP.filter((i) => i.wallpaper).map((i) => ({ itemId: i.id, key: i.wallpaper as string, name: i.name.replace(/^Thème « (.*) »$/, "$1") }));
