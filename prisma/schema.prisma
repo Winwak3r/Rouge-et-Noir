@@ -711,3 +711,11 @@ model TriskellGrant {
 
   @@index([userId])
 }
+
+// Image d'un lot du bandeau « Les récompenses de la saison » du Général R&N (1, 2 ou 3), déposée par l'administrateur.
+model GeneralRewardImage {
+  slot      String   @id
+  data      Bytes
+  type      String
+  updatedAt DateTime @updatedAt
+}

@@ -3,6 +3,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { GeneralRewardsBanner } from "@/components/GeneralRewardsBanner";
 import { saveGeneralRewardsAction } from "@/app/actions/admin";
 import { generalRewards } from "@/lib/general-rewards";
+import { GeneralRewardImageUpload } from "@/components/GeneralRewardImageUpload";
 
 export default async function GeneralRewardsAdminPage() {
   const r = await generalRewards();
@@ -12,7 +13,7 @@ export default async function GeneralRewardsAdminPage() {
         <PageTitle className="page-title">Récompenses</PageTitle>
         <p className="mt-1 text-sm text-neutral-600">
           Bandeau du Général R&amp;N dans « Mes Ligues » : les lots de la saison et les commerces participants. Une place sans
-          lot n’est pas affichée ; un bouton n’apparaît que si un lien est saisi.
+          lot n’est pas affichée ; un bouton n’apparaît que si un lien est saisi. Une image déposée est enregistrée tout de suite.
         </p>
       </div>
       <section className="space-y-2">
@@ -39,8 +40,8 @@ export default async function GeneralRewardsAdminPage() {
                 <input name={`title${i}`} defaultValue={p.title} maxLength={80} className="input" placeholder="Un maillot du Stade Rennais" />
               </label>
               <label className="block text-sm">
-                <span className="label">Illustration (émoji ou adresse d’une image)</span>
-                <input name={`picture${i}`} defaultValue={p.picture} maxLength={300} className="input" placeholder="👕 ou https://…/photo.png" />
+                <span className="label">Illustration (émoji, adresse d’une image, ou image déposée ci-dessous)</span>
+                <input id={`picture${i}`} name={`picture${i}`} defaultValue={p.picture} maxLength={300} className="input" placeholder="👕 ou https://…/photo.png" />
               </label>
               <label className="block text-sm">
                 <span className="label">Texte du bouton</span>
@@ -51,6 +52,7 @@ export default async function GeneralRewardsAdminPage() {
                 <input name={`url${i}`} defaultValue={p.url} maxLength={300} className="input" placeholder="https://…" />
               </label>
             </div>
+            <GeneralRewardImageUpload slot={String(i + 1)} current={p.picture} inputId={`picture${i}`} />
           </fieldset>
         ))}
       </ActionForm>

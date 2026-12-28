@@ -73,3 +73,7 @@ export function safeUrl(input: string): string | null {
 
 /** L'illustration est-elle une image (et non un émoji) ? */
 export const isPictureUrl = (p: string) => /^(https:\/\/|\/)/.test(p);
+
+/** Adresse d'une image déposée pour un lot (la date dans l'adresse permet une mise en cache longue) */
+export const generalRewardImageSrc = (slot: string, at: number) => `/api/general-reward-image/${slot}?v=${at}`;
+export const isUploadedPicture = (p: string) => p.startsWith("/api/general-reward-image/");
