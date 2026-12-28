@@ -284,21 +284,23 @@ function fumis(): Scene {
   };
 }
 
+/** « Soir de match » : la scène a besoin du haut libre (sous l'en-tête) et de la densité de pixels */
+function soir(logo?: string | null): Scene {
+  const s = soirDeMatch(logo ?? undefined);
+  return { reset: s.reset, step: (c: Ctx) => s.step({ ...c, top: c.top ?? 0, dpr: c.dpr ?? 1 }) };
+}
+
 const SCENES: Record<AnimKey, () => Scene> = {
   "anim-neige": neige,
   "anim-crachin": crachin,
   "anim-confettis": confettis,
   "anim-fumis": fumis,
-  "anim-soir": () => soirDeMatch(),
+  "anim-soir": () => soir(),
 };
 
 /** Scène d'un thème animé ; « Soir de match » reçoit l'écusson du club pour la bannière centrale. */
 function makeScene(kind: AnimKey, logo?: string | null): Scene {
-  if (kind === "anim-soir") {
-    const s = soirDeMatch(logo ?? undefined);
-    return { reset: s.reset, step: (c) => s.step({ ...c, top: c.top ?? 0, dpr: c.dpr ?? 1 }) };
-  }
-  return SCENES[kind]();
+  return kind === "anim-soir" ? soir(logo) : SCENES[kind]();
 }
 
 
