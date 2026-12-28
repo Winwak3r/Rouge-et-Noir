@@ -75,6 +75,16 @@ describe("Triskells", () => {
     expect(l.entries.length).toBe(2);
   });
 
+  it("crédit de l'équipe : dans l'historique, hors plafond", () => {
+    const l = buildLedger({
+      ...base,
+      results: matches("s2", "2026-08-10", ["WRONG"]),
+      grants: [{ amount: 5000, label: "Crédit Beta-test", createdAt: new Date("2026-12-28") }],
+    });
+    expect(l.balance).toBe(TK.predicted + 5000);
+    expect(l.entries.some((e) => e.title === "Crédit Beta-test" && e.amount === 5000)).toBe(true);
+  });
+
   it("plafonne le solde", () => {
     const l = buildLedger({ ...base, results: [], referrals: Array.from({ length: 200 }, (_, i) => ({ pseudo: `f${i}`, thirdAt: new Date(2026, 8, 1 + i) })) });
     expect(l.balance).toBe(TK.cap);

@@ -66,6 +66,8 @@ export interface TkInput {
   purchases: TkPurchase[];
   /** Jours de visite du site (« AAAA-MM-JJ », heure de Paris) */
   visits?: string[];
+  /** Crédits ou retraits faits par un administrateur (non soumis au plafond) */
+  grants?: { amount: number; label: string; createdAt: Date }[];
 }
 
 export interface TkEntry {
@@ -74,7 +76,7 @@ export interface TkEntry {
   title: string;
   detail?: string;
   seasonLabel: string | null;
-  kind: "match" | "streak" | "season" | "referral" | "visit" | "purchase";
+  kind: "match" | "streak" | "season" | "referral" | "visit" | "grant" | "purchase";
   capped?: boolean;
   pending?: boolean; // cadeau en attente d'envoi
   balance: number; // solde après l'opération
@@ -233,6 +235,17 @@ export function buildLedger(input: TkInput): TkLedger {
     });
   }
 
+  for (const g of input.grants ?? []) {
+    raw.push({
+      at: g.createdAt,
+      amount: g.amount,
+      title: g.label,
+      detail: g.amount >= 0 ? "Crédit de l’équipe Rouge & Noir" : "Retrait par l’équipe Rouge & Noir",
+      seasonLabel: seasonOf(g.createdAt),
+      kind: "grant",
+    });
+  }
+
   for (const p of input.purchases) {
     if (p.status === "CANCELLED") continue;
     raw.push({
@@ -256,7 +269,7 @@ export function buildLedger(input: TkInput): TkLedger {
   for (const e of raw) {
     let amount = e.amount;
     let capped = false;
-    if (amount > 0 && balance + amount > TK.cap) {
+    if (amount > 0 && e.kind !== "grant" && balance + amount > TK.cap) {
       amount = Math.max(0, TK.cap - balance);
       capped = true;
     }

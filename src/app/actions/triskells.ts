@@ -211,3 +211,21 @@ export async function runChristmasDrawAction(_: AdminState, form: FormData): Pro
   refresh();
   return { message: `Gagnant : ${w.user.pseudo} (${tickets.length} tickets).` };
 }
+
+/** Crédit (ou retrait, montant négatif) de Triskells par un administrateur, avec son libellé dans l'historique. */
+export async function grantTriskellsAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const userId = str(form, "userId");
+  const amount = Number(str(form, "amount"));
+  const label = str(form, "label").slice(0, 80);
+  if (!Number.isInteger(amount) || amount === 0 || Math.abs(amount) > 100000) return { error: "Montant invalide (nombre entier, ± 100 000 au plus)." };
+  if (label.length < 3) return { error: "Indique un libellé pour l’historique du joueur." };
+  const user = await prisma.user.findUnique({ where: { id: userId }, select: { pseudo: true } });
+  if (!user) return { error: "Joueur introuvable." };
+  const g = await prisma.triskellGrant.create({ data: { userId, amount, label, adminId: admin.id } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: "GRANT_TRISKELLS", entity: "TriskellGrant", entityId: g.id, before: Prisma.JsonNull, after: { userId, amount, label } },
+  });
+  refresh();
+  return { message: `${amount > 0 ? "+" : "−"}${tk(Math.abs(amount))} pour ${user.pseudo} (« ${label} »).` };
+}

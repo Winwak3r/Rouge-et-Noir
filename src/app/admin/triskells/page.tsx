@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { handleTriskellOrderAction, runChristmasDrawAction, type DrawResult } from "@/app/actions/triskells";
+import { grantTriskellsAction, handleTriskellOrderAction, runChristmasDrawAction, type DrawResult } from "@/app/actions/triskells";
 import { ActionForm } from "@/components/ActionForm";
 import { PageTitle } from "@/components/PageTitle";
 import { TriskellIcon } from "@/components/TriskellIcon";
@@ -58,6 +58,37 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
           </div>
         ))}
       </div>
+
+      {/* Créditer (ou débiter) un joueur, avec un libellé visible dans son historique */}
+      <section className="card space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Créditer un joueur</h2>
+        <ActionForm action={grantTriskellsAction} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_8rem_minmax(0,1fr)] sm:items-end" submits={[{ label: "Créditer", confirm: "Enregistrer ce mouvement de Triskells ?" }]}>
+          <label className="block text-sm">
+            <span className="label">Joueur</span>
+            <select name="userId" className="input" required defaultValue="">
+              <option value="" disabled>
+                Choisir…
+              </option>
+              {[...rows]
+                .sort((a, b) => a.user.pseudo.localeCompare(b.user.pseudo))
+                .map(({ user }) => (
+                  <option key={user.id} value={user.id}>
+                    {user.pseudo}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="block text-sm">
+            <span className="label">Montant (Tk)</span>
+            <input name="amount" type="number" step="1" required className="input" placeholder="500 ou -100" />
+          </label>
+          <label className="block text-sm">
+            <span className="label">Libellé dans l’historique</span>
+            <input name="label" required maxLength={80} defaultValue="Crédit Beta-test" className="input" />
+          </label>
+        </ActionForm>
+        <p className="text-xs text-neutral-500">Un montant négatif retire des Triskells. Les crédits ne sont pas limités par le plafond de 5 000 Tk.</p>
+      </section>
 
       {/* Cadeaux à envoyer */}
       <section className="card space-y-3">

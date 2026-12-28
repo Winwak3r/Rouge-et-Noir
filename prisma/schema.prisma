@@ -108,6 +108,7 @@ model User {
   referrals     User[]   @relation("Referral")
   triskellPurchases TriskellPurchase[]
   triskellVisits    TriskellVisit[]
+  triskellGrants    TriskellGrant[]
 }
 
 // ─── Ligues : groupes de joueurs qui jouent entre eux ───────────────────────
@@ -695,4 +696,18 @@ model TriskellVisit {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([userId, day])
+}
+
+// Crédits (ou retraits) de Triskells faits par un administrateur, avec leur libellé dans l'historique
+model TriskellGrant {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int // positif : crédit, négatif : retrait
+  label     String // « Crédit Beta-test »…
+  adminId   String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
