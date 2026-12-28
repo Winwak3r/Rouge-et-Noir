@@ -7,7 +7,7 @@ import { BonusIcon } from "@/components/BonusIcon";
 import { CompetitionBadge } from "@/components/CompetitionBadge";
 import { InviteBox } from "@/components/LeagueAdminForms";
 import { LeagueAvatar } from "@/components/LeagueAvatar";
-import { CreateLeagueForm, JoinLeagueForm, LeaveLeagueForm } from "@/components/LeagueForms";
+import { CreateLeagueForm, JoinLeagueForm } from "@/components/LeagueForms";
 import { LeagueHub, type LeaguePanel } from "@/components/LeagueHub";
 import { InvitePopup } from "@/components/InvitePopup";
 import { PageTitle } from "@/components/PageTitle";
@@ -103,7 +103,9 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
                   <button className="btn-secondary px-2.5 py-1 text-xs">Définir par défaut</button>
                 </form>
               )}
-              <LeaveLeagueForm leagueId={l.id} name={l.name} />
+              <Link href={`/ligues/quitter?id=${l.id}`} className="btn-secondary px-3 py-1 text-xs text-red-700">
+                Quitter
+              </Link>
             </div>
           </div>
             {stock && (

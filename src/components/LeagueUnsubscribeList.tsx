@@ -20,14 +20,16 @@ export interface UnsubscribeRow {
 }
 
 /** Une ligue : détails, classement et « Se désinscrire » avec avertissement puis confirmation. */
-function Row({ row }: { row: UnsubscribeRow }) {
+function Row({ row, open, afterLeave }: { row: UnsubscribeRow; open?: boolean; afterLeave?: string }) {
   const router = useRouter();
-  const [asking, setAsking] = useState(false);
+  const [asking, setAsking] = useState(Boolean(open));
   const [state, action, pending] = useActionState<LeagueState, FormData>(leaveLeagueAction, {});
-  // Désinscription réussie : la page se recharge et affiche l'inscription à une ligue
+  // Désinscription réussie : retour à Mes Ligues (bouton « Quitter »), ou la page se recharge et affiche l'inscription à une ligue
   useEffect(() => {
-    if (state.success) router.refresh();
-  }, [state.success, router]);
+    if (!state.success) return;
+    if (afterLeave) router.push(afterLeave);
+    else router.refresh();
+  }, [state.success, afterLeave, router]);
   const last = row.members <= 1;
 
   return (
@@ -83,9 +85,15 @@ function Row({ row }: { row: UnsubscribeRow }) {
             <button type="submit" disabled={pending || (row.soleAdmin && !last)} className="btn-primary px-5 py-2.5">
               {pending ? "Désinscription…" : "Confirmer la désinscription ?"}
             </button>
-            <button type="button" onClick={() => setAsking(false)} className="btn-secondary px-4">
-              Annuler
-            </button>
+            {afterLeave ? (
+              <Link href={afterLeave} className="btn-secondary px-4">
+                Annuler
+              </Link>
+            ) : (
+              <button type="button" onClick={() => setAsking(false)} className="btn-secondary px-4">
+                Annuler
+              </button>
+            )}
           </div>
           {state.error && (
             <p role="alert" className="font-semibold text-red-700">
@@ -98,12 +106,12 @@ function Row({ row }: { row: UnsubscribeRow }) {
   );
 }
 
-/** Ligues du joueur quand il a atteint le maximum : de quoi se désinscrire de l'une d'elles. */
-export function LeagueUnsubscribeList({ rows }: { rows: UnsubscribeRow[] }) {
+/** Ligues du joueur (maximum atteint, ou bouton « Quitter » de Mes Ligues) : de quoi se désinscrire. */
+export function LeagueUnsubscribeList({ rows, open, afterLeave }: { rows: UnsubscribeRow[]; open?: boolean; afterLeave?: string }) {
   return (
     <ul className="space-y-3">
       {rows.map((r) => (
-        <Row key={r.leagueId} row={r} />
+        <Row key={r.leagueId} row={r} open={open} afterLeave={afterLeave} />
       ))}
     </ul>
   );
