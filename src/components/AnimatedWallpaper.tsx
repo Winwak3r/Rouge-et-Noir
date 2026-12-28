@@ -150,17 +150,17 @@ function fumis(): Scene {
             y: ground + 10,
             r: rnd(22, 42),
             v: rnd(0.5, 1.1),
-            a: dark ? 0.09 : 0.06,
+            a: dark ? 0.16 : 0.11,
             dx: left ? rnd(0.05, 0.35) : -rnd(0.05, 0.35),
           });
         }
       }
-      x.fillStyle = dark ? "#a3001a" : "#e1001a";
+      x.fillStyle = dark ? "#c4001f" : "#e1001a";
       puffs = puffs.filter((p) => {
         p.y -= p.v;
         p.x += p.dx;
         p.r += 0.12;
-        p.a -= dark ? 0.00009 : 0.00006; // s'estompe lentement : la fumée monte jusqu'aux deux tiers de l'écran
+        p.a -= dark ? 0.00016 : 0.00011; // s'estompe lentement : la fumée monte jusqu'aux deux tiers de l'écran
         x.globalAlpha = Math.max(0, p.a);
         x.beginPath();
         x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
