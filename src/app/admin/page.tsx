@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { syncNowAction } from "@/app/actions/admin";
+import { syncNowAction, updateInstagramAction } from "@/app/actions/admin";
+import { instagramUrl } from "@/lib/social";
 import { ActionForm } from "@/components/ActionForm";
 import { prisma } from "@/lib/db";
 import { formatStamp } from "@/lib/dates";
@@ -19,6 +20,8 @@ export default async function AdminHome() {
     prisma.syncLog.findMany({ orderBy: { startedAt: "desc" }, take: 10 }),
     prisma.adminAuditLog.findMany({ orderBy: { createdAt: "desc" }, take: 10, include: { admin: { select: { pseudo: true } } } }),
   ]);
+
+  const instagram = await instagramUrl();
 
   return (
     <div className="space-y-10">
@@ -50,6 +53,22 @@ export default async function AdminHome() {
             ];
           })}
         />
+      </section>
+
+      <section className="space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Instagram (pied de page)</h2>
+        <p className="text-sm text-neutral-600">
+          Lien de l’icône « Suivez-nous ! » en bas de chaque page. Laisse vide pour masquer l’icône.
+        </p>
+        <ActionForm action={updateInstagramAction} className="flex max-w-xl flex-wrap items-center gap-2" submits={[{ label: "Enregistrer" }]}>
+          <input
+            name="instagram"
+            defaultValue={instagram ?? ""}
+            placeholder="https://www.instagram.com/rougeetnoir ou @rougeetnoir"
+            aria-label="Lien Instagram"
+            className="input min-w-0 flex-1"
+          />
+        </ActionForm>
       </section>
 
       <section className="space-y-3">

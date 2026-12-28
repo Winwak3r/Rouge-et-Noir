@@ -158,7 +158,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             ),
           },
           { id: "email", title: "Adresse e-mail", content: <ChangeEmailForm current={user.email} /> },
-          { id: "password", title: "Changer de mot de passe", content: <ChangePasswordForm /> },
+          { id: "password", title: "Mot de passe", content: <ChangePasswordForm /> },
         ]}
       />
     </div>

@@ -155,7 +155,10 @@ export function RegisterForm({ needsCode, parrain }: { needsCode: boolean; parra
         <legend className="px-1 text-sm font-semibold">Pour te contacter si tu gagnes un cadeau (facultatif)</legend>
         <p className="text-xs text-neutral-500">
           Utilisés uniquement pour te prévenir et t’envoyer un lot remporté (boutique des Triskells, tirage de Noël, récompense de
-          ligue). Seuls les administrateurs du site les voient. Modifiables à tout moment dans « Mon compte ».
+          ligue). Seuls les administrateurs du site les voient. Modifiables à tout moment dans « Mon compte ».{" "}
+          <a href="/mentions-legales#donnees-personnelles" className="underline underline-offset-2">
+            Données personnelles
+          </a>
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field name="firstName" label="Prénom" autoComplete="given-name" required={false} />

@@ -35,6 +35,13 @@ export async function OfficialStandings() {
     for (const d of [l1, uel]) {
       if ("rows" in d) for (const r of d.rows) r.logo = clubLogo({ name: r.name, ...byId.get(r.teamId) }, "generic");
     }
+    // Classements des buteurs : écusson du club de chaque buteur
+    for (const d of [l1Scorers, uelScorers]) {
+      if (!("rows" in d)) continue;
+      for (const r of d.rows) {
+        r.teamLogo = r.teamName ? clubLogo({ name: r.teamName, ...(r.teamId !== null ? byId.get(r.teamId) : undefined) }, "generic") : null;
+      }
+    }
   }
 
   return (

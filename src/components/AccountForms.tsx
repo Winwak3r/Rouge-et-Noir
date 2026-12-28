@@ -88,7 +88,10 @@ export function ContactForm({
       <p className="text-neutral-600">
         Facultatif. Ces informations servent uniquement à te contacter et à t’envoyer un cadeau remporté (boutique des
         Triskells, tirage de Noël, récompense de ligue). Seuls les administrateurs du site les voient. Laisse un champ vide
-        pour l’effacer.
+        pour l’effacer.{" "}
+        <a href="/mentions-legales#donnees-personnelles" className="underline underline-offset-2">
+          Données personnelles
+        </a>
       </p>
       <div className="grid gap-3 sm:grid-cols-2">
         {field("firstName", "Prénom", firstName, "text", "given-name")}

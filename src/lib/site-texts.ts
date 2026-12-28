@@ -170,6 +170,29 @@ export const SITE_TEXTS = {
       },
     },
   },
+  "info.donnees": {
+    name: "Mentions légales · Données personnelles",
+    fields: {
+      title: { label: "Titre", default: "Données personnelles", inline: true },
+      body: {
+        label: "Texte",
+        default: [
+          "Rouge & Noir traite des données personnelles dans le respect du **Règlement général sur la protection des données** (RGPD, règlement (UE) 2016/679) et de la **loi Informatique et Libertés** n° 78-17 du 6 janvier 1978 modifiée.",
+          "**Responsable du traitement** : l’éditeur du site Rouge & Noir, joignable depuis la page Contact.",
+          "**Données collectées**",
+          "- Compte : pseudo, adresse e-mail, mot de passe (enregistré chiffré, jamais lisible), photo de profil facultative.\n" +
+            "- Jeu : pronostics, points, classements, ligues, Triskells et achats dans la boutique.\n" +
+            "- Coordonnées facultatives : prénom, nom, téléphone et adresse postale, demandés uniquement pour te contacter et t’envoyer un lot remporté.\n" +
+            "- Technique : cookies nécessaires au fonctionnement (connexion, thème, invitation à une ligue) et abonnements aux notifications que tu actives.",
+          "**Pourquoi** : faire fonctionner le jeu et ton compte (exécution du service), t’envoyer les e-mails utiles (confirmation d’adresse, rappels si tu les actives), te prévenir et te remettre un lot gagné (avec ton accord, en remplissant ces champs).",
+          "**Qui y a accès** : les administrateurs du site uniquement. Les autres joueurs ne voient que ton pseudo, ta photo, tes pronostics après le coup d’envoi et tes résultats. Aucune donnée n’est vendue ni utilisée pour de la publicité. Prestataires techniques : Vercel (hébergement), Neon (base de données) et Resend (envoi des e-mails), avec les garanties prévues par le RGPD.",
+          "**Durée de conservation** : tant que ton compte existe. Les coordonnées facultatives peuvent être effacées à tout moment dans « Mon compte › Mes coordonnées » ; l’adresse indiquée pour un cadeau est effacée après son envoi.",
+          "**Tes droits** : accès, rectification, effacement, limitation, opposition et portabilité de tes données (articles 15 à 21 du RGPD). Pour les exercer ou supprimer ton compte, écris-nous depuis la page Contact. Si tu estimes que tes droits ne sont pas respectés, tu peux adresser une réclamation à la CNIL (cnil.fr).",
+          "**Cookies** : le site n’utilise que des cookies indispensables à son fonctionnement, sans mesure d’audience ni publicité ; ils ne demandent donc pas de consentement.",
+        ].join("\n\n"),
+      },
+    },
+  },
   "info.contact": {
     name: "Contact",
     fields: {

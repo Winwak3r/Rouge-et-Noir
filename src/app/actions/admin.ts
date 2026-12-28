@@ -619,3 +619,30 @@ export async function stopLiveSimulationAction(): Promise<void> {
   revalidatePath("/");
   revalidatePath("/admin/simulation");
 }
+
+/** Lien Instagram du pied de page (vide : l'icône disparaît). */
+export async function updateInstagramAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { INSTAGRAM_SETTING, normalizeInstagram } = await import("@/lib/social");
+  const raw = typeof form.get("instagram") === "string" ? (form.get("instagram") as string) : "";
+  const url = normalizeInstagram(raw);
+  if (url === "invalid") return { error: "Adresse Instagram invalide (ex. https://www.instagram.com/rougeetnoir ou @rougeetnoir)." };
+  const before = await prisma.appSetting.findUnique({ where: { key: INSTAGRAM_SETTING } });
+  if (url) {
+    await prisma.appSetting.upsert({ where: { key: INSTAGRAM_SETTING }, create: { key: INSTAGRAM_SETTING, value: url }, update: { value: url } });
+  } else {
+    await prisma.appSetting.deleteMany({ where: { key: INSTAGRAM_SETTING } });
+  }
+  await prisma.adminAuditLog.create({
+    data: {
+      adminId: admin.id,
+      action: "UPDATE_INSTAGRAM",
+      entity: "AppSetting",
+      entityId: INSTAGRAM_SETTING,
+      before: before ? (before.value as Prisma.InputJsonValue) : Prisma.JsonNull,
+      after: url ?? Prisma.JsonNull,
+    },
+  });
+  revalidatePath("/", "layout");
+  return { message: url ? "Lien Instagram enregistré." : "Lien Instagram retiré du pied de page." };
+}
