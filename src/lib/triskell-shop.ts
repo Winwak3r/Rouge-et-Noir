@@ -25,7 +25,7 @@ export const SHOP: ShopItem[] = [
     id: "tresor",
     kind: "bonus",
     name: "Trésor du Terroir supplémentaire",
-    description: "Le trésor de ton choix, ajouté tout de suite à ton stock dans la ligue de ton choix.",
+    description: "Le trésor de ton choix, ajouté tout de suite dans la ligue de ton choix.",
     cost: 360,
     emoji: "🏺",
     perSeason: 1,
@@ -35,7 +35,7 @@ export const SHOP: ShopItem[] = [
     id: "tirage-noel",
     kind: "draw",
     name: "Une chance au tirage de Noël",
-    description: "Tirage au sort vers le 21 décembre parmi les joueurs qui ont leur ticket. Lot offert par un partenaire, annoncé avant le tirage.",
+    description: "Un lot offert par un partenaire, annoncé avant le tirage.",
     cost: 150,
     emoji: "🎄",
     available: true,
@@ -70,16 +70,7 @@ export const SHOP: ShopItem[] = [
     stock: 1,
     available: true,
   },
-  {
-    id: "fond-maisons",
-    kind: "cosmetic",
-    name: "Fond d’écran « Les maisons à pans de bois »",
-    description: "Les façades à colombages du vieux Rennes, accolées et un peu de travers. En thème clair et sombre.",
-    cost: 50,
-    emoji: "🏘️",
-    available: true,
-    wallpaper: "maisons",
-  },
+
   {
     id: "fond-kop",
     kind: "cosmetic",
@@ -111,16 +102,7 @@ export const SHOP: ShopItem[] = [
     available: true,
     wallpaper: "tactique",
   },
-  {
-    id: "fond-menhirs",
-    kind: "cosmetic",
-    name: "Fond d’écran « Les Menhirs »",
-    description: "Les alignements de Carnac, en motif discret. En thème clair et sombre.",
-    cost: 50,
-    emoji: "🗿",
-    available: true,
-    wallpaper: "menhirs",
-  },
+
 
 
 ];
@@ -129,7 +111,7 @@ export const SHOP: ShopItem[] = [
 export const SHOP_SECTIONS: { kind: ShopKind; title: string; intro: string }[] = [
   { kind: "cosmetic", title: "Fonds d’écran", intro: "Achetés une fois, à toi pour toujours. Change de fond quand tu veux dans Mon compte." },
   { kind: "bonus", title: "Bonus dans le jeu", intro: "Appliqués tout de suite." },
-  { kind: "draw", title: "Le tirage de Noël", intro: "Une seule chance par joueur et par tirage." },
+  { kind: "draw", title: "Le tirage de Noël", intro: "Une chance par joueur." },
   { kind: "gift", title: "Cadeaux", intro: "Stock limité chaque saison, un seul cadeau par joueur et par saison. Envoi en point de retrait ou remise en main propre à Rennes." },
 ];
 

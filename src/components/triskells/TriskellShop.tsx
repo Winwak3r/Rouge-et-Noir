@@ -5,6 +5,7 @@ import { SHOP, SHOP_SECTIONS, type ShopItem } from "@/lib/triskell-shop";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
 import { UseWallpaperButton } from "./WallpaperPicker";
+import { ShopNav } from "./ShopNav";
 
 const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 
@@ -131,7 +132,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
   const itemCard = (item: ShopItem) => {
     const left = item.stock !== undefined ? item.stock - (takenBy.get(item.id) ?? 0) : null;
     return (
-      <article key={item.id} className="card flex flex-col gap-3 !p-4">
+      <article key={item.id} className="card flex h-full flex-col gap-3 !p-4">
         <div className="flex items-center gap-3">
           <span aria-hidden className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-neutral-100 text-4xl">
             {item.emoji}
@@ -156,7 +157,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
   const head = (sec: (typeof SHOP_SECTIONS)[number]) => (
     <div>
       <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-rouge">{sec.title}</h3>
-      <p className="text-sm text-neutral-600">{sec.kind === "draw" ? `Tirage au sort vers le 21 décembre ${drawYear}. ${sec.intro}` : sec.intro}</p>
+      <p className="text-sm text-neutral-600">{sec.kind === "draw" ? `Le 21 décembre ${drawYear}. ${sec.intro}` : sec.intro}</p>
     </div>
   );
   const section = (kind: ShopItem["kind"]) => SHOP_SECTIONS.find((x) => x.kind === kind)!;
@@ -169,17 +170,11 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
           <TriskellIcon size={24} />
           Ton solde : <strong className="text-base tabular-nums">{tk(balance)}</strong>
         </p>
-        <nav aria-label="Rayons de la boutique" className="flex flex-wrap gap-2 text-sm">
-          {SHOP_SECTIONS.map((sec) => (
-            <a key={sec.kind} href={`#rayon-${sec.kind}`} className="rounded-full bg-surface px-3 py-1 font-semibold ring-1 ring-neutral-200 hover:text-rouge hover:ring-rouge">
-              {sec.title}
-            </a>
-          ))}
-        </nav>
+        <ShopNav sections={SHOP_SECTIONS.map((sec) => ({ id: `rayon-${sec.kind}`, title: sec.title }))} />
       </div>
 
       {/* Fonds d'écran : grande grille d'aperçus */}
-      <section id="rayon-cosmetic" aria-label={section("cosmetic").title} className="scroll-mt-24 space-y-3">
+      <section id="rayon-cosmetic" aria-label={section("cosmetic").title} className="space-y-3">
         {head(section("cosmetic"))}
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">{itemsOf("cosmetic").map(wallpaperCard)}</div>
       </section>
@@ -187,15 +182,15 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
       {/* Bonus et tirage de Noël, côte à côte sur ordinateur */}
       <div className="grid gap-10 lg:grid-cols-2 lg:gap-6">
         {(["bonus", "draw"] as const).map((k) => (
-          <section key={k} id={`rayon-${k}`} aria-label={section(k).title} className="scroll-mt-24 space-y-3">
+          <section key={k} id={`rayon-${k}`} aria-label={section(k).title} className="flex flex-col gap-3">
             {head(section(k))}
-            <div className="grid gap-3">{itemsOf(k).map(itemCard)}</div>
+            <div className="grid flex-1 gap-3">{itemsOf(k).map(itemCard)}</div>
           </section>
         ))}
       </div>
 
       {/* Cadeaux, du moins cher au plus cher */}
-      <section id="rayon-gift" aria-label={section("gift").title} className="scroll-mt-24 space-y-3">
+      <section id="rayon-gift" aria-label={section("gift").title} className="space-y-3">
         {head(section("gift"))}
         <div className="grid gap-3 sm:grid-cols-3">{itemsOf("gift").map(itemCard)}</div>
       </section>
