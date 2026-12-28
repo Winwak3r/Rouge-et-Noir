@@ -19,6 +19,8 @@ import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
 import { myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
+import { GeneralRewardsBanner } from "@/components/GeneralRewardsBanner";
+import { generalRewards } from "@/lib/general-rewards";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
 export const metadata: Metadata = { title: "Mes Ligues" };
@@ -172,7 +174,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <PageTitle
         compactBar={false}
         className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl"
@@ -203,6 +205,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         logos={board.logos}
         panels={panels}
         adminKeys={active.filter((m) => m.role === "ADMIN").map((m) => m.leagueId)}
+        generalBanner={<GeneralRewardsBanner rewards={await generalRewards()} />}
       />
     </div>
   );

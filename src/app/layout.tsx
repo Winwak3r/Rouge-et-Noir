@@ -56,7 +56,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         <div aria-hidden className="status-cap" />
         <div id="app-scroll">
           <Header />
-          <main className="mx-auto w-full max-w-5xl px-4 pb-10 pt-6 sm:pb-16">
+          <main className="mx-auto w-full max-w-5xl px-4 pb-10 pt-3 sm:pb-16">
             <ScrollTopOnLoad />
             {children}
           </main>

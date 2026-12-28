@@ -77,12 +77,12 @@ export function PageTitle({
 
   return (
     <>
-      <div className="space-y-1">
+      <div>
         {pathname !== "/" && (
           <button
             type="button"
             onClick={back}
-            className={`-ml-1 inline-flex items-center gap-1.5 rounded-lg px-1 py-1 text-sm font-semibold text-neutral-600 transition-opacity duration-300 hover:text-rouge ${
+            className={`-ml-1 inline-flex items-center gap-1.5 rounded-lg px-1 py-0.5 text-sm font-semibold text-neutral-600 transition-opacity duration-300 hover:text-rouge ${
               compact ? "opacity-0" : "opacity-100"
             }`}
           >
@@ -90,8 +90,8 @@ export function PageTitle({
             Retour
           </button>
         )}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <h1 ref={ref} className={`${className} transition-opacity duration-300 ${compact && compactBar ? "opacity-0" : "opacity-100"}`}>
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+          <h1 ref={ref} className={`${className} leading-none transition-opacity duration-300 ${compact && compactBar ? "opacity-0" : "opacity-100"}`}>
             {children}
           </h1>
           {aside}

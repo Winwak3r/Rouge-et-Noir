@@ -646,3 +646,40 @@ export async function updateInstagramAction(_: AdminState, form: FormData): Prom
   revalidatePath("/", "layout");
   return { message: url ? "Lien Instagram enregistré." : "Lien Instagram retiré du pied de page." };
 }
+
+/** Bandeau « Les récompenses de la saison » du Général R&N (Administration › Récompenses). */
+export async function saveGeneralRewardsAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { GENERAL_REWARDS_SETTING, parseGeneralRewards, safeUrl, isPictureUrl } = await import("@/lib/general-rewards");
+  const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
+  const places = [0, 1, 2].map((i) => {
+    const url = get(`url${i}`).trim();
+    const picture = get(`picture${i}`).trim();
+    return { title: get(`title${i}`), picture, cta: get(`cta${i}`), url, okUrl: url ? safeUrl(url) : "", okPic: !/^[a-z]+:/i.test(picture) || isPictureUrl(picture) };
+  });
+  const bad = places.findIndex((p) => p.okUrl === null);
+  if (bad >= 0) return { error: `Lien de la place ${bad + 1} invalide (ex. https://www.exemple.fr).` };
+  const badPic = places.findIndex((p) => !p.okPic);
+  if (badPic >= 0) return { error: `Illustration de la place ${badPic + 1} : un émoji, ou une adresse d’image en https://.` };
+  const value = parseGeneralRewards({
+    heading: get("heading"),
+    intro: get("intro"),
+    places: places.map((p) => ({ title: p.title, picture: p.picture, cta: p.cta, url: p.okUrl || "" })),
+  });
+  const before = await prisma.appSetting.findUnique({ where: { key: GENERAL_REWARDS_SETTING } });
+  const json = value as unknown as Prisma.InputJsonValue;
+  await prisma.appSetting.upsert({ where: { key: GENERAL_REWARDS_SETTING }, create: { key: GENERAL_REWARDS_SETTING, value: json }, update: { value: json } });
+  await prisma.adminAuditLog.create({
+    data: {
+      adminId: admin.id,
+      action: "UPDATE_GENERAL_REWARDS",
+      entity: "AppSetting",
+      entityId: GENERAL_REWARDS_SETTING,
+      before: before ? (before.value as Prisma.InputJsonValue) : Prisma.JsonNull,
+      after: json,
+    },
+  });
+  revalidatePath("/ligues");
+  revalidatePath("/admin/recompenses");
+  return { message: "Récompenses enregistrées." };
+}
