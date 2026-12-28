@@ -47,7 +47,8 @@ export function parseGeneralRewards(v: unknown): GeneralRewards {
     };
   }) as GeneralRewards["places"];
   return {
-    heading: "heading" in o ? str(o.heading, 60) || DEFAULT_GENERAL_REWARDS.heading : DEFAULT_GENERAL_REWARDS.heading,
+    // Sans année de saison (« 2026-2027 ») : le bandeau reste valable d'une saison à l'autre
+    heading: ("heading" in o ? str(o.heading, 60).replace(/\s*\d{4}\s*[-–/]\s*\d{2,4}\s*/g, " ").trim() : "") || DEFAULT_GENERAL_REWARDS.heading,
     intro: "intro" in o ? str(o.intro, 160) : DEFAULT_GENERAL_REWARDS.intro,
     places,
   };

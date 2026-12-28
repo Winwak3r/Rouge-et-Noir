@@ -21,6 +21,7 @@ import { myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
 import { GeneralRewardsBanner } from "@/components/GeneralRewardsBanner";
 import { generalRewards } from "@/lib/general-rewards";
+import { PresentedBy } from "@/components/Ads";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
 export const metadata: Metadata = { title: "Mes Ligues" };
@@ -206,6 +207,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         panels={panels}
         adminKeys={active.filter((m) => m.role === "ADMIN").map((m) => m.leagueId)}
         generalBanner={<GeneralRewardsBanner rewards={await generalRewards()} />}
+        rankSponsor={<PresentedBy slot="standings" text="Classement présenté par" />}
       />
     </div>
   );

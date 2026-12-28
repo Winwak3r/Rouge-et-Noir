@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { instagramUrl } from "@/lib/social";
+import { FooterPartners } from "./Ads";
 
 /** Pied de page : « Suivez-nous ! » (Instagram, lien réglé dans l'administration), puis les liens d'information centrés. */
 export async function Footer() {
@@ -11,6 +12,7 @@ export async function Footer() {
   ] as const;
   return (
     <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-28 pt-5 text-xs text-neutral-500 sm:pb-6">
+      <FooterPartners />
       {instagram && (
         <a
           href={instagram}

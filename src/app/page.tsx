@@ -37,6 +37,7 @@ import { LeagueComparison } from "@/components/LeagueComparison";
 import { HomeStickyMatch } from "@/components/HomeStickyMatch";
 import { PastMatches } from "@/components/PastMatches";
 import { BonusIcon } from "@/components/BonusIcon";
+import { PresentedBy, SponsorBand } from "@/components/Ads";
 import { BONUS_INFO, withBonuses, type BonusQuotas } from "@/lib/scoring/bonus";
 import { bonusStock } from "@/lib/bonus-data";
 import { TeamLabel } from "@/components/TeamLabel";
@@ -707,12 +708,18 @@ export default async function HomePage() {
           <>
             {/* Mobile : le prochain match */}
             <section id="home-next-match" className="space-y-3 lg:hidden" data-tour="next-match">
-              <h2 id="home-next-title" className="font-display text-xl font-bold uppercase tracking-wide text-noir">Prochain match</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="home-next-title" className="font-display text-xl font-bold uppercase tracking-wide text-noir">Prochain match</h2>
+                <PresentedBy slot="homeNextMatch" />
+              </div>
               {renderMatch(next, { layout: "next" })}
             </section>
             {/* Ordinateur : les trois prochains matchs, en cartes qui ouvrent la page du match */}
             <section id="home-next-cards" className="hidden space-y-3 lg:block" data-tour="next-match">
-              <h2 id="home-next-title-pc" className="font-display text-xl font-bold uppercase tracking-wide text-noir">Prochains matchs</h2>
+              <div className="flex items-center justify-between gap-3">
+                <h2 id="home-next-title-pc" className="font-display text-xl font-bold uppercase tracking-wide text-noir">Prochains matchs</h2>
+                <PresentedBy slot="homeNextMatch" />
+              </div>
               <div className="grid grid-cols-3 gap-7 px-1">
                 {upcoming.map((m) => {
                   const h = headersById.get(m.id);
@@ -798,6 +805,8 @@ export default async function HomePage() {
             </>
           );
         })()}
+
+        <SponsorBand slot="homeBand" />
 
         <section className="space-y-3" data-tour="calendar">
           <h2 className="font-display text-xl font-bold uppercase tracking-wide text-noir">Calendrier 2026/2027</h2>

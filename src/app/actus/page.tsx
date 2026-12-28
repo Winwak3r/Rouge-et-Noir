@@ -5,6 +5,7 @@ import { formatShortNumeric } from "@/lib/dates";
 import { fetchNews, type NewsItem } from "@/lib/news";
 import { RAUZY_PLAYLIST, fetchRauzyLatest, type VideoItem } from "@/lib/video";
 import { PageTitle } from "@/components/PageTitle";
+import { PresentedBy } from "@/components/Ads";
 import { CLUB_LINKS, ClubLinks } from "@/components/ZoneMixte";
 import { Srfc } from "@/components/Srfc";
 
@@ -98,7 +99,9 @@ export default async function ActusPage() {
   const [news, rauzy] = await Promise.all([fetchNews().catch(() => null), fetchRauzyLatest()]);
   return (
     <div className="space-y-6">
-      <PageTitle className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl">La zone mixte</PageTitle>
+      <PageTitle className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl" aside={<PresentedBy slot="news" />}>
+        La zone mixte
+      </PageTitle>
       <PageTabs
         initial="actus"
         tabs={[

@@ -683,3 +683,16 @@ export async function saveGeneralRewardsAction(_: AdminState, form: FormData): P
   revalidatePath("/admin/recompenses");
   return { message: "Récompenses enregistrées." };
 }
+
+/** Emplacements publicitaires : affichés ou masqués pour tous (Administration › Partenaires). */
+export async function setAdsEnabledAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { ADS_SETTING } = await import("@/lib/sponsors");
+  const on = form.get("mode") === "on";
+  await prisma.appSetting.upsert({ where: { key: ADS_SETTING }, create: { key: ADS_SETTING, value: on }, update: { value: on } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: on ? "ADS_ON" : "ADS_OFF", entity: "AppSetting", entityId: ADS_SETTING, before: Prisma.JsonNull, after: on },
+  });
+  revalidatePath("/", "layout");
+  return { message: on ? "Emplacements affichés." : "Emplacements masqués." };
+}

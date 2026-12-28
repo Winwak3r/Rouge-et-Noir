@@ -43,6 +43,8 @@ export function LeagueHub(props: {
   adminKeys?: string[];
   /** Bandeau des récompenses de la saison, sous le nom du Général R&N */
   generalBanner?: ReactNode;
+  /** « Classement présenté par » (partenaire) */
+  rankSponsor?: ReactNode;
 }) {
   const router = useRouter();
   const [sel, setSel] = useState(props.views.some((v) => v.key === props.initial) ? props.initial : props.views[0]?.key);
@@ -314,6 +316,7 @@ export function LeagueHub(props: {
 
       {/* Général R&N : les récompenses de la saison et les commerces participants */}
       {sel === "general" && props.generalBanner}
+      {props.rankSponsor && <div className="-mb-2 flex justify-end">{props.rankSponsor}</div>}
 
       {/* Ordinateur : Classement (80 %) puis Mes Trésors du Terroir (20 %), l'un après l'autre */}
       <div className="hidden items-start gap-4 lg:flex">

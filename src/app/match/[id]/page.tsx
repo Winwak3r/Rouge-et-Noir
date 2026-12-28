@@ -6,6 +6,7 @@ import { MatchStats } from "@/components/MatchStats";
 import { PredictionSheet } from "@/components/PredictionSheet";
 import { getCurrentUser } from "@/lib/auth/session";
 import { loadMatchSheet } from "@/lib/match-sheet";
+import { PresentedBy } from "@/components/Ads";
 
 export const metadata: Metadata = { title: "Mon pronostic" };
 export const dynamic = "force-dynamic";
@@ -43,6 +44,9 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
           </div>
         }
       />
+      <div className="mt-6 flex justify-center">
+        <PresentedBy slot="matchPage" text="Ton prono avec" />
+      </div>
     </MatchPageShell>
   );
 }
