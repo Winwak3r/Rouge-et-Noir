@@ -3,6 +3,8 @@
 import { useActionState } from "react";
 import { setMyWallpaperAction } from "@/app/actions/triskells";
 import type { AdminState } from "@/app/actions/admin";
+import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
+import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
 
 /** Choix du fond d'écran : celui du site, ou un fond acheté dans la boutique. */
 export function WallpaperPicker({ current, owned }: { current: string | null; owned: { key: string; name: string }[] }) {
@@ -19,12 +21,15 @@ export function WallpaperPicker({ current, owned }: { current: string | null; ow
             defaultChecked={(current ?? "") === o.key}
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
           />
-          {o.key && (
-            <span aria-hidden className={`wp-swatch wp-swatch-${o.key} !h-10 w-20 shrink-0 !rounded-md`}>
-              <span />
-              <span />
-            </span>
-          )}
+          {o.key &&
+            (isAnimatedWallpaper(o.key) ? (
+              <AnimatedSwatch kind={o.key} className="h-10 w-20 shrink-0 !rounded-md" />
+            ) : (
+              <span aria-hidden className={`wp-swatch wp-swatch-${o.key} !h-10 w-20 shrink-0 !rounded-md`}>
+                <span />
+                <span />
+              </span>
+            ))}
           <span>{o.name}</span>
         </label>
       ))}

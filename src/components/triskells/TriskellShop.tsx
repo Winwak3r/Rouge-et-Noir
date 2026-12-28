@@ -6,6 +6,8 @@ import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
 import { UseWallpaperButton } from "./WallpaperPicker";
 import { ShopNav } from "./ShopNav";
+import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
+import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
 
 const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 
@@ -113,10 +115,14 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
     return (
       <article key={item.id} className="card flex flex-col gap-3 !p-3">
         <div className="relative">
-          <div aria-hidden className={`wp-swatch wp-swatch-${item.wallpaper} !h-36`}>
-            <span />
-            <span />
-          </div>
+          {isAnimatedWallpaper(item.wallpaper) ? (
+            <AnimatedSwatch kind={item.wallpaper} className="h-36" />
+          ) : (
+            <div aria-hidden className={`wp-swatch wp-swatch-${item.wallpaper} !h-36`}>
+              <span />
+              <span />
+            </div>
+          )}
           <span className="absolute right-2 top-2">{owned ? <span className="rounded-full bg-green-600 px-2 py-0.5 text-xs font-bold text-white">À toi</span> : price(item.cost)}</span>
         </div>
         <div className="flex-1 px-1">

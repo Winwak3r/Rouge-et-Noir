@@ -422,6 +422,10 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
+/* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) se place derrière le contenu */
+:root[data-wp-user^="anim-"]:not([data-theme="dark"]),
+:root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
+
 /* Aperçu dans la boutique : moitié thème clair, moitié thème sombre */
 .wp-swatch { display: grid; grid-template-columns: 1fr 1fr; height: 7rem; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); }
 .wp-swatch > span { background-repeat: repeat; background-position: top left; }
