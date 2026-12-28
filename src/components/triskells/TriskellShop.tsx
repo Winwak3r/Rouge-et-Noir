@@ -4,6 +4,7 @@ import { tk, nextDrawYear } from "@/lib/triskell-rules";
 import { SHOP, SHOP_SECTIONS, type ShopItem } from "@/lib/triskell-shop";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
+import { UseWallpaperButton } from "./WallpaperPicker";
 
 const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 
@@ -12,7 +13,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
   const drawYear = nextDrawYear(new Date());
   const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } });
   if (!season) return <p className="card text-sm text-neutral-600">La boutique ouvre avec la saison.</p>;
-  const [mine, taken, myTicket, draw, memberships, contact] = await Promise.all([
+  const [mine, taken, myTicket, draw, memberships, contact, ownedAll] = await Promise.all([
     prisma.triskellPurchase.findMany({
       where: { userId, season: season.label, status: { not: "CANCELLED" } },
       select: { item: true, label: true, status: true },
@@ -29,8 +30,11 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
       orderBy: { joinedAt: "asc" },
       select: { league: { select: { id: true, name: true } } },
     }),
-    prisma.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true, phone: true, postalAddress: true } }),
+    prisma.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true, phone: true, postalAddress: true, wallpaper: true } }),
+    // Achats définitifs (fonds d'écran), toutes saisons confondues
+    prisma.triskellPurchase.findMany({ where: { userId, status: { not: "CANCELLED" } }, select: { item: true } }),
   ]);
+  const ownedItems = new Set(ownedAll.map((p) => p.item));
   // Lieu d'envoi pré-rempli avec les coordonnées de « Mon compte »
   const defaultDetails = contact
     ? [[contact.firstName, contact.lastName].filter(Boolean).join(" "), contact.postalAddress, contact.phone].filter(Boolean).join("\n")
@@ -91,7 +95,9 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
                       Stock de la saison : {Math.max(0, left)}/{item.stock}
                     </p>
                   )}
-                  {block ? (
+                  {item.wallpaper && ownedItems.has(item.id) ? (
+                    <UseWallpaperButton wallpaper={item.wallpaper} active={contact?.wallpaper === item.wallpaper} />
+                  ) : block ? (
                     <p className={`rounded-lg px-3 py-2 text-center text-sm font-semibold ${block.startsWith("✓") ? "bg-green-100 text-green-800" : "bg-neutral-100 text-neutral-600"}`}>
                       {block}
                     </p>

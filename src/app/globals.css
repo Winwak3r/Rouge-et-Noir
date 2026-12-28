@@ -345,6 +345,19 @@ body::before {
   :root:not([data-theme="dark"])[data-wp-light="pelouse"] { --wallpaper: url("/backgrounds/pelouse-clair-portrait.jpg"); }
 }
 
+/* Fonds d'écran achetés dans la boutique des Triskells (Mon compte › Fond d'écran) : remplacent le fond du site
+   pour ce joueur, dans les deux thèmes. Placés après les autres règles : ils l'emportent. */
+:root[data-wp-user]:not([data-theme="dark"]),
+:root[data-wp-user][data-theme="dark"] {
+  --wp-repeat: repeat;
+  --wp-size: auto;
+  --wp-pos: top center;
+}
+:root[data-wp-user="tactique"]:not([data-theme="dark"]) { --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='130' fill='none' stroke='%23d3d9d5' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M22 20l12 12M34 20l-12 12M132 82l12 12M144 82l-12 12'/%3E%3Ccircle cx='96' cy='28' r='7'/%3E%3Ccircle cx='56' cy='98' r='7'/%3E%3Cpath d='M38 30Q62 56 86 34' stroke-dasharray='5 5'/%3E%3Cpath d='M80 30l7 3-4 6'/%3E%3Cpath d='M102 36Q128 58 134 78' stroke-dasharray='5 5'/%3E%3Cpath d='M129 74l5 6 3-7'/%3E%3C/svg%3E"); }
+:root[data-wp-user="tactique"][data-theme="dark"] { --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='130' fill='none' stroke='%2334403a' stroke-width='2.2' stroke-linecap='round'%3E%3Cpath d='M22 20l12 12M34 20l-12 12M132 82l12 12M144 82l-12 12'/%3E%3Ccircle cx='96' cy='28' r='7'/%3E%3Ccircle cx='56' cy='98' r='7'/%3E%3Cpath d='M38 30Q62 56 86 34' stroke-dasharray='5 5'/%3E%3Cpath d='M80 30l7 3-4 6'/%3E%3Cpath d='M102 36Q128 58 134 78' stroke-dasharray='5 5'/%3E%3Cpath d='M129 74l5 6 3-7'/%3E%3C/svg%3E"); }
+:root[data-wp-user="menhirs"]:not([data-theme="dark"]) { --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='130' fill='%23dcd7cc'%3E%3Cpath transform='translate(40 14) scale(1)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(58 24) scale(0.7)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(130 79) scale(1)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(148 89) scale(0.7)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3C/svg%3E"); }
+:root[data-wp-user="menhirs"][data-theme="dark"] { --wallpaper: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='130' fill='%232e2b27'%3E%3Cpath transform='translate(40 14) scale(1)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(58 24) scale(0.7)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(130 79) scale(1)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3Cpath transform='translate(148 89) scale(0.7)' d='M-6 30Q-8 12 -2 0Q5 8 6 30Z'/%3E%3C/svg%3E"); }
+
 /* Thème clair : en-têtes des matchs (fermés) grisés ; au survol, teinte légère de la couleur de la compétition */
 :root:not([data-theme="dark"]) .match-head { background-color: #f3f3f3; }
 :root[data-theme="dark"] .match-head { background-color: #202020; }

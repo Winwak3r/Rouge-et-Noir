@@ -21,6 +21,8 @@ import { PageTitle } from "@/components/PageTitle";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { ReferralSection } from "@/components/triskells/ReferralSection";
 import { tk } from "@/lib/triskell-rules";
+import { SHOP_WALLPAPERS } from "@/lib/triskell-shop";
+import { WallpaperPicker } from "@/components/triskells/WallpaperPicker";
 import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mon compte" };
@@ -35,8 +37,13 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const [ledger, season, contact] = await Promise.all([
     myTriskells(user.id).catch(() => null),
     prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } }),
-    prisma.user.findUnique({ where: { id: user.id }, select: { firstName: true, lastName: true, phone: true, postalAddress: true } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { firstName: true, lastName: true, phone: true, postalAddress: true, wallpaper: true } }),
   ]);
+  // Fonds d'écran achetés dans la boutique
+  const ownedWp = await prisma.triskellPurchase
+    .findMany({ where: { userId: user.id, status: { not: "CANCELLED" }, item: { in: SHOP_WALLPAPERS.map((w) => w.itemId) } }, select: { item: true } })
+    .then((rows) => SHOP_WALLPAPERS.filter((w) => rows.some((r) => r.item === w.itemId)))
+    .catch(() => []);
   return (
     <div className="space-y-8">
       {emailChanged === "ok" && (
@@ -155,6 +162,22 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                 phone={contact?.phone ?? null}
                 postalAddress={contact?.postalAddress ?? null}
               />
+            ),
+          },
+          {
+            id: "fond",
+            title: "Fond d’écran",
+            content: (
+              <div className="space-y-3">
+                <WallpaperPicker current={contact?.wallpaper ?? null} owned={ownedWp.map((w) => ({ key: w.key, name: w.name }))} />
+                <p className="text-xs text-neutral-500">
+                  D’autres fonds d’écran t’attendent dans{" "}
+                  <Link href="/triskells?onglet=boutique" className="font-semibold text-rouge underline-offset-2 hover:underline">
+                    la boutique des Triskells
+                  </Link>
+                  .
+                </p>
+              </div>
             ),
           },
           { id: "email", title: "Adresse e-mail", content: <ChangeEmailForm current={user.email} /> },

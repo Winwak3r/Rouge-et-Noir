@@ -16,6 +16,8 @@ export interface ShopItem {
   stock?: number;
   /** false : affiché « Bientôt disponible » */
   available: boolean;
+  /** Fond d'écran personnel : acheté une fois, gardé pour toujours (clé utilisée par le CSS : data-wp-user) */
+  wallpaper?: string;
 }
 
 export const SHOP: ShopItem[] = [
@@ -79,13 +81,24 @@ export const SHOP: ShopItem[] = [
     available: false,
   },
   {
-    id: "fond",
+    id: "fond-tactique",
     kind: "cosmetic",
-    name: "Fond d’écran exclusif",
-    description: "Un fond d’écran du site réservé aux joueurs fidèles.",
-    cost: 200,
-    emoji: "🖼️",
-    available: false,
+    name: "Fond d’écran « Tableau tactique »",
+    description: "Croix, ronds et flèches à la craie, comme sur le tableau du coach. En thème clair et sombre.",
+    cost: 50,
+    emoji: "📋",
+    available: true,
+    wallpaper: "tactique",
+  },
+  {
+    id: "fond-menhirs",
+    kind: "cosmetic",
+    name: "Fond d’écran « Les Menhirs »",
+    description: "Les alignements de Carnac, en motif discret. En thème clair et sombre.",
+    cost: 50,
+    emoji: "🗿",
+    available: true,
+    wallpaper: "menhirs",
   },
   {
     id: "cadre",
@@ -111,7 +124,10 @@ export const SHOP_SECTIONS: { kind: ShopKind; title: string; intro: string }[] =
   { kind: "bonus", title: "Bonus dans le jeu", intro: "Appliqués tout de suite." },
   { kind: "draw", title: "Le tirage de Noël", intro: "Une seule chance par joueur et par tirage." },
   { kind: "gift", title: "Cadeaux", intro: "Stock limité chaque saison, un seul cadeau par joueur et par saison. Envoi en point de retrait ou remise en main propre à Rennes." },
-  { kind: "cosmetic", title: "Personnalisation", intro: "Bientôt dans la boutique." },
+  { kind: "cosmetic", title: "Personnalisation", intro: "Achetés une fois, à toi pour toujours. Choisis ton fond d’écran dans Mon compte." },
 ];
 
 export const shopItem = (id: string) => SHOP.find((i) => i.id === id) ?? null;
+
+/** Fonds d'écran personnels vendus dans la boutique. */
+export const SHOP_WALLPAPERS = SHOP.filter((i) => i.wallpaper).map((i) => ({ itemId: i.id, key: i.wallpaper as string, name: i.name.replace(/^Fond d’écran « (.*) »$/, "$1") }));

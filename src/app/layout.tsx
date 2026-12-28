@@ -7,6 +7,8 @@ import { Footer } from "@/components/Footer";
 import { ScrollTopOnLoad } from "@/components/ScrollTopOnLoad";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { wallpapers } from "@/lib/wallpaper";
+import { getCurrentUser } from "@/lib/auth/session";
+import { prisma } from "@/lib/db";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -33,8 +35,16 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const theme = parseTheme((await cookies()).get(THEME_COOKIE)?.value);
   // Fonds d'écran réglés dans l'administration (un par thème)
   const wp = await wallpapers();
+  // Fond d'écran personnel du joueur connecté (acheté dans la boutique des Triskells) : prioritaire sur celui du site
+  const me = await getCurrentUser().catch(() => null);
+  const myWp = me
+    ? await prisma.user
+        .findUnique({ where: { id: me.id }, select: { wallpaper: true } })
+        .then((u) => u?.wallpaper ?? undefined)
+        .catch(() => undefined)
+    : undefined;
   return (
-    <html lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} className={`${inter.variable} ${barlow.variable}`}>
+    <html lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} data-wp-user={myWp} className={`${inter.variable} ${barlow.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-page font-sans text-neutral-900 antialiased">
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}

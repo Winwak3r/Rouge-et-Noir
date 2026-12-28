@@ -98,6 +98,9 @@ model User {
   phone         String?
   postalAddress String?
 
+  // Fond d'écran personnel acheté dans la boutique des Triskells (null : fond du site)
+  wallpaper     String?
+
   // Triskells : code de parrainage personnel (créé à la première visite de « Mon compte ») et parrain éventuel
   referralCode  String?  @unique
   referredById  String?
