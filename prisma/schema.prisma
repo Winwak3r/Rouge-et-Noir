@@ -98,6 +98,7 @@ model User {
   referredBy    User?    @relation("Referral", fields: [referredById], references: [id], onDelete: SetNull)
   referrals     User[]   @relation("Referral")
   triskellPurchases TriskellPurchase[]
+  triskellVisits    TriskellVisit[]
 }
 
 // ─── Ligues : groupes de joueurs qui jouent entre eux ───────────────────────
@@ -673,4 +674,14 @@ model TriskellPurchase {
 
   @@index([userId])
   @@index([season, item])
+}
+
+// Jours de visite (heure de Paris) : petit bonus de Triskells, plafonné par semaine
+model TriskellVisit {
+  userId String
+  day    String // « 2026-12-28 »
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
 }

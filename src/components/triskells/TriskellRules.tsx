@@ -35,6 +35,9 @@ export function TriskellRules() {
           <Row what="Score exact (en plus)" tk={`+${TK.exact}`} />
           <Row what="Bon buteur, ou « aucun buteur » juste" tk={`+${TK.scorer}`} />
         </Table>
+        <Table title="Visites du site">
+          <Row what={`Visite du site, une fois par jour (${TK.visitsPerWeek} au plus par semaine)`} tk={`+${TK.visit}`} />
+        </Table>
         <Table title="Séries">
           <Row what="Tous les 5 matchs pronostiqués d’affilée" tk={`+${TK.streak5}`} />
           <Row what="Tous les 10 matchs pronostiqués d’affilée (en plus)" tk={`+${TK.streak10}`} />

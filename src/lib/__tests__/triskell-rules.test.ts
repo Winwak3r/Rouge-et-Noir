@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TK, buildLedger, nextDrawYear, seasonStartFor, type TkResult, type TkSeason } from "../triskell-rules";
+import { TK, buildLedger, nextDrawYear, parisDay, seasonStartFor, type TkResult, type TkSeason } from "../triskell-rules";
 
 const s1: TkSeason = { id: "s1", label: "2025-2026", startYear: 2025, ended: true, endedAt: new Date("2026-05-20") };
 const s2: TkSeason = { id: "s2", label: "2026-2027", startYear: 2026, ended: false, endedAt: null };
@@ -68,6 +68,13 @@ describe("Triskells", () => {
     expect(l.spent).toBe(15);
   });
 
+  it("bonus de visite : 1 par jour, 3 au plus par semaine", () => {
+    // Semaine du lundi 21/12 : 4 visites → 3 Tk ; lundi 28/12 : 1 visite (en double) → 1 Tk
+    const l = buildLedger({ ...base, results: [], visits: ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-27", "2026-12-28", "2026-12-28"] });
+    expect(l.balance).toBe(4 * TK.visit);
+    expect(l.entries.length).toBe(2);
+  });
+
   it("plafonne le solde", () => {
     const l = buildLedger({ ...base, results: [], referrals: Array.from({ length: 200 }, (_, i) => ({ pseudo: `f${i}`, thirdAt: new Date(2026, 8, 1 + i) })) });
     expect(l.balance).toBe(TK.cap);
@@ -77,5 +84,6 @@ describe("Triskells", () => {
     expect(seasonStartFor(new Date("2027-03-01")).toISOString()).toBe("2026-07-01T00:00:00.000Z");
     expect(nextDrawYear(new Date("2026-12-21T12:00:00Z"))).toBe(2026);
     expect(nextDrawYear(new Date("2026-12-27T12:00:00Z"))).toBe(2027);
+    expect(parisDay(new Date("2026-12-28T23:30:00Z"))).toBe("2026-12-29");
   });
 });

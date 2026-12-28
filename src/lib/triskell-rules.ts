@@ -16,6 +16,8 @@ export const TK = {
   seniority: 20, // par saison déjà jouée, au début de chaque nouvelle saison
   referral: 30, // pour le parrain, au 3e prono du filleul
   welcome: 10, // pour le filleul
+  visit: 1, // visite du site (une fois par jour)
+  visitsPerWeek: 3, // jours de visite récompensés au plus par semaine (lundi → dimanche) : 4 visites → 3 Tk
   cap: 5000, // plafond du solde
   /** Une saison compte (fin de saison, ancienneté) si le joueur pouvait pronostiquer au moins ce nombre de matchs */
   minSeasonMatches: 10,
@@ -62,6 +64,8 @@ export interface TkInput {
   /** Filleuls : pseudo et date du 3e prono saisi (null s'ils n'en ont pas encore 3) */
   referrals: { pseudo: string; thirdAt: Date | null }[];
   purchases: TkPurchase[];
+  /** Jours de visite du site (« AAAA-MM-JJ », heure de Paris) */
+  visits?: string[];
 }
 
 export interface TkEntry {
@@ -70,7 +74,7 @@ export interface TkEntry {
   title: string;
   detail?: string;
   seasonLabel: string | null;
-  kind: "match" | "streak" | "season" | "referral" | "purchase";
+  kind: "match" | "streak" | "season" | "referral" | "visit" | "purchase";
   capped?: boolean;
   pending?: boolean; // cadeau en attente d'envoi
   balance: number; // solde après l'opération
@@ -207,6 +211,28 @@ export function buildLedger(input: TkInput): TkLedger {
       kind: "referral",
     });
   }
+  // Visites : 1 Tk par jour de visite, 3 au plus par semaine ; une ligne par semaine
+  const weeks = new Map<string, string[]>();
+  for (const day of [...new Set(input.visits ?? [])].sort()) {
+    const d = new Date(`${day}T12:00:00Z`);
+    if (Number.isNaN(d.getTime())) continue;
+    const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+    weeks.set(monday, [...(weeks.get(monday) ?? []), day]);
+  }
+  for (const [monday, days] of weeks) {
+    const counted = days.slice(0, TK.visitsPerWeek);
+    const at = new Date(`${counted[counted.length - 1]}T12:00:00Z`);
+    const [, m, j] = monday.split("-");
+    raw.push({
+      at,
+      amount: counted.length * TK.visit,
+      title: "Visites du site",
+      detail: `Semaine du ${j}/${m} : ${plural(counted.length, "jour")} récompensé${counted.length > 1 ? "s" : ""}`,
+      seasonLabel: seasonOf(at),
+      kind: "visit",
+    });
+  }
+
   for (const p of input.purchases) {
     if (p.status === "CANCELLED") continue;
     raw.push({
@@ -254,6 +280,11 @@ export function seasonStartFor(d: Date): Date {
 export function nextDrawYear(now: Date): number {
   const y = now.getUTCFullYear();
   return now.getTime() < Date.UTC(y, 11, 22) ? y : y + 1;
+}
+
+/** Jour en cours à Paris, « AAAA-MM-JJ » (bonus de visite). */
+export function parisDay(now: Date = new Date()): string {
+  return new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
 export function formatTk(n: number): string {

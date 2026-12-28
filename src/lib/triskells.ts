@@ -3,7 +3,7 @@ import { Prisma } from "@prisma/client";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { COMPETITIONS } from "@/lib/competitions";
-import { buildLedger, type TkLedger, type TkResult, type TkSeason } from "@/lib/triskell-rules";
+import { buildLedger, parisDay, type TkLedger, type TkResult, type TkSeason } from "@/lib/triskell-rules";
 
 // Le client Prisma ou celui d'une transaction (achat dans la boutique)
 type Db = Prisma.TransactionClient;
@@ -89,12 +89,13 @@ const purchaseSelect = { id: true, userId: true, label: true, cost: true, status
 
 /** Relevé complet d'un joueur. `db` : à passer dans une transaction (achat). */
 export async function triskellLedger(userId: string, db: Db = prisma): Promise<TkLedger> {
-  const [user, results, seasons, filleuls, purchases] = await Promise.all([
+  const [user, results, seasons, filleuls, purchases, visits] = await Promise.all([
     db.user.findUnique({ where: { id: userId }, select: { createdAt: true, referredById: true } }),
     db.predictionResult.findMany({ where: { userId, match: realMatch }, select: resultSelect }),
     loadSeasons(db),
     db.user.findMany({ where: { referredById: userId }, select: { id: true, pseudo: true } }),
     db.triskellPurchase.findMany({ where: { userId }, select: purchaseSelect }),
+    db.triskellVisit.findMany({ where: { userId }, select: { day: true } }),
   ]);
   const thirds = await referralThirds(db, filleuls.map((f) => f.id));
   return buildLedger({
@@ -104,15 +105,21 @@ export async function triskellLedger(userId: string, db: Db = prisma): Promise<T
     seasons,
     referrals: filleuls.map((f) => ({ pseudo: f.pseudo, thirdAt: thirds.get(f.id) ?? null })),
     purchases,
+    visits: visits.map((v) => v.day),
   });
 }
 
 /** Solde du joueur connecté (une seule fois par requête : en-tête, Mon compte, boutique). */
 export const myTriskells = cache(async (userId: string) => triskellLedger(userId));
 
+/** Enregistre la visite du jour (bonus de connexion) : une ligne par joueur et par jour, sans doublon. */
+export const recordVisit = cache(async (userId: string) => {
+  await prisma.triskellVisit.createMany({ data: [{ userId, day: parisDay() }], skipDuplicates: true });
+});
+
 /** Relevés de tous les joueurs (administration). */
 export async function allTriskellLedgers() {
-  const [users, results, seasons, purchases] = await Promise.all([
+  const [users, results, seasons, purchases, visits] = await Promise.all([
     prisma.user.findMany({
       select: { id: true, pseudo: true, email: true, isActive: true, createdAt: true, referredById: true },
       orderBy: { pseudo: "asc" },
@@ -120,7 +127,10 @@ export async function allTriskellLedgers() {
     prisma.predictionResult.findMany({ where: { match: realMatch }, select: resultSelect }),
     loadSeasons(prisma),
     prisma.triskellPurchase.findMany({ select: purchaseSelect }),
+    prisma.triskellVisit.findMany({ select: { userId: true, day: true } }),
   ]);
+  const visitsBy = new Map<string, string[]>();
+  for (const v of visits) visitsBy.set(v.userId, [...(visitsBy.get(v.userId) ?? []), v.day]);
   const resultsBy = new Map<string, TkResult[]>();
   const thirdBy = new Map<string, Date[]>();
   for (const r of results) {
@@ -143,6 +153,7 @@ export async function allTriskellLedgers() {
       seasons,
       referrals: users.filter((f) => f.referredById === u.id).map((f) => ({ pseudo: f.pseudo, thirdAt: third(f.id) })),
       purchases: purchasesBy.get(u.id) ?? [],
+      visits: visitsBy.get(u.id) ?? [],
     }),
   }));
 }

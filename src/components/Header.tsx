@@ -24,7 +24,7 @@ import { getLeagueLogos } from "@/lib/league-logos";
 import { VerifyEmailBanner } from "./AccountForms";
 import { LeagueOnboarding } from "./LeagueForms";
 import { activeLeagueScope, generalPlayers, scopeResultFilter } from "@/lib/leagues";
-import { myTriskells } from "@/lib/triskells";
+import { myTriskells, recordVisit } from "@/lib/triskells";
 import { TriskellCounter } from "./TriskellCounter";
 
 export async function Header() {
@@ -82,7 +82,14 @@ export async function Header() {
       })
     : [];
   // Compteur de Triskells (le calcul ne doit jamais empêcher l'en-tête de s'afficher)
-  const triskells = user ? await myTriskells(user.id).then((l) => l.balance).catch(() => null) : null;
+  // La visite du jour est enregistrée avant le calcul, pour que le bonus apparaisse tout de suite
+  const triskells = user
+    ? await recordVisit(user.id)
+        .catch(() => undefined)
+        .then(() => myTriskells(user.id))
+        .then((l) => l.balance)
+        .catch(() => null)
+    : null;
   const me = standings?.find((s) => s.userId === user?.id) ?? null;
   const rankText = me && me.scoredMatches > 0 ? ordinalFr(me.rank) : "—";
 
