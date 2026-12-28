@@ -22,7 +22,13 @@ export function DesktopNav({ user, rennesLogo }: { user: { id: string; pseudo: s
   const path = usePathname();
   // « Mes Ligues » reste actif sur la gestion d'une ligue (/ligue) et sur Créer / Rejoindre (/ligues/nouvelle)
   const on = (href: string) =>
-    href === "/" ? path === "/" : href === "/ligues" ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues") : path.startsWith(href);
+    href === "/"
+      ? path === "/"
+      : href === "/ligues"
+        ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues")
+        : href === "/compte"
+          ? path.startsWith("/compte") || path.startsWith("/triskells") // Mes Triskells fait partie de « Mon compte »
+          : path.startsWith(href);
 
   const items: { href: string; label: string; tour?: string; aria?: string; glyph: ReactNode }[] = [
     {

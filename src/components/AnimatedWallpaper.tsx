@@ -113,7 +113,7 @@ function confettis(): Scene {
     reset: () => {
       conf = [];
     },
-    step: ({ x, w, h, dark }) => {
+    step: ({ x, w, h, dark, bottom }) => {
       const want = Math.round((w * h) / 14000);
       if (conf.length < want) conf.push({ x: rnd(0, w), y: -10, v: rnd(0.7, 1.6), a: rnd(0, 6), s: rnd(0.04, 0.12), red: Math.random() < 0.6 });
       conf = conf.filter((p) => {
@@ -127,27 +127,40 @@ function confettis(): Scene {
         x.fillStyle = p.red ? (dark ? "rgba(225,0,26,0.75)" : "rgba(225,0,26,0.55)") : dark ? "rgba(242,242,242,0.6)" : "rgba(17,17,17,0.45)";
         x.fillRect(-4, -2, 8, 4);
         x.restore();
-        return p.y < h + 12;
+        return p.y < h - bottom + 6;
       });
     },
   };
 }
 
-/** Fumigènes : nuages rouges qui montent doucement depuis le bas à gauche. */
+/** Fumigènes : deux foyers, dans les coins en bas à gauche et à droite ; les nuages rouges montent haut dans l'écran. */
 function fumis(): Scene {
-  let puffs: { x: number; y: number; r: number; v: number; a: number }[] = [];
+  let puffs: { x: number; y: number; r: number; v: number; a: number; dx: number }[] = [];
   return {
     reset: () => {
       puffs = [];
     },
     step: ({ x, w, h, dark, bottom }) => {
-      if (Math.random() < 0.18) puffs.push({ x: rnd(-30, w * 0.45), y: h - bottom + 30, r: rnd(20, 40), v: rnd(0.25, 0.6), a: dark ? 0.16 : 0.1 });
+      const ground = h - bottom;
+      for (const side of [0, 1]) {
+        if (Math.random() < 0.05) {
+          const left = side === 0;
+          puffs.push({
+            x: left ? rnd(-30, w * 0.28) : rnd(w * 0.72, w + 30),
+            y: ground + 10,
+            r: rnd(22, 42),
+            v: rnd(0.5, 1.1),
+            a: dark ? 0.09 : 0.06,
+            dx: left ? rnd(0.05, 0.35) : -rnd(0.05, 0.35),
+          });
+        }
+      }
       x.fillStyle = dark ? "#a3001a" : "#e1001a";
       puffs = puffs.filter((p) => {
         p.y -= p.v;
-        p.x += 0.18;
-        p.r += 0.1;
-        p.a -= 0.0004;
+        p.x += p.dx;
+        p.r += 0.12;
+        p.a -= dark ? 0.00009 : 0.00006; // s'estompe lentement : la fumée monte jusqu'aux deux tiers de l'écran
         x.globalAlpha = Math.max(0, p.a);
         x.beginPath();
         x.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -181,8 +194,14 @@ export function AnimatedWallpaper({ kind }: { kind: AnimKey }) {
     let h = 0;
     let raf = 0;
     const isDark = () => document.documentElement.getAttribute("data-theme") === "dark";
-    // Sur téléphone, le menu du bas est fixe : la neige s'entasse juste au-dessus
-    const bottom = () => (document.querySelector(".bottom-nav") as HTMLElement | null)?.offsetHeight ?? 0;
+    // Le « sol » : le haut du pied de page quand il est à l'écran (fin de la page), sinon le haut du menu du bas
+    // (téléphone) ou le bas de l'écran. Neige, pluie et fumigènes s'arrêtent ou partent de là.
+    const bottom = () => {
+      const nav = (document.querySelector(".bottom-nav") as HTMLElement | null)?.offsetHeight ?? 0;
+      const footerTop = document.querySelector("footer")?.getBoundingClientRect().top ?? Infinity;
+      const ground = Math.min(h - nav, footerTop);
+      return Math.max(0, h - ground);
+    };
 
     const resize = () => {
       const dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -195,7 +214,14 @@ export function AnimatedWallpaper({ kind }: { kind: AnimKey }) {
     };
     const draw = () => {
       x.clearRect(0, 0, w, h);
-      scene.step({ x, w, h, dark: isDark(), bottom: bottom() });
+      const b = bottom();
+      // Rien n'est dessiné sous le sol (pied de page, menu du bas)
+      x.save();
+      x.beginPath();
+      x.rect(0, 0, w, h - b);
+      x.clip();
+      scene.step({ x, w, h, dark: isDark(), bottom: b });
+      x.restore();
     };
     const loop = () => {
       draw();

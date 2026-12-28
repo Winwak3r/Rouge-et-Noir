@@ -30,7 +30,13 @@ export function BottomNav(props: { user: { id: string; pseudo: string; avatarAt:
   useEffect(() => setMounted(true), []);
   // « Mes Ligues » reste actif sur la gestion d'une ligue (/ligue) et sur Créer / Rejoindre (/ligues/nouvelle)
   const on = (href: string) =>
-    href === "/" ? path === "/" : href === "/ligues" ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues") : path.startsWith(href);
+    href === "/"
+      ? path === "/"
+      : href === "/ligues"
+        ? path === "/ligue" || path.startsWith("/ligue/") || path.startsWith("/ligues")
+        : href === "/compte"
+          ? path.startsWith("/compte") || path.startsWith("/triskells") // Mes Triskells fait partie de « Mon compte »
+          : path.startsWith(href);
   const item = (href: string, label: string, glyph: ReactNode, tour?: string) => (
     <Link
       href={href}
