@@ -271,7 +271,7 @@ export function MatchAccordion({ h, children, href }: { h: MatchHeader; children
             : undefined
       }
       className={`relative scroll-mt-40 rounded-lg border-y border-r border-l-[6px] bg-surface shadow-sm transition-[scale,transform,box-shadow] duration-[850ms] ease-[cubic-bezier(0.25,0.1,0.25,1)] ${
-        open ? "" : "hover:z-10 hover:scale-[1.04] hover:shadow-2xl"
+        open ? "" : "hover:z-10 hover:scale-[1.008] hover:shadow-xl"
       } ${BORDER[h.competition]} ${
         open ? OPEN[h.competition].border : "border-y-neutral-200 border-r-neutral-200"
       }`}
@@ -433,7 +433,7 @@ export function MatchCard({ h, href }: { h: MatchHeader; href: string }) {
   }[h.statusTone];
   const when = shortDate(h.dateLabel);
   return (
-    <div className="group relative h-full pt-3 transition-transform duration-[850ms] ease-out hover:z-10 hover:scale-[1.04]">
+    <div className="group relative h-full pt-3 transition-transform duration-[850ms] ease-out hover:z-10 hover:scale-[1.008]">
       {/* État de mon prono (icône ronde), à droite de la date */}
       {h.mine && (
         <span className="absolute right-3 top-0.5 z-10">

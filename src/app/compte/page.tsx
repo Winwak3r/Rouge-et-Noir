@@ -20,7 +20,7 @@ import { activeLeagueScope } from "@/lib/leagues";
 import { PageTitle } from "@/components/PageTitle";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { ReferralSection } from "@/components/triskells/ReferralSection";
-import { formatTk } from "@/lib/triskell-rules";
+import { tk } from "@/lib/triskell-rules";
 import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mon compte" };
@@ -105,9 +105,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
               <TriskellIcon size={56} />
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Mon solde</p>
-                <p className="font-display text-4xl font-bold tabular-nums leading-none">{formatTk(ledger.balance)}</p>
+                <p className="font-display text-4xl font-bold tabular-nums leading-none">{tk(ledger.balance)}</p>
                 <p className="mt-1 text-sm text-neutral-600">
-                  +{formatTk(season ? (ledger.bySeason[season.label] ?? 0) : 0)} cette saison
+                  +{tk(season ? (ledger.bySeason[season.label] ?? 0) : 0)} cette saison
                 </p>
               </div>
               <span className="text-sm font-semibold text-rouge group-hover:underline">Historique et boutique →</span>

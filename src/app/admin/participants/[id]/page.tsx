@@ -7,7 +7,7 @@ import { TriskellIcon } from "@/components/TriskellIcon";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDate, formatShortNumeric } from "@/lib/dates";
-import { formatTk } from "@/lib/triskell-rules";
+import { tk } from "@/lib/triskell-rules";
 import { SHOP } from "@/lib/triskell-shop";
 import { triskellLedger } from "@/lib/triskells";
 
@@ -75,7 +75,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
           <TriskellIcon size={40} />
           <span>
             <span className="block text-xs font-bold uppercase tracking-wide text-neutral-500">Triskells</span>
-            <span className="block font-display text-3xl font-bold tabular-nums leading-none">{formatTk(ledger.balance)}</span>
+            <span className="block font-display text-3xl font-bold tabular-nums leading-none">{tk(ledger.balance)}</span>
             <span className="block text-xs text-rouge">Voir l’historique →</span>
           </span>
         </Link>
@@ -110,7 +110,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
             {gifts.map((g) => (
               <li key={g.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
                 <span>
-                  🎁 <strong>{g.label}</strong> · saison {g.season} · {formatTk(g.cost)} Tk
+                  🎁 <strong>{g.label}</strong> · saison {g.season} · {tk(g.cost)}
                 </span>
                 <span className={`rounded px-2 py-0.5 text-xs font-semibold ${g.status === "PENDING" ? "bg-amber-100 text-amber-800" : "bg-green-100 text-green-800"}`}>
                   {STATUS[g.status]}
@@ -132,7 +132,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
                   {p.drawYear ? ` (Noël ${p.drawYear})` : ""}
                 </span>
                 <span className="tabular-nums">
-                  −{formatTk(p.cost)}
+                  −{tk(p.cost)}
                   {p.status === "CANCELLED" ? " · annulé" : ""}
                 </span>
               </li>

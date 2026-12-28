@@ -6,7 +6,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 import { shopItem } from "@/lib/triskell-shop";
-import { formatTk, nextDrawYear } from "@/lib/triskell-rules";
+import { tk, nextDrawYear } from "@/lib/triskell-rules";
 import { triskellLedger } from "@/lib/triskells";
 import type { AdminState } from "./admin";
 
@@ -58,7 +58,7 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`tk:${user.id}`}))`;
       const ledger = await triskellLedger(user.id, tx);
       if (ledger.balance < item.cost) {
-        throw new BuyError(`Il te manque ${formatTk(item.cost - ledger.balance)} Triskells.`);
+        throw new BuyError(`Il te manque ${tk(item.cost - ledger.balance)}.`);
       }
       const mine = await tx.triskellPurchase.findMany({
         where: { userId: user.id, status: { not: "CANCELLED" }, season: season.label },
@@ -140,7 +140,7 @@ export async function handleTriskellOrderAction(_: AdminState, form: FormData): 
     await prisma.triskellPurchase.update({ where: { id }, data: { status: "CANCELLED", handledAt: new Date(), details: null } });
     await audit(admin.id, "CANCEL_TRISKELL_PURCHASE", id, { status: p.status }, { status: "CANCELLED" });
     refresh();
-    return { message: `Annulé : ${formatTk(p.cost)} Triskells rendus.` };
+    return { message: `Annulé : ${tk(p.cost)} rendus.` };
   }
   if (p.status !== "PENDING") return { error: "Cette commande n’est plus en attente." };
   await prisma.triskellPurchase.update({ where: { id }, data: { status: "DONE", handledAt: new Date(), details: null } });

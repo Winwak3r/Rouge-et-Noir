@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/db";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
-import { formatTk, nextDrawYear } from "@/lib/triskell-rules";
+import { tk, nextDrawYear } from "@/lib/triskell-rules";
 import { SHOP, SHOP_SECTIONS, type ShopItem } from "@/lib/triskell-shop";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
@@ -81,7 +81,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
                       <h4 className="font-display text-lg font-bold uppercase leading-tight">{item.name}</h4>
                       <p className="mt-1 inline-flex items-center gap-1 text-sm font-bold tabular-nums">
                         <TriskellIcon size={18} />
-                        {formatTk(item.cost)}
+                        {tk(item.cost)}
                       </p>
                     </div>
                   </div>
@@ -101,14 +101,14 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
                         <div className="h-full rounded-full bg-rouge" style={{ width: `${Math.max(2, Math.round((balance / item.cost) * 100))}%` }} />
                       </div>
                       <p className="text-center text-sm text-neutral-600">
-                        Encore <strong>{formatTk(missing)}</strong> Triskells
+                        Encore <strong>{tk(missing)}</strong>
                       </p>
                     </div>
                   ) : (
                     <BuyForm
                       itemId={item.id}
                       itemName={item.name}
-                      cost={formatTk(item.cost)}
+                      cost={tk(item.cost)}
                       kind={item.kind}
                       leagues={item.kind === "bonus" ? leagues : undefined}
                       treasures={item.kind === "bonus" ? treasures : undefined}

@@ -1,5 +1,5 @@
 import { formatShortNumeric } from "@/lib/dates";
-import { formatTk, type TkEntry } from "@/lib/triskell-rules";
+import { tk, type TkEntry } from "@/lib/triskell-rules";
 
 /** Historique des Triskells, saison par saison, du plus récent au plus ancien. */
 export function TriskellHistory({ entries, empty }: { entries: TkEntry[]; empty?: string }) {
@@ -23,7 +23,7 @@ export function TriskellHistory({ entries, empty }: { entries: TkEntry[]; empty?
             <div className="flex items-baseline justify-between gap-3">
               <h3 className="font-display text-lg font-bold uppercase tracking-wide">Saison {g.season}</h3>
               <p className="text-sm text-neutral-600">
-                <strong className="text-green-700">+{formatTk(won)}</strong> gagnés
+                <strong className="text-green-700">+{tk(won)}</strong> gagnés
               </p>
             </div>
             <ul className="divide-y divide-neutral-200 overflow-hidden rounded-xl border border-neutral-200 bg-surface">
@@ -42,9 +42,9 @@ export function TriskellHistory({ entries, empty }: { entries: TkEntry[]; empty?
                   <span className="text-right">
                     <span className={`block font-bold tabular-nums ${e.amount < 0 ? "text-rouge" : "text-green-700"}`}>
                       {e.amount < 0 ? "−" : "+"}
-                      {formatTk(Math.abs(e.amount))}
+                      {tk(Math.abs(e.amount))}
                     </span>
-                    <span className="block text-[11px] tabular-nums text-neutral-400">solde {formatTk(e.balance)}</span>
+                    <span className="block text-[11px] tabular-nums text-neutral-400">solde {tk(e.balance)}</span>
                   </span>
                 </li>
               ))}

@@ -43,7 +43,7 @@ export function BuyForm({
     <form
       action={action}
       onSubmit={(e) => {
-        if (!window.confirm(`Dépenser ${cost} Triskells pour « ${itemName} » ?`)) e.preventDefault();
+        if (!window.confirm(`Dépenser ${cost} pour « ${itemName} » ?`)) e.preventDefault();
       }}
       className="space-y-3"
     >

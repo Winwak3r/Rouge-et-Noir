@@ -8,7 +8,7 @@ import { TriskellRules } from "@/components/triskells/TriskellRules";
 import { TriskellShop } from "@/components/triskells/TriskellShop";
 import { requireUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
-import { formatTk } from "@/lib/triskell-rules";
+import { tk } from "@/lib/triskell-rules";
 import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mes Triskells" };
@@ -33,16 +33,16 @@ export default async function TriskellsPage({ searchParams }: { searchParams: Pr
           <TriskellIcon size={44} />
           <div>
             <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Solde</p>
-            <p className="font-display text-4xl font-bold tabular-nums leading-none">{formatTk(ledger.balance)}</p>
+            <p className="font-display text-4xl font-bold tabular-nums leading-none">{tk(ledger.balance)}</p>
           </div>
         </div>
         <div className="card !p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Gagnés cette saison</p>
-          <p className="font-display text-3xl font-bold tabular-nums text-green-700">+{formatTk(thisSeason)}</p>
+          <p className="font-display text-3xl font-bold tabular-nums text-green-700">+{tk(thisSeason)}</p>
         </div>
         <div className="card !p-4">
           <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Dépensés</p>
-          <p className="font-display text-3xl font-bold tabular-nums">{formatTk(ledger.spent)}</p>
+          <p className="font-display text-3xl font-bold tabular-nums">{tk(ledger.spent)}</p>
         </div>
       </div>
 

@@ -290,3 +290,8 @@ export function parisDay(now: Date = new Date()): string {
 export function formatTk(n: number): string {
   return new Intl.NumberFormat("fr-FR").format(n);
 }
+
+/** Montant affiché avec son unité : « 1 250 Tk » (espace insécable). */
+export function tk(n: number): string {
+  return `${formatTk(n)}\u00a0Tk`;
+}

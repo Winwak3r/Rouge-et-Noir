@@ -1,10 +1,10 @@
 import type { ReactNode } from "react";
-import { TK, formatTk } from "@/lib/triskell-rules";
+import { TK, tk } from "@/lib/triskell-rules";
 
-const Row = ({ what, tk }: { what: string; tk: string }) => (
+const Row = ({ what, tk: value }: { what: string; tk: string }) => (
   <tr className="border-t border-neutral-200">
     <td className="py-2 pr-3">{what}</td>
-    <td className="py-2 text-right font-bold tabular-nums text-green-700">{tk}</td>
+    <td className="whitespace-nowrap py-2 text-right font-bold tabular-nums text-green-700">{value} Tk</td>
   </tr>
 );
 
@@ -26,7 +26,7 @@ export function TriskellRules() {
       <p className="text-sm text-neutral-700">
         Le Triskell récompense la <strong>fidélité</strong> : chaque prono saisi rapporte, chaque série sans oubli aussi. Les
         meilleurs pronostiqueurs ont déjà leurs classements ; ici, c’est la régularité qui paie. Les Triskells se gardent d’une
-        saison à l’autre (plafond : {formatTk(TK.cap)}).
+        saison à l’autre (plafond : {tk(TK.cap)}).
       </p>
       <div className="grid gap-3 lg:grid-cols-2">
         <Table title="À chaque match">

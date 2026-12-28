@@ -7,7 +7,7 @@ import { TriskellHistory } from "@/components/triskells/TriskellHistory";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDateTime, formatShortNumeric } from "@/lib/dates";
-import { formatTk } from "@/lib/triskell-rules";
+import { tk } from "@/lib/triskell-rules";
 import { allTriskellLedgers } from "@/lib/triskells";
 
 const STATUS = { PENDING: "À envoyer", DONE: "Fait", CANCELLED: "Annulé" } as const;
@@ -54,7 +54,7 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
         ].map(([t, v]) => (
           <div key={t as string} className="card !p-4">
             <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">{t}</p>
-            <p className="font-display text-2xl font-bold tabular-nums sm:text-3xl">{formatTk(v as number)}</p>
+            <p className="font-display text-2xl font-bold tabular-nums sm:text-3xl">{tk(v as number)}</p>
           </div>
         ))}
       </div>
@@ -69,7 +69,7 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
             {pending.map((p) => (
               <li key={p.id} className="space-y-2 py-3 text-sm">
                 <p>
-                  <strong>{p.label}</strong> · {p.user.pseudo} ({p.user.email}) · {formatTk(p.cost)} Tk · le {formatDateTime(p.createdAt)}
+                  <strong>{p.label}</strong> · {p.user.pseudo} ({p.user.email}) · {tk(p.cost)} · le {formatDateTime(p.createdAt)}
                 </p>
                 <p className="whitespace-pre-line rounded-lg bg-neutral-100 px-3 py-2">{p.details}</p>
                 <ActionForm
@@ -133,7 +133,7 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
         <section className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="font-display text-xl font-bold uppercase tracking-wide">
-              Historique de {selected.user.pseudo} · {formatTk(selected.ledger.balance)} Tk
+              Historique de {selected.user.pseudo} · {tk(selected.ledger.balance)}
             </h2>
             <Link href="/admin/triskells" className="btn-secondary px-3 py-1.5">
               Fermer
@@ -167,12 +167,12 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
                   <td className="px-3 py-2 text-right">
                     <span className="inline-flex items-center gap-1 font-bold tabular-nums">
                       <TriskellIcon size={16} />
-                      {formatTk(ledger.balance)}
+                      {tk(ledger.balance)}
                     </span>
                   </td>
-                  <td className="px-3 py-2 text-right tabular-nums text-green-700">+{formatTk(ledger.bySeason[label] ?? 0)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatTk(ledger.earned)}</td>
-                  <td className="px-3 py-2 text-right tabular-nums">{formatTk(ledger.spent)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums text-green-700">+{tk(ledger.bySeason[label] ?? 0)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{tk(ledger.earned)}</td>
+                  <td className="px-3 py-2 text-right tabular-nums">{tk(ledger.spent)}</td>
                   <td className="px-3 py-2 text-right">
                     <Link href={`/admin/triskells?joueur=${user.id}`} className="text-rouge underline-offset-2 hover:underline">
                       Historique
@@ -198,7 +198,7 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
                   <span className="tabular-nums text-neutral-500">{formatShortNumeric(p.createdAt)}</span> · <strong>{p.user.pseudo}</strong> · {p.label}
                 </span>
                 <span className="flex items-center gap-3">
-                  <span className="tabular-nums">−{formatTk(p.cost)}</span>
+                  <span className="tabular-nums">−{tk(p.cost)}</span>
                   <span className={`rounded px-2 py-0.5 text-xs font-semibold ${p.status === "PENDING" ? "bg-amber-100 text-amber-800" : p.status === "CANCELLED" ? "bg-neutral-100 text-neutral-500" : "bg-green-100 text-green-800"}`}>
                     {STATUS[p.status]}
                   </span>
