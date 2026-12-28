@@ -12,7 +12,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
   const drawYear = nextDrawYear(new Date());
   const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } });
   if (!season) return <p className="card text-sm text-neutral-600">La boutique ouvre avec la saison.</p>;
-  const [mine, taken, myTicket, draw, memberships] = await Promise.all([
+  const [mine, taken, myTicket, draw, memberships, contact] = await Promise.all([
     prisma.triskellPurchase.findMany({
       where: { userId, season: season.label, status: { not: "CANCELLED" } },
       select: { item: true, label: true, status: true },
@@ -29,7 +29,12 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
       orderBy: { joinedAt: "asc" },
       select: { league: { select: { id: true, name: true } } },
     }),
+    prisma.user.findUnique({ where: { id: userId }, select: { firstName: true, lastName: true, phone: true, postalAddress: true } }),
   ]);
+  // Lieu d'envoi pré-rempli avec les coordonnées de « Mon compte »
+  const defaultDetails = contact
+    ? [[contact.firstName, contact.lastName].filter(Boolean).join(" "), contact.postalAddress, contact.phone].filter(Boolean).join("\n")
+    : "";
   const takenBy = new Map(taken.map((t) => [t.item, t._count._all]));
   const myGift = mine.find((p) => GIFTS.has(p.item));
   const leagues = memberships.map((m) => m.league);
@@ -107,6 +112,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
                       kind={item.kind}
                       leagues={item.kind === "bonus" ? leagues : undefined}
                       treasures={item.kind === "bonus" ? treasures : undefined}
+                      defaultDetails={item.kind === "gift" ? defaultDetails : undefined}
                     />
                   )}
                 </article>

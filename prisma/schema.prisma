@@ -92,6 +92,12 @@ model User {
   bonusUses    BonusUse[]
   bonusGrants  BonusGrant[]
 
+  // Coordonnées facultatives, pour contacter le joueur et lui envoyer un cadeau remporté (visibles des seuls administrateurs)
+  firstName     String?
+  lastName      String?
+  phone         String?
+  postalAddress String?
+
   // Triskells : code de parrainage personnel (créé à la première visite de « Mon compte ») et parrain éventuel
   referralCode  String?  @unique
   referredById  String?

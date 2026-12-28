@@ -5,6 +5,7 @@ import { PageTitle } from "@/components/PageTitle";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { TriskellHistory } from "@/components/triskells/TriskellHistory";
 import { prisma } from "@/lib/db";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDateTime, formatShortNumeric } from "@/lib/dates";
 import { formatTk } from "@/lib/triskell-rules";
 import { allTriskellLedgers } from "@/lib/triskells";
@@ -13,6 +14,7 @@ const STATUS = { PENDING: "À envoyer", DONE: "Fait", CANCELLED: "Annulé" } as 
 
 /** Les Triskells : soldes de tous les joueurs, commandes de cadeaux, tirage de Noël. */
 export default async function AdminTriskellsPage({ searchParams }: { searchParams: Promise<{ joueur?: string }> }) {
+  await requireAdmin();
   const { joueur } = await searchParams;
   const [rows, season, purchases, draws] = await Promise.all([
     allTriskellLedgers(),

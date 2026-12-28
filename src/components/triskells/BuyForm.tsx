@@ -12,6 +12,7 @@ export function BuyForm({
   kind,
   leagues,
   treasures,
+  defaultDetails,
 }: {
   itemId: string;
   itemName: string;
@@ -19,6 +20,7 @@ export function BuyForm({
   kind: "bonus" | "draw" | "gift" | "cosmetic";
   leagues?: { id: string; name: string }[];
   treasures?: { kind: string; name: string }[];
+  defaultDetails?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [state, action, pending] = useActionState<AdminState, FormData>(buyTriskellItemAction, {});
@@ -78,10 +80,11 @@ export function BuyForm({
             rows={3}
             maxLength={400}
             required
+            defaultValue={defaultDetails}
             className="input"
             placeholder="Nom, adresse ou point de retrait La Poste… ou « remise en main propre à Rennes »"
           />
-          <span className="mt-1 block text-xs text-neutral-500">Effacé dès que le cadeau est envoyé.</span>
+          <span className="mt-1 block text-xs text-neutral-500">Repris de « Mon compte › Mes coordonnées », modifiable ici.</span>
         </label>
       )}
       <div className="flex gap-2">

@@ -9,7 +9,7 @@ import { AvatarEditor } from "@/components/AvatarEditor";
 import { ChangeEmailForm, ChangePasswordForm } from "@/components/forms";
 import { replayTutorialAction } from "@/app/actions/auth";
 import { PushToggle } from "@/components/PushToggle";
-import { EmailRemindersForm, PushPrefsForm } from "@/components/AccountForms";
+import { ContactForm, EmailRemindersForm, PushPrefsForm } from "@/components/AccountForms";
 import { requireUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
 import { ProfileLeagues } from "@/components/profile/ProfileLeagues";
@@ -32,9 +32,10 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const scope = await activeLeagueScope(user);
   const memberIds = scope?.memberIds ?? null;
   const leagueRows = await playerLeagueRows(user.id);
-  const [ledger, season] = await Promise.all([
+  const [ledger, season, contact] = await Promise.all([
     myTriskells(user.id).catch(() => null),
     prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } }),
+    prisma.user.findUnique({ where: { id: user.id }, select: { firstName: true, lastName: true, phone: true, postalAddress: true } }),
   ]);
   return (
     <div className="space-y-8">
@@ -142,6 +143,18 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
                   <EmailRemindersForm enabled={user.emailReminders} verified={Boolean(user.emailVerifiedAt)} />
                 </div>
               </div>
+            ),
+          },
+          {
+            id: "coordonnees",
+            title: "Mes coordonnées",
+            content: (
+              <ContactForm
+                firstName={contact?.firstName ?? null}
+                lastName={contact?.lastName ?? null}
+                phone={contact?.phone ?? null}
+                postalAddress={contact?.postalAddress ?? null}
+              />
             ),
           },
           { id: "email", title: "Adresse e-mail", content: <ChangeEmailForm current={user.email} /> },

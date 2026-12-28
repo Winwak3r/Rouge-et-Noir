@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState } from "react";
-import { resendVerificationAction, setMyEmailRemindersAction, setPushPrefsAction, type FormState } from "@/app/actions/auth";
+import { resendVerificationAction, setMyEmailRemindersAction, setPushPrefsAction, updateContactAction, type FormState } from "@/app/actions/auth";
 
 /** Bandeau « confirme ton adresse e-mail » avec renvoi du lien. */
 export function VerifyEmailBanner({ email }: { email: string }) {
@@ -60,6 +60,65 @@ export function PushPrefsForm({ live, prematch }: { live: boolean; prematch: boo
       {box("pushPrematch", prematch, "Avant les matchs", "La veille du match, cotes des buteurs disponibles, composition publiée")}
       {pending && <p className="text-xs text-neutral-500">Enregistrement…</p>}
       {state.success && <p className="text-xs text-green-700">{state.success}</p>}
+    </form>
+  );
+}
+
+/** Mes coordonnées : facultatives, pour être contacté et recevoir un cadeau remporté. */
+export function ContactForm({
+  firstName,
+  lastName,
+  phone,
+  postalAddress,
+}: {
+  firstName: string | null;
+  lastName: string | null;
+  phone: string | null;
+  postalAddress: string | null;
+}) {
+  const [state, action, pending] = useActionState<FormState, FormData>(updateContactAction, {});
+  const field = (name: string, label: string, value: string | null, type = "text", autoComplete?: string) => (
+    <label className="block">
+      <span className="label">{label}</span>
+      <input name={name} type={type} defaultValue={value ?? ""} autoComplete={autoComplete} maxLength={60} className="input" />
+    </label>
+  );
+  return (
+    <form action={action} className="space-y-3 text-sm">
+      <p className="text-neutral-600">
+        Facultatif. Ces informations servent uniquement à te contacter et à t’envoyer un cadeau remporté (boutique des
+        Triskells, tirage de Noël, récompense de ligue). Seuls les administrateurs du site les voient. Laisse un champ vide
+        pour l’effacer.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        {field("firstName", "Prénom", firstName, "text", "given-name")}
+        {field("lastName", "Nom", lastName, "text", "family-name")}
+      </div>
+      {field("phone", "Téléphone", phone, "tel", "tel")}
+      <label className="block">
+        <span className="label">Adresse postale (pour recevoir un cadeau)</span>
+        <textarea
+          name="postalAddress"
+          rows={3}
+          maxLength={400}
+          defaultValue={postalAddress ?? ""}
+          autoComplete="street-address"
+          placeholder={"N° et rue\nCode postal et ville"}
+          className="input"
+        />
+        <span className="mt-1 block text-xs text-neutral-500">
+          Indique aussi un point de retrait La Poste si tu préfères, ou « remise en main propre à Rennes ».
+        </span>
+      </label>
+      <button type="submit" disabled={pending} className="btn-primary">
+        {pending ? "Enregistrement…" : "Enregistrer"}
+      </button>
+      {state.success && <p className="text-green-700">{state.success}</p>}
+      {state.error && (
+        <p role="alert" className="text-red-700">
+          {state.error}
+        </p>
+      )}
     </form>
   );
 }

@@ -21,10 +21,12 @@ import { joinLeague } from "@/lib/leagues";
 import { appUrl, sendEmail } from "@/lib/email";
 import { REFERRALS_PER_SEASON, REFERRAL_DELAY_MS, seasonStartFor } from "@/lib/triskell-rules";
 import {
+  contactSchema,
   emailSchema,
   firstError,
   loginSchema,
   newPasswordSchema,
+  postalAddressSchema,
   registerSchema,
   safeNext,
 } from "@/lib/validation";
@@ -55,6 +57,8 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
   });
   if (!parsed.success) return { error: firstError(parsed.error) };
   const { pseudo, email, password, code, parrain } = parsed.data;
+  const contact = contactSchema.safeParse({ firstName: str(form, "firstName"), lastName: str(form, "lastName"), phone: str(form, "phone") });
+  if (!contact.success) return { error: firstError(contact.error) };
 
   const requiredCode = process.env.REGISTRATION_CODE?.trim();
   if (requiredCode && code !== requiredCode) {
@@ -92,7 +96,7 @@ export async function registerAction(_: FormState, form: FormData): Promise<Form
   let user;
   try {
     user = await prisma.user.create({
-      data: { pseudo, email, passwordHash: await hashPassword(password), referredById },
+      data: { pseudo, email, passwordHash: await hashPassword(password), referredById, ...contact.data },
     });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
@@ -254,6 +258,17 @@ export async function resendVerificationAction(_: FormState): Promise<FormState>
 }
 
 /** Rappels par e-mail avant les matchs : activés ou non pour ce joueur. */
+/** Mes coordonnées (facultatives) : nom, prénom, téléphone et adresse postale pour l'envoi des cadeaux. */
+export async function updateContactAction(_: FormState, form: FormData): Promise<FormState> {
+  const user = await requireUser();
+  const contact = contactSchema.safeParse({ firstName: str(form, "firstName"), lastName: str(form, "lastName"), phone: str(form, "phone") });
+  if (!contact.success) return { error: firstError(contact.error) };
+  const address = postalAddressSchema.safeParse(typeof form.get("postalAddress") === "string" ? (form.get("postalAddress") as string) : "");
+  if (!address.success) return { error: firstError(address.error) };
+  await prisma.user.update({ where: { id: user.id }, data: { ...contact.data, postalAddress: address.data } });
+  return { success: "Coordonnées enregistrées." };
+}
+
 export async function setMyEmailRemindersAction(_: FormState, form: FormData): Promise<FormState> {
   const user = await requireUser();
   const enabled = form.get("emailReminders") === "on";

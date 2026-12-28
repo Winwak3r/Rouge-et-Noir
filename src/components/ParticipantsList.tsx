@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo, useState } from "react";
 import { deleteUserAction, toggleUserActiveAction, toggleUserRoleAction, verifyUserEmailAction } from "@/app/actions/admin";
 import { ActionForm } from "./ActionForm";
@@ -77,7 +78,7 @@ function Actions({ u, adminId }: { u: ParticipantRow; adminId: string }) {
   );
 }
 
-/** Liste des participants avec recherche (pseudo ou e-mail) : fiches sur mobile, tableau sur ordinateur. */
+/** Liste des participants avec recherche (pseudo ou e-mail) : fiches sur mobile, tableau sur ordinateur. Un clic sur le pseudo ouvre sa fiche. */
 export function ParticipantsList({ users, adminId }: { users: ParticipantRow[]; adminId: string }) {
   const [q, setQ] = useState("");
   const shown = useMemo(() => {
@@ -113,7 +114,10 @@ export function ParticipantsList({ users, adminId }: { users: ParticipantRow[]; 
               <Avatar userId={u.id} pseudo={u.pseudo} at={u.avatarAt} size={32} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-center gap-1.5 truncate font-semibold">
-                  {u.pseudo} {badge(u)}
+                  <Link href={`/admin/participants/${u.id}`} className="truncate text-rouge underline-offset-2 hover:underline">
+                    {u.pseudo}
+                  </Link>{" "}
+                  {badge(u)}
                   {!u.isActive && <span className="text-xs font-normal">(désactivé)</span>}
                 </p>
                 <p className="truncate text-xs text-neutral-600">
@@ -148,7 +152,10 @@ export function ParticipantsList({ users, adminId }: { users: ParticipantRow[]; 
                 <td className="px-3 py-2 font-medium">
                   <span className="flex items-center gap-2">
                     <Avatar userId={u.id} pseudo={u.pseudo} at={u.avatarAt} size={24} />
-                    {u.pseudo} {badge(u)}
+                    <Link href={`/admin/participants/${u.id}`} className="text-rouge underline-offset-2 hover:underline">
+                      {u.pseudo}
+                    </Link>{" "}
+                    {badge(u)}
                   </span>
                 </td>
                 <td className="px-3 py-2">

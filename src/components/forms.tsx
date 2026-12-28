@@ -151,6 +151,18 @@ export function RegisterForm({ needsCode, parrain }: { needsCode: boolean; parra
         hint="8 caractères minimum, avec au moins une lettre et un chiffre."
       />
       {needsCode && <Field name="code" label="Code d’invitation" autoComplete="off" />}
+      <fieldset className="space-y-3 rounded-xl border border-neutral-200 p-3">
+        <legend className="px-1 text-sm font-semibold">Pour te contacter si tu gagnes un cadeau (facultatif)</legend>
+        <p className="text-xs text-neutral-500">
+          Utilisés uniquement pour te prévenir et t’envoyer un lot remporté (boutique des Triskells, tirage de Noël, récompense de
+          ligue). Seuls les administrateurs du site les voient. Modifiables à tout moment dans « Mon compte ».
+        </p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Field name="firstName" label="Prénom" autoComplete="given-name" required={false} />
+          <Field name="lastName" label="Nom" autoComplete="family-name" required={false} />
+        </div>
+        <Field name="phone" label="Téléphone" type="tel" autoComplete="tel" required={false} />
+      </fieldset>
       <Field
         name="parrain"
         label="Code de parrainage (facultatif)"

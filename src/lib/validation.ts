@@ -21,6 +21,26 @@ export const newPasswordSchema = z
   .regex(/\p{L}/u, "Le mot de passe doit contenir au moins une lettre.")
   .regex(/\d/, "Le mot de passe doit contenir au moins un chiffre.");
 
+// Coordonnées facultatives (contact et envoi des cadeaux) : champ vide → null
+const optionalText = (max: number, label: string) =>
+  z
+    .string()
+    .trim()
+    .max(max, `${label} : ${max} caractères au plus.`)
+    .transform((v) => (v ? v : null));
+
+export const contactSchema = z.object({
+  firstName: optionalText(60, "Prénom"),
+  lastName: optionalText(60, "Nom"),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || /^\+?[0-9 .\-()]{6,25}$/.test(v), "Numéro de téléphone invalide.")
+    .transform((v) => (v ? v : null)),
+});
+
+export const postalAddressSchema = optionalText(400, "Adresse");
+
 export const registerSchema = z.object({
   pseudo: pseudoSchema,
   email: emailSchema,
