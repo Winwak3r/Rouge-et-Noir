@@ -394,12 +394,25 @@ body::before {
   :root[data-wp-user="maisons"]:not([data-theme="dark"]),
   :root[data-wp-user="maisons"][data-theme="dark"] { --wp-size: auto 15rem; --wp-pos: center bottom 4.5rem; } /* au-dessus du menu du bas */
 }
+/* Le Kop : trame de points rouges qui grossit vers deux coins (bas gauche, haut droite), image fixe, centre dégagé */
+:root[data-wp-user="kop"]:not([data-theme="dark"]),
+:root[data-wp-user="kop"][data-theme="dark"] {
+  --wp-repeat: no-repeat;
+  --wp-size: min(60vmax, 900px) auto, min(42vmax, 620px) auto;
+  --wp-pos: left bottom, right top;
+}
+:root[data-wp-user="kop"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
+:root[data-wp-user="kop"][data-theme="dark"] { --wallpaper: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
+
 /* Aperçu dans la boutique : moitié thème clair, moitié thème sombre */
 .wp-swatch { display: grid; grid-template-columns: 1fr 1fr; height: 7rem; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); }
 .wp-swatch > span { background-repeat: repeat; background-position: top left; }
 .wp-swatch > span:first-child { background-color: #ffffff; }
 .wp-swatch > span:last-child { background-color: #0a0a0a; }
 .wp-swatch-tactique > span:last-child { background-color: #18231c; }
+.wp-swatch-kop > span { background-repeat: no-repeat; background-size: 75% auto, 50% auto; background-position: left bottom, right top; }
+.wp-swatch-kop > span:first-child { background-image: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
+.wp-swatch-kop > span:last-child { background-image: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
 .wp-swatch-maisons > span { background-repeat: repeat-x; background-size: auto 100%; background-position: bottom left; }
 .wp-swatch-tactique > span:first-child { background-image: var(--wp-tactique-light); }
 .wp-swatch-tactique > span:last-child { background-image: var(--wp-tactique-dark); }

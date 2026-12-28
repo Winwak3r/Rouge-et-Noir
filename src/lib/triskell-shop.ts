@@ -81,6 +81,16 @@ export const SHOP: ShopItem[] = [
     wallpaper: "maisons",
   },
   {
+    id: "fond-kop",
+    kind: "cosmetic",
+    name: "Fond d’écran « Le Kop »",
+    description: "Une trame de points rouges qui gronde depuis les coins de l’écran, comme une tribune en fusion. Blanc en thème clair, noir en thème sombre.",
+    cost: 50,
+    emoji: "🔴",
+    available: true,
+    wallpaper: "kop",
+  },
+  {
     id: "couleur-or",
     kind: "cosmetic",
     name: "Pseudo en or",
