@@ -163,6 +163,16 @@ export const SHOP: ShopItem[] = [
     wallpaper: "trame",
   },
   {
+    id: "fond-anim-fete",
+    kind: "cosmetic",
+    name: "Thème « Fête Rouge & Noir »",
+    description: "Animé. Pluie de confettis rouges et noirs entre bandes obliques et trames de points ; en thème sombre, fumigènes rouge et gris et projecteur allumé.",
+    cost: 75,
+    emoji: "🎊",
+    available: true,
+    wallpaper: "anim-fete",
+  },
+  {
     id: "fond-anim-soir",
     kind: "cosmetic",
     name: "Thème « Soir de match »",
