@@ -81,16 +81,6 @@ export const SHOP: ShopItem[] = [
     wallpaper: "maisons",
   },
   {
-    id: "fond-roazhon",
-    kind: "cosmetic",
-    name: "Fond d’écran « Roazhon Park »",
-    description: "L’entrée du Roazhon Park en grand, et tout le site en bleu nuit. Thème sombre uniquement : en thème clair, le fond du site reste.",
-    cost: 75,
-    emoji: "🏟️",
-    available: true,
-    wallpaper: "roazhon",
-  },
-  {
     id: "couleur-or",
     kind: "cosmetic",
     name: "Pseudo en or",
