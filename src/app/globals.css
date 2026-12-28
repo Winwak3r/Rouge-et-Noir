@@ -379,12 +379,24 @@ body::before {
 :root[data-wp-user="menhirs"][data-theme="dark"] { --wallpaper: var(--wp-menhirs-dark); }
 :root[data-wp-user="maisons"]:not([data-theme="dark"]) { --wallpaper: var(--wp-maisons-light); }
 :root[data-wp-user="maisons"][data-theme="dark"] { --wallpaper: var(--wp-maisons-dark); }
+/* Maisons à pans de bois : une seule rangée, grande, posée en bas de l'écran (comme une rue) */
+:root[data-wp-user="maisons"]:not([data-theme="dark"]),
+:root[data-wp-user="maisons"][data-theme="dark"] {
+  --wp-repeat: repeat-x;
+  --wp-size: auto 22rem;
+  --wp-pos: bottom center;
+}
+@media (max-width: 639px) {
+  :root[data-wp-user="maisons"]:not([data-theme="dark"]),
+  :root[data-wp-user="maisons"][data-theme="dark"] { --wp-size: auto 15rem; --wp-pos: center bottom 4.5rem; } /* au-dessus du menu du bas */
+}
 /* Aperçu dans la boutique : moitié thème clair, moitié thème sombre */
 .wp-swatch { display: grid; grid-template-columns: 1fr 1fr; height: 7rem; overflow: hidden; border-radius: 0.75rem; border: 1px solid var(--color-neutral-200); }
 .wp-swatch > span { background-repeat: repeat; background-position: top left; }
 .wp-swatch > span:first-child { background-color: #ffffff; }
 .wp-swatch > span:last-child { background-color: #0a0a0a; }
 .wp-swatch-tactique > span:last-child { background-color: #18231c; }
+.wp-swatch-maisons > span { background-repeat: repeat-x; background-size: auto 100%; background-position: bottom left; }
 .wp-swatch-tactique > span:first-child { background-image: var(--wp-tactique-light); }
 .wp-swatch-tactique > span:last-child { background-image: var(--wp-tactique-dark); }
 .wp-swatch-menhirs > span:first-child { background-image: var(--wp-menhirs-light); }
