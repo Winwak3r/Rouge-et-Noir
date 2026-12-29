@@ -5,7 +5,7 @@ import type { AnimKey } from "@/lib/animated-wallpapers";
 import { soirDeMatch } from "./soir-de-match";
 import { fete } from "./fete";
 import { projecteurs } from "./projecteurs";
-import { christmasTree, drawHat } from "./noel";
+import { drawHat, skyStars } from "./noel";
 
 // Fonds d'écran animés (boutique des Triskells) : un canevas fixe derrière tout le contenu, sans clic possible.
 // Léger : nombre de particules selon la taille de l'écran, pause quand l'onglet est caché, image fixe si le joueur
@@ -57,7 +57,7 @@ function neige(): Scene {
   const COL = 3;
   const caps = new WeakMap<object, Float32Array>();
   const dots = new Map<boolean, HTMLCanvasElement>();
-  const tree = christmasTree();
+  const stars = skyStars();
   // Bonnets de Père Noël : deux tuiles choisies une fois (elles gardent leur bonnet quand la page défile)
   let hats: { el: object; side: number }[] = [];
   const capOf = (s: Surf) => {
@@ -74,7 +74,7 @@ function neige(): Scene {
       flakes = [];
       pile = new Float32Array(N);
     },
-    step: ({ x, w, h, dark, bottom, surf, dpr }) => {
+    step: ({ x, w, h, dark, bottom, surf }) => {
       t++;
       let dot = dots.get(dark);
       if (!dot) dots.set(dark, (dot = softDot(dark ? "rgba(240,244,248,A)" : "rgba(160,178,198,A)")));
@@ -82,8 +82,8 @@ function neige(): Scene {
       const max = Math.min(70, h * 0.09);
       const want = Math.round((w * h) / 4200);
       const wind = Math.sin(t * 0.0021) * 0.35 + Math.sin(t * 0.0057 + 1.3) * 0.15;
-      // Sapin décoré dans le coin en bas à droite (derrière les flocons et le tas de neige)
-      tree(x, w, ground, dark, t, dpr);
+      // Quelques étoiles lumineuses dans le ciel (derrière les flocons)
+      stars(x, w, ground, dark, t);
       for (let k = 0; k < 3 && flakes.length < want; k++) flakes.push({ x: rnd(-40, w + 40), y: -8, z: Math.pow(Math.random(), 0.8), p: rnd(0, 6), ps: rnd(0.01, 0.03) });
       flakes = flakes.filter((f) => {
         const y0 = f.y;
