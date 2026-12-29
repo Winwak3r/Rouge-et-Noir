@@ -1,11 +1,14 @@
 import { ActionForm } from "@/components/ActionForm";
 import { PageTitle } from "@/components/PageTitle";
 import { SponsorLogo } from "@/components/SponsorLogo";
-import { setAdsEnabledAction } from "@/app/actions/admin";
+import { savePartnerSplashAction, setAdsEnabledAction } from "@/app/actions/admin";
+import { GeneralRewardImageUpload } from "@/components/GeneralRewardImageUpload";
+import { partnerSplash } from "@/lib/partner-splash";
 import { SLOTS, SPONSORS, adsEnabled, type SlotId } from "@/lib/sponsors";
 
 export default async function PartnersAdminPage() {
   const on = await adsEnabled();
+  const splash = await partnerSplash();
   return (
     <div className="space-y-6">
       <div>
@@ -21,6 +24,43 @@ export default async function PartnersAdminPage() {
           État : <strong>{on ? "affichés pour tous les joueurs" : "masqués"}</strong>
         </p>
       </ActionForm>
+      <section className="card space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Fenêtre partenaire d’accueil</h2>
+        <p className="text-sm text-neutral-600">
+          Affichée une fois par visite à l’ouverture du site, avec le logo du partenaire et celui de Rouge &amp; Noir et la
+          mention « Partenaire ». Elle se ferme toute seule au bout de 5 secondes, ou par la croix ; un clic ouvre le site du
+          partenaire (si un lien est saisi). Masquée aussi quand les emplacements sont masqués.
+        </p>
+        <ActionForm action={savePartnerSplashAction} submits={[{ label: "Enregistrer" }]} className="space-y-3">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="enabled" defaultChecked={splash.enabled} className="h-4 w-4 accent-rouge" />
+            Activer la fenêtre partenaire
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="label">Nom du partenaire</span>
+              <input name="name" defaultValue={splash.name} maxLength={60} className="input" />
+            </label>
+            <label className="block text-sm">
+              <span className="label">Lien de redirection</span>
+              <input name="url" defaultValue={splash.url} maxLength={300} className="input" placeholder="https://… (vide : pas de redirection)" />
+            </label>
+            <label className="block text-sm sm:col-span-2">
+              <span className="label">Texte</span>
+              <input name="text" defaultValue={splash.text} maxLength={140} className="input" />
+            </label>
+          </div>
+        </ActionForm>
+        <div className="space-y-1">
+          <p className="label text-sm">Logo du partenaire</p>
+          {!splash.logo && (
+            <p className="flex items-center gap-2 text-xs text-neutral-500">
+              Sans logo déposé : <SponsorLogo id="kafe" className="h-6 w-auto text-noir" /> (fictif)
+            </p>
+          )}
+          <GeneralRewardImageUpload endpoint="/api/partner-logo" current={splash.logo} />
+        </div>
+      </section>
       <section className="card space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Emplacements</h2>
         <ul className="divide-y divide-neutral-200">

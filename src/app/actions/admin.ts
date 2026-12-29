@@ -696,3 +696,23 @@ export async function setAdsEnabledAction(_: AdminState, form: FormData): Promis
   revalidatePath("/", "layout");
   return { message: on ? "Emplacements affichés." : "Emplacements masqués." };
 }
+
+/** Fenêtre partenaire à l'ouverture du site (Administration › Partenaires). */
+export async function savePartnerSplashAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { SPLASH_SETTING, partnerSplash, parseSplash } = await import("@/lib/partner-splash");
+  const { safeUrl } = await import("@/lib/general-rewards");
+  const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
+  const rawUrl = get("url").trim();
+  const url = rawUrl ? safeUrl(rawUrl) : "";
+  if (url === null) return { error: "Lien invalide (ex. https://www.exemple.fr)." };
+  const before = await partnerSplash();
+  const value = parseSplash({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), url, logo: before.logo });
+  const json = value as unknown as Prisma.InputJsonValue;
+  await prisma.appSetting.upsert({ where: { key: SPLASH_SETTING }, create: { key: SPLASH_SETTING, value: json }, update: { value: json } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: "UPDATE_PARTNER_SPLASH", entity: "AppSetting", entityId: SPLASH_SETTING, before: before as unknown as Prisma.InputJsonValue, after: json },
+  });
+  revalidatePath("/", "layout");
+  return { message: value.enabled ? "Fenêtre partenaire activée." : "Fenêtre partenaire enregistrée (désactivée)." };
+}

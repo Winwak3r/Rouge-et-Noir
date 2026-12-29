@@ -871,3 +871,7 @@ body::before {
 
 /* Aperçus des fonds d'écran : gros plan sur le motif (croix, flèche et rond du tableau tactique) */
 .wp-swatch-tactique > span { background-size: 480px auto, auto; background-position: -10px -14px, 0 0; }
+
+/* Fenêtre partenaire à l'ouverture du site */
+@keyframes splashBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }

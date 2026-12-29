@@ -31,15 +31,27 @@ async function shrink(file: File, max = 800): Promise<Blob> {
  * Dépôt de l'image d'un lot (Administration › Récompenses) : envoyée tout de suite, elle remplace l'illustration
  * du lot (le champ « Illustration » du formulaire est mis à jour en même temps).
  */
-export function GeneralRewardImageUpload({ slot, current, inputId }: { slot: string; current: string; inputId: string }) {
+export function GeneralRewardImageUpload({
+  slot,
+  current,
+  inputId,
+  endpoint,
+}: {
+  slot?: string;
+  current: string;
+  inputId?: string;
+  /** Adresse d'envoi (par défaut : l'image du lot `slot`) */
+  endpoint?: string;
+}) {
+  const url = endpoint ?? `/api/general-reward-image/${slot}`;
   const router = useRouter();
   const file = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [src, setSrc] = useState(current.startsWith("/api/general-reward-image/") ? current : null);
+  const [src, setSrc] = useState(current.startsWith("/api/") ? current : null);
 
   const setField = (v: string) => {
-    const el = document.getElementById(inputId) as HTMLInputElement | null;
+    const el = inputId ? (document.getElementById(inputId) as HTMLInputElement | null) : null;
     if (el) el.value = v;
   };
 
@@ -50,7 +62,7 @@ export function GeneralRewardImageUpload({ slot, current, inputId }: { slot: str
     try {
       const body = new FormData();
       body.set("file", await shrink(f), f.type === "image/png" ? "lot.png" : "lot.jpg");
-      const res = await fetch(`/api/general-reward-image/${slot}`, { method: "PUT", body });
+      const res = await fetch(url, { method: "PUT", body });
       const data = (await res.json().catch(() => ({}))) as { src?: string; error?: string };
       if (!res.ok || !data.src) throw new Error(data.error ?? "Envoi impossible.");
       setSrc(data.src);
@@ -67,7 +79,7 @@ export function GeneralRewardImageUpload({ slot, current, inputId }: { slot: str
   const remove = async () => {
     setBusy(true);
     setError(null);
-    const res = await fetch(`/api/general-reward-image/${slot}`, { method: "DELETE" });
+    const res = await fetch(url, { method: "DELETE" });
     const data = (await res.json().catch(() => ({}))) as { picture?: string; error?: string };
     setBusy(false);
     if (!res.ok) return setError(data.error ?? "Suppression impossible.");

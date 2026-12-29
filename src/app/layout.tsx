@@ -10,6 +10,10 @@ import { wallpapers } from "@/lib/wallpaper";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
 import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
 import { clubCrest } from "@/lib/club-crest";
+import { PartnerSplash } from "@/components/PartnerSplash";
+import { SponsorLogo } from "@/components/SponsorLogo";
+import { partnerSplash } from "@/lib/partner-splash";
+import { adsEnabled } from "@/lib/sponsors";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/db";
 import "./globals.css";
@@ -40,6 +44,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const wp = await wallpapers();
   // Fond d'écran personnel du joueur connecté (acheté dans la boutique des Triskells) : prioritaire sur celui du site
   const me = await getCurrentUser().catch(() => null);
+  // Fenêtre partenaire d'accueil (Administration › Partenaires)
+  const splash = await partnerSplash();
+  const showSplash = splash.enabled && (await adsEnabled());
   const myWp = me
     ? await prisma.user
         .findUnique({ where: { id: me.id }, select: { wallpaper: true } })
@@ -62,6 +69,21 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </main>
           <Footer />
         </div>
+        {showSplash && (
+          <PartnerSplash
+            name={splash.name}
+            text={splash.text}
+            url={splash.url}
+            partnerLogo={
+              splash.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={splash.logo} alt={splash.name} className="max-h-16 w-auto max-w-[9rem] object-contain" />
+              ) : (
+                <SponsorLogo id="kafe" className="h-12 w-auto" />
+              )
+            }
+          />
+        )}
       </body>
     </html>
   );
