@@ -883,5 +883,6 @@ body::before {
 .partner-splash { animation: splashOut 0.3s ease-out 7.2s forwards; }
 /* déjà vu pendant cette visite : jamais affiché */
 :root[data-splash-seen] .partner-splash { display: none; }
-/* pendant le chargement : la page derrière ne défile pas */
-:root[data-splash-on] body, :root[data-splash-on] #app-scroll { overflow: hidden; }
+/* pendant le chargement (et seulement tant que l'écran est là) : la page derrière ne défile pas */
+:root[data-splash-on]:not([data-splash-seen]):has(.partner-splash) body,
+:root[data-splash-on]:not([data-splash-seen]):has(.partner-splash) #app-scroll { overflow: hidden; }

@@ -69,6 +69,7 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
           if (p < 100) raf = requestAnimationFrame(tick);
           else {
             root.setAttribute("data-splash-seen", "");
+            root.removeAttribute("data-splash-on"); // la page défile de nouveau
             setOpen(false);
           }
         };
