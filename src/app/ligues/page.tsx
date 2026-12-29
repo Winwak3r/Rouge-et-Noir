@@ -10,6 +10,7 @@ import { LeagueAvatar } from "@/components/LeagueAvatar";
 import { CreateLeagueForm, JoinLeagueForm } from "@/components/LeagueForms";
 import { LeagueHub, type LeaguePanel } from "@/components/LeagueHub";
 import { InvitePopup } from "@/components/InvitePopup";
+import { LeagueMenu } from "@/components/LeagueMenu";
 import { PageTitle } from "@/components/PageTitle";
 import { requireUser } from "@/lib/auth/session";
 import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
@@ -39,7 +40,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
   const active = leagues.filter((m) => m.isActive);
   const canAdd = canJoinAnother(leagues.length);
 
-  // Panneau d'infos de chaque ligue (à droite du classement)
+  // Sous les pastilles : ligne d'infos et boutons de chaque ligue, et ses Trésors du Terroir
   const panels: Record<string, LeaguePanel> = {};
   const quotas = await bonusQuotas();
   const photos = await rewardImageVersions(active.map((m) => m.leagueId));
@@ -57,117 +58,110 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       const base = readRewards(l.rewards);
       const rewards = base ? { ...base, images: photos.get(l.id) ?? {} } : null;
       const isDefault = user.activeLeagueId === l.id;
-      panels[l.id] = {
-        info: (
-          // Bloc compact (même hauteur que la tuile de la ligue sur ordinateur) : nom + compétitions, description,
-          // joueurs, puis les boutons de gestion
-          // Ordinateur : les Trésors du Terroir restants sont à droite de ce bandeau
-          <section className="card flex h-full items-center gap-4 px-3 py-2">
-          <div className="flex min-w-0 flex-1 flex-col justify-center gap-1">
-            <div className="flex min-w-0 items-center gap-2">
-              <p className="truncate font-display text-xl font-bold uppercase leading-tight tracking-wide text-noir">{l.name}</p>
-              <span className="flex shrink-0 gap-1">
-                {l.competitions.map((c) => (
-                  <CompetitionBadge key={c} code={c} logo={board.logos[c]} className="!h-5 !w-5" />
-                ))}
-              </span>
-            </div>
-            {l.description && (
-              <p className="truncate text-sm text-neutral-600" title={l.description}>
-                {l.description.length > 50 ? `${l.description.slice(0, 50)}…` : l.description}
+      const members = `${l._count.members} joueur${l._count.members > 1 ? "s" : ""}`;
+      const meta = [l.description, members, isDefault ? "ligue par défaut" : ""].filter(Boolean).join(" · ");
+      // Fenêtre « Infos et récompenses » (menu « ⋯ »)
+      const about = (
+        <div className="space-y-3">
+          <div className="flex items-center gap-3 pr-8">
+            <LeagueAvatar leagueId={l.id} name={l.name} at={board.views.find((v) => v.key === l.id)?.imageAt ?? null} size={48} />
+            <div className="min-w-0">
+              <p className="truncate font-display text-2xl font-bold uppercase leading-tight tracking-wide">{l.name}</p>
+              <p className="text-xs text-neutral-500">
+                {members} · {admin ? "Administrateur" : "Membre"}
+                {isDefault ? " · Ligue par défaut" : ""}
               </p>
-            )}
-            <p className="text-xs text-neutral-500">
-              {l._count.members} joueur{l._count.members > 1 ? "s" : ""} · {admin ? "Administrateur" : "Membre"}
-              {isDefault ? " · Ligue par défaut" : ""}
-            </p>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5">
-              {admin && (
-                <Link href={`/ligue?id=${l.id}`} className="btn-primary px-2.5 py-1 text-xs">
-                  Gérer
-                </Link>
-              )}
-              <InvitePopup>
-            {admin ? (
-                  <InviteBox key={l.id} leagueId={l.id} url={url} code={l.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
-                ) : (
-                  <div className="space-y-1 text-sm">
-                    <p>
-                      Code d’invitation : <strong className="font-mono tracking-wider">{l.inviteCode}</strong>
-                    </p>
-                    <p className="break-all text-xs text-neutral-600">{url}</p>
-                  </div>
-                )}
-              </InvitePopup>
-              {!isDefault && (
-                <form action={setDefaultLeagueAction}>
-                  <input type="hidden" name="leagueId" value={l.id} />
-                  <button className="btn-secondary px-2.5 py-1 text-xs">Définir par défaut</button>
-                </form>
-              )}
-              <Link href={`/ligues/quitter?id=${l.id}`} className="btn-secondary px-3 py-1 text-xs text-red-700">
-                Quitter
-              </Link>
             </div>
           </div>
-            {stock && (
-              <ul className="hidden shrink-0 space-y-1 border-l border-neutral-200 pl-4 lg:block" aria-label="Mes Trésors du Terroir restants">
-                {BONUS_KINDS.map((k) => (
-                  <li key={k} className="flex items-center gap-2">
-                    <BonusIcon kind={k} size={26} />
-                    <span className="w-[5.5rem] text-xs leading-tight">{BONUS_INFO[k].name}</span>
-                    <span className={`text-sm font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
-                      {stock[k]}/{quotas[k]}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        ),
-        // Téléphone (« Infos de ligue ») : Trésors du Terroir puis récompenses de la ligue
-        bonus: (
-          <>
-          {stock && (
-          <section className="card space-y-2">
-            <h2 className="whitespace-nowrap font-display text-base font-bold uppercase tracking-normal text-rouge">Mes Trésors du Terroir</h2>
-            {/* blanc en thème sombre, gris en thème clair (le blanc y serait invisible sur le bloc blanc) */}
-            <p className="hint-white -mt-1 text-xs italic">Bonus disponibles</p>
-            <ul className="space-y-2">
-              {BONUS_KINDS.map((k) => (
-                <li key={k} className="flex items-center gap-2 text-sm">
-                  <BonusIcon kind={k} size={30} />
-                  <span className="min-w-0 flex-1 leading-tight">{BONUS_INFO[k].name}</span>
-                  {/* restant / nombre de la saison */}
-                  <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
-                    {stock[k]}/{quotas[k]}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
-          )}
+          {l.description && <p className="text-sm text-neutral-700">{l.description}</p>}
+          <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
+            <span className="font-bold uppercase tracking-wide text-neutral-500">Compétitions</span>
+            {l.competitions.map((c) => (
+              <span key={c} className="inline-flex items-center gap-1">
+                <CompetitionBadge code={c} logo={board.logos[c]} className="!h-5 !w-5" />
+              </span>
+            ))}
+          </div>
           {rewards && (
-            <section className="card space-y-2">
+            <section className="space-y-2 border-t border-neutral-200 pt-3">
               <h2 className="font-display text-base font-bold uppercase tracking-normal text-rouge">Les récompenses de la ligue</h2>
               <RewardsList rewards={rewards} leagueId={l.id} />
             </section>
           )}
-          </>
+        </div>
+      );
+      panels[l.id] = {
+        line: (
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="min-w-0 flex-1 basis-48 truncate text-sm text-neutral-600" title={meta}>
+              {meta}
+            </p>
+            <InvitePopup>
+              {admin ? (
+                <InviteBox key={l.id} leagueId={l.id} url={url} code={l.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
+              ) : (
+                <div className="space-y-1 text-sm">
+                  <p>
+                    Code d’invitation : <strong className="font-mono tracking-wider">{l.inviteCode}</strong>
+                  </p>
+                  <p className="break-all text-xs text-neutral-600">{url}</p>
+                </div>
+              )}
+            </InvitePopup>
+            {admin && (
+              <Link href={`/ligue?id=${l.id}`} className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs">
+                <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />
+                </svg>
+                Gérer
+              </Link>
+            )}
+            <LeagueMenu
+              name={l.name}
+              about={about}
+              quitHref={`/ligues/quitter?id=${l.id}`}
+              setDefault={
+                isDefault ? null : (
+                  <form action={setDefaultLeagueAction}>
+                    <input type="hidden" name="leagueId" value={l.id} />
+                    <button>
+                      <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
+                        <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
+                      </svg>
+                      Définir par défaut
+                    </button>
+                  </form>
+                )
+              }
+            />
+          </div>
         ),
-        invite: null,
+        // Mes Trésors du Terroir restants, en petites pastilles
+        tresors: stock ? (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs" aria-label="Mes Trésors du Terroir restants">
+            <span className="mr-1 font-bold uppercase tracking-wide text-neutral-500">Mes Trésors du Terroir</span>
+            {BONUS_KINDS.map((k) => (
+              <span
+                key={k}
+                title={BONUS_INFO[k].name}
+                className={`inline-flex items-center gap-1 rounded-full border border-neutral-200 bg-surface py-0.5 pl-0.5 pr-2 ${stock[k] > 0 ? "" : "opacity-50"}`}
+              >
+                <BonusIcon kind={k} size={20} />
+                <span className="hidden sm:inline">{BONUS_INFO[k].name}</span>
+                <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
+                  {stock[k]}/{quotas[k]}
+                </span>
+              </span>
+            ))}
+          </div>
+        ) : null,
       };
     }),
   );
   panels.general = {
-    info: (
-      <section className="card space-y-2">
-        <p className="font-display text-xl font-bold uppercase tracking-wide text-noir">Général R&amp;N</p>
-        <p className="text-sm text-neutral-600">Tous les joueurs, sur toute la saison (hors Trésors du Terroir).</p>
-      </section>
-    ),
-    bonus: null,
-    invite: null,
+    line: <p className="text-sm text-neutral-600">Tous les joueurs inscrits, sur toute la saison (hors Trésors du Terroir).</p>,
+    tresors: null,
   };
 
   return (
@@ -176,7 +170,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         compactBar={false}
         className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl"
         aside={
-          <Link href="/ligues/nouvelle" className="hbtn-green">
+          <Link href="/ligues/nouvelle" className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
             <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>

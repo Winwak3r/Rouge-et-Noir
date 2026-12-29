@@ -1,8 +1,7 @@
 "use client";
 
-import { LeagueCarousel } from "./LeagueCarousel";
 import { useRouter } from "next/navigation";
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueAvatar } from "./LeagueAvatar";
@@ -10,29 +9,22 @@ import { StandingsBoard, type BoardView } from "./StandingsBoard";
 import type { Prize } from "@/lib/prizes";
 import { onPageScroll } from "@/lib/page-scroll";
 
-/** Panneau d'une ligue, en trois parties (placées différemment sur ordinateur et sur mobile). */
+/** Ce qui s'affiche sous les pastilles pour la ligue choisie */
 export interface LeaguePanel {
-  info: ReactNode;
-  bonus: ReactNode | null;
-  invite: ReactNode | null;
+  /** Ligne d'infos : description · joueurs, puis Inviter / Gérer / menu « ⋯ » */
+  line: ReactNode;
+  /** Mes Trésors du Terroir restants (pastilles), s'il y en a */
+  tresors: ReactNode | null;
 }
 
-const STEP_MS = 1000; // déplacement des ligues et apparition de leurs infos
-const CLOSE_MS = 600; // 1) repli des infos de la ligue affichée
-const MOVE_MS = 500; // 2) la tuile de la nouvelle ligue glisse tout à gauche
-// 3) puis ses infos se déroulent (INFO_MS)
-const INFO_MS = 1000; // durée du déroulé des infos
-const RANK_DELAY = 350; // Classement : délai après que la tuile de la ligue est passée tout à gauche
-const BONUS_DELAY = 950; // Mes Trésors du Terroir : idem
-const REVEAL_MS = 600; // durée de leur apparition
-const T = "mb-2 font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl";
+const T = "font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl";
 
 /**
- * « Mes Ligues ».
- *  - Ordinateur : la ligue choisie se place toujours en premier à gauche (les autres glissent à sa droite) et ses infos
- *    apparaissent sur la même ligne ; puis « Classement » (80 %) et enfin « Mes Trésors du Terroir » (20 %).
- *  - Mobile : tuiles des ligues, puis « Classement » / « Infos de ligue ».
- *  - Au défilement : barres fixes (ligues, puis Classement / Infos sur mobile).
+ * « Mes Ligues », version épurée (ordinateur et téléphone) :
+ *  1. les ligues en pastilles (la ligue choisie entourée de rouge) ;
+ *  2. une ligne d'infos de la ligue choisie avec ses boutons (Inviter, Gérer, « ⋯ »), puis ses Trésors du Terroir ;
+ *  3. le classement (titre et partenaire sur la même ligne).
+ * Au défilement : barre fixe avec les petites pastilles et le bouton « + ».
  */
 export function LeagueHub(props: {
   views: BoardView[];
@@ -49,95 +41,19 @@ export function LeagueHub(props: {
 }) {
   const router = useRouter();
   const [sel, setSel] = useState(props.views.some((v) => v.key === props.initial) ? props.initial : props.views[0]?.key);
-  const [mTab, setMTab] = useState<"rank" | "info">("rank");
   const [top, setTop] = useState(0);
   const [showBar, setShowBar] = useState(false);
-  const [showTabs, setShowTabs] = useState(false);
   const [mounted, setMounted] = useState(false);
   const barMark = useRef<HTMLDivElement>(null);
-  const tabsMark = useRef<HTMLDivElement>(null);
+  const chips = useRef(new Map<string, HTMLElement>());
   const BAR_H = 52;
 
-  // Ordinateur, au clic sur une autre ligue :
-  //  1. les infos de la ligue affichée se replient (les autres tuiles se rapprochent de sa photo) ;
-  //  2. la tuile de la nouvelle ligue glisse aussitôt tout à gauche ;
-  //  3. ses infos se déroulent et repoussent les autres tuiles vers la droite.
-  const [shown, setShown] = useState(sel); // ligue placée en premier (avec ses infos)
-  const [boardSel, setBoardSel] = useState(sel); // ligue du classement / des trésors (ordinateur)
-  const [infoOpen, setInfoOpen] = useState(true);
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  // Largeur des infos une fois déroulées : la place laissée par la photo et les autres tuiles
-  const rowRef = useRef<HTMLDivElement>(null);
-  const [infoW, setInfoW] = useState(0);
-  useEffect(() => {
-    const row = rowRef.current;
-    if (!row) return;
-    const measure = () => {
-      const others = props.views.length - 1;
-      const photo = 120 + 4; // photo carrée (hauteur du bloc) + bordures
-      setInfoW(Math.max(0, row.getBoundingClientRect().width - photo - others * (96 + 12) - 12));
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
-    ro.observe(row);
-    return () => ro.disconnect();
-  }, [props.views.length]);
-
-  const firstStage = useRef(true);
-  // Étapes d'apparition (ordinateur) : 0 ligues + infos · 1 Classement · 2 Trésors
-  const [stage, setStage] = useState(0);
-  useEffect(() => {
-    setStage(0);
-    // Au changement de ligue, on attend que sa tuile soit passée tout à gauche (repli + déplacement) ;
-    // à l'ouverture de la page, rien ne bouge : pas d'attente
-    const wait = firstStage.current ? 0 : CLOSE_MS + MOVE_MS;
-    firstStage.current = false;
-    const a = window.setTimeout(() => setStage(1), wait + RANK_DELAY);
-    const b = window.setTimeout(() => setStage(2), wait + BONUS_DELAY);
-    return () => {
-      clearTimeout(a);
-      clearTimeout(b);
-    };
-  }, [sel]);
-
-  // Déplacement animé des tuiles (ordinateur) : on mémorise leur position avant le changement, puis on les fait glisser
-  const tileRefs = useRef(new Map<string, HTMLElement>());
-  const before = useRef(new Map<string, DOMRect>());
   const choose = (key: string) => {
     if (key === sel) return;
-    timers.current.forEach(clearTimeout);
-    setSel(key); // mobile : suit aussitôt
-    setStage(0); // ordinateur : classement et trésors s'effacent (toujours ceux de l'ancienne ligue)…
-    setInfoOpen(false); // 1. repli des infos de la ligue affichée
-    timers.current = [
-      window.setTimeout(() => {
-        // … et ne passent à la nouvelle ligue qu'une fois effacés
-        setBoardSel(key);
-        // 2. la nouvelle ligue passe tout à gauche (position de départ mémorisée pour l'animation)
-        before.current = new Map([...tileRefs.current].map(([k, el]) => [k, el.getBoundingClientRect()]));
-        setShown(key);
-      }, CLOSE_MS),
-      window.setTimeout(() => setInfoOpen(true), CLOSE_MS + MOVE_MS), // 3. déroulé de ses infos
-    ];
+    setSel(key);
+    // téléphone : la pastille choisie reste visible dans la rangée qui défile
+    chips.current.get(key)?.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
   };
-  useLayoutEffect(() => {
-    if (before.current.size === 0) return;
-    for (const [k, el] of tileRefs.current) {
-      const b = before.current.get(k);
-      if (!b) continue;
-      const a = el.getBoundingClientRect();
-      const dx = b.left - a.left;
-      const dy = b.top - a.top;
-      if (dx || dy) {
-        el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: "translate(0, 0)" }], {
-          duration: MOVE_MS,
-          easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-        });
-      }
-    }
-    before.current = new Map();
-  }, [shown]);
 
   useEffect(() => setMounted(true), []);
   useEffect(() => {
@@ -155,9 +71,7 @@ export function LeagueHub(props: {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const b = barMark.current?.getBoundingClientRect().top ?? Infinity;
-        const t = tabsMark.current?.getBoundingClientRect().top ?? Infinity;
         setShowBar(b < top);
-        setShowTabs(t < top + BAR_H);
       });
     };
     onScroll();
@@ -168,7 +82,7 @@ export function LeagueHub(props: {
       offScroll();
       window.removeEventListener("resize", onScroll);
     };
-  }, [top, sel]);
+  }, [top]);
 
   const back = () => {
     const fromSite = document.referrer.startsWith(window.location.origin);
@@ -176,230 +90,99 @@ export function LeagueHub(props: {
     else router.push("/");
   };
 
-  const image = (v: BoardView) =>
+  const image = (v: BoardView, size: number) =>
     v.key === "general" ? (
       // eslint-disable-next-line @next/next/no-img-element
       <img src="/icon-192.png" alt="" className="h-full w-full object-cover" />
     ) : (
-      <LeagueAvatar leagueId={v.key} name={v.name} at={v.imageAt} size={96} radius={0} className="!h-full !w-full !ring-0" />
+      <LeagueAvatar leagueId={v.key} name={v.name} at={v.imageAt} size={size} radius={0} className="!h-full !w-full !ring-0" />
     );
 
-  // Tuile : image en bloc, nom en dessous (20 caractères, une ligne), contour rouge si sélectionnée
-  const tile = (v: BoardView, size: string, withRef: boolean) => {
+  /** Pastille d'une ligue : image ronde + nom (+ « admin ») ; contour rouge si choisie */
+  const chip = (v: BoardView, small: boolean) => {
     const on = v.key === sel;
     const admin = props.adminKeys?.includes(v.key);
-    const label = v.name.length > 20 ? `${v.name.slice(0, 20)}…` : v.name;
     return (
       <button
         key={v.key}
-        ref={withRef ? (el) => void (el ? tileRefs.current.set(v.key, el) : tileRefs.current.delete(v.key)) : undefined}
+        ref={small ? undefined : (el) => void (el ? chips.current.set(v.key, el) : chips.current.delete(v.key))}
         type="button"
         role="tab"
         aria-selected={on}
         title={v.name}
         onClick={() => choose(v.key)}
-        className={`group flex min-w-0 shrink-0 flex-col items-center gap-1 ${size}`}
+        className={`inline-flex shrink-0 items-center gap-2 rounded-full border bg-[var(--color-surface)] text-sm transition-colors ${
+          small ? "p-0.5 sm:pr-3" : "py-1 pl-1 pr-3.5"
+        } ${on ? "border-2 border-rouge font-bold text-noir" : "border-neutral-300 text-neutral-600 hover:border-neutral-500 hover:text-noir"}`}
       >
-        <span
-          className={`relative block aspect-square w-full overflow-hidden rounded-xl border-2 bg-[var(--color-surface)] transition-colors ${
-            on ? "border-rouge" : "border-neutral-200 group-hover:border-neutral-400"
-          }`}
-        >
-          {image(v)}
-          {admin && <span className="absolute right-0.5 top-0.5 rounded bg-rouge px-1 py-px text-[8px] font-bold uppercase tracking-wide text-white shadow">Admin</span>}
-        </span>
-        <span className={`block w-full truncate text-center text-[11px] font-semibold sm:text-sm ${on ? "text-rouge" : "text-neutral-700"}`}>{label}</span>
+        <span className={`block shrink-0 overflow-hidden rounded-full border border-neutral-200 ${small ? "h-7 w-7" : "h-8 w-8"}`}>{image(v, small ? 28 : 32)}</span>
+        <span className={`max-w-[11rem] truncate ${small ? "hidden sm:inline" : ""}`}>{v.name}</span>
+        {admin && !small && <span className="rounded bg-rouge px-1 py-px text-[9px] font-bold uppercase tracking-wide text-white">Admin</span>}
       </button>
     );
   };
 
-  // Petites pastilles de la barre fixe (images seules sur mobile)
-  const leagueButtons = () =>
-    props.views.map((v) => {
-      const on = v.key === sel;
-      return (
-        <button
-          key={v.key}
-          type="button"
-          role="tab"
-          aria-selected={on}
-          title={v.name}
-          aria-label={v.name}
-          onClick={() => choose(v.key)}
-          className={`inline-flex shrink-0 items-center gap-2 rounded-md border-2 bg-[var(--color-surface)] p-0.5 text-sm font-semibold transition-colors sm:pr-3 ${
-            on ? "border-rouge" : "border-neutral-300 hover:border-neutral-500"
-          }`}
-        >
-          <span className="block h-7 w-7 overflow-hidden rounded">{image(v)}</span>
-          <span className="hidden max-w-[10rem] truncate sm:inline">{v.name}</span>
-        </button>
-      );
-    });
-
-  const tabButtons = (
-    <>
-      {(
-        [
-          ["rank", "Classement"],
-          ["info", "Infos de ligue"],
-        ] as const
-      ).map(([k, label]) => (
-        <button
-          key={k}
-          type="button"
-          role="tab"
-          aria-selected={mTab === k}
-          onClick={() => setMTab(k)}
-          className={`py-2.5 text-sm font-bold transition-colors ${mTab === k ? "bg-rouge text-white" : "bg-neutral-100 text-neutral-600"}`}
-        >
-          {label}
-        </button>
-      ))}
-    </>
-  );
-
-  const panel = props.panels[sel] ?? { info: null, bonus: null, invite: null };
-  const rankCol = useRef<HTMLDivElement>(null);
-
-  const board = <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />;
-  const boardPc = (
-    <StandingsBoard views={props.views} initial={boardSel} forcedKey={boardSel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />
-  );
-  const ordered = [...props.views].sort((a, b) => (a.key === shown ? -1 : b.key === shown ? 1 : 0));
-  const shownInfo = props.panels[shown]?.info ?? null;
-  const appear = (visible: boolean) =>
-    `transition-all ease-out ${visible ? "translate-x-0 opacity-100" : "pointer-events-none translate-x-4 opacity-0"}`;
+  const panel = props.panels[sel] ?? { line: null, tresors: null };
 
   return (
     <div className="space-y-4">
-      <div ref={barMark}>
-        {/* Mobile : carrousel horizontal, une ligue centrée à la fois (balayage + pastilles), Général R&N compris */}
-        <LeagueCarousel
-          items={props.views.map((v) => ({ key: v.key, name: v.name, image: image(v), admin: props.adminKeys?.includes(v.key) }))}
-          selected={sel}
-          onSelect={choose}
-        />
-
-        {/* Ordinateur : la ligue choisie en premier, ses infos juste à droite (même hauteur que la tuile),
-            puis les autres ligues */}
-        <div ref={rowRef} role="tablist" aria-label="Ligue affichée" className="hidden items-stretch gap-3 lg:flex">
-          {ordered.slice(0, 1).map((v) => (
-            // Un seul bloc : la photo, puis les infos qui se déroulent vers la droite (contour rouge)
-            <div
-              key={v.key}
-              ref={(el) => void (el ? tileRefs.current.set(v.key, el) : tileRefs.current.delete(v.key))}
-              role="tab"
-              aria-selected
-              className="flex h-[7.5rem] shrink-0 overflow-hidden rounded-xl border-2 border-rouge bg-[var(--color-surface)]"
-            >
-              <span className="relative block aspect-square h-full shrink-0 overflow-hidden">
-                {image(v)}
-                {props.adminKeys?.includes(v.key) && (
-                  <span className="absolute right-1 top-1 rounded bg-rouge px-1 py-px text-[9px] font-bold uppercase tracking-wide text-white shadow">Admin</span>
-                )}
-              </span>
-              <div
-                className="overflow-hidden"
-                style={{ width: infoOpen ? infoW : 0, transition: `width ${infoOpen ? INFO_MS : CLOSE_MS}ms cubic-bezier(0.4, 0, 0.2, 1)` }}
-              >
-                <div
-                  className="h-full [&>section]:h-full [&>section]:rounded-none [&>section]:border-0 [&>section]:bg-transparent [&>section]:shadow-none"
-                  style={{ width: infoW }}
-                >
-                  {shownInfo}
-                </div>
-              </div>
-            </div>
-          ))}
-          {ordered.slice(1).map((v) => tile(v, "w-24", true))}
+      {/* 1. Les ligues : une rangée qui défile sur téléphone, qui passe à la ligne sur ordinateur */}
+      <div ref={barMark} className="space-y-3">
+        <div role="tablist" aria-label="Ligue affichée" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+          {props.views.map((v) => chip(v, false))}
+        </div>
+        {/* 2. Infos et boutons de la ligue choisie, puis ses Trésors du Terroir */}
+        <div key={sel} className="page-enter space-y-2">
+          {panel.line}
+          {panel.tresors}
         </div>
       </div>
 
-      {/* Téléphone : partenaire du classement, discret, au-dessus */}
-      {props.rankSponsor && <div className="-mb-2 flex justify-end lg:hidden">{props.rankSponsor}</div>}
+      <div className="border-t border-neutral-200" />
 
-      {/* Ordinateur : Classement (80 %) puis Mes Trésors du Terroir (20 %), l'un après l'autre */}
-      <div className="hidden items-start gap-4 lg:flex">
-        {/* Classement sur toute la largeur : les Trésors sont dans le bandeau d'infos de la ligue */}
-        <div ref={rankCol} className={`w-full min-w-0 ${appear(stage >= 1)}`} style={{ transitionDuration: `${REVEAL_MS}ms` }}>
-          {/* Titre et partenaire du classement sur la même ligne */}
-          <div className="mb-2 flex items-center justify-between gap-3">
-            <h2 className={`${T} !mb-0`}>Classement</h2>
-            {props.rankSponsor}
-          </div>
-          {boardPc}
+      {/* 3. Le classement */}
+      <section className="space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
+          <h2 className={T}>Classement</h2>
+          {props.rankSponsor}
         </div>
-      </div>
-      {/* Mobile : Général → infos puis classement ; ligue → Classement / Infos de ligue */}
-      <div className="lg:hidden">
-        {sel === "general" ? (
-          // Général R&N : directement le classement (sans la tuile de présentation)
-          <div className="space-y-4">{board}</div>
-        ) : (
-          <div className="space-y-3">
-            <div ref={tabsMark} role="tablist" className="-mx-4 grid grid-cols-2 divide-x divide-neutral-200 border-y border-neutral-200">
-              {tabButtons}
-            </div>
-            {mTab === "rank" ? (
-              board
-            ) : (
-              <div className="space-y-4">
-                {panel.info}
-                {panel.bonus}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+        <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />
+      </section>
 
-      {/* Barres fixes, rendues dans <body> (indépendantes de l'animation d'arrivée de la page) */}
+      {/* Barre fixe au défilement, rendue dans <body> */}
       {mounted &&
         createPortal(
-          <>
-            <div
-              aria-hidden={!showBar}
-              className={`fixed inset-x-0 z-[25] border-b border-neutral-200 bg-[var(--header-bg)] shadow-sm transition-all duration-300 ${
-                showBar ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
-              }`}
-              style={{ top, height: BAR_H }}
-            >
-              <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
-                <button type="button" onClick={back} aria-label="Retour" tabIndex={showBar ? 0 : -1} className="-ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-noir hover:bg-neutral-100 hover:text-rouge">
-                  <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M19 12H5M12 19l-7-7 7-7" />
-                  </svg>
-                </button>
-                <span aria-hidden className="h-6 w-px shrink-0 bg-neutral-300" />
-                <span className="shrink-0 font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl">Mes Ligues</span>
-                <div role="tablist" aria-label="Ligue affichée" className="ml-1 flex min-w-0 gap-1.5 overflow-x-auto sm:gap-2">
-                  {leagueButtons()}
-                </div>
-                <a
-                  href="/ligues/nouvelle"
-                  aria-label="Créer ou rejoindre une ligue"
-                  title="Créer ou rejoindre une ligue"
-                  tabIndex={showBar ? 0 : -1}
-                  className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-600 text-white shadow-sm transition-colors hover:bg-green-700"
-                >
-                  <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </a>
+          <div
+            aria-hidden={!showBar}
+            className={`fixed inset-x-0 z-[25] border-b border-neutral-200 bg-[var(--header-bg)] shadow-sm transition-all duration-300 ${
+              showBar ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
+            }`}
+            style={{ top, height: BAR_H }}
+          >
+            <div className="mx-auto flex h-full max-w-5xl items-center gap-2 px-4">
+              <button type="button" onClick={back} aria-label="Retour" tabIndex={showBar ? 0 : -1} className="-ml-1 grid h-9 w-9 shrink-0 place-items-center rounded-full text-noir hover:bg-neutral-100 hover:text-rouge">
+                <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M19 12H5M12 19l-7-7 7-7" />
+                </svg>
+              </button>
+              <span aria-hidden className="h-6 w-px shrink-0 bg-neutral-300" />
+              <span className="shrink-0 font-display text-xl font-bold uppercase tracking-wide text-rouge sm:text-2xl">Mes Ligues</span>
+              <div role="tablist" aria-label="Ligue affichée" className="ml-1 flex min-w-0 gap-1.5 overflow-x-auto sm:gap-2">
+                {props.views.map((v) => chip(v, true))}
               </div>
-            </div>
-            {sel !== "general" && (
-              <div
-                role="tablist"
-                aria-hidden={!showTabs}
-                className={`fixed inset-x-0 z-[24] grid grid-cols-2 divide-x divide-neutral-200 border-b border-neutral-200 shadow-sm transition-all duration-300 lg:hidden ${
-                  showTabs && showBar ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
-                }`}
-                style={{ top: top + BAR_H }}
+              <a
+                href="/ligues/nouvelle"
+                aria-label="Créer ou rejoindre une ligue"
+                title="Créer ou rejoindre une ligue"
+                tabIndex={showBar ? 0 : -1}
+                className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-300 bg-surface text-noir shadow-sm transition-colors hover:border-neutral-500"
               >
-                {tabButtons}
-              </div>
-            )}
-          </>,
+                <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+              </a>
+            </div>
+          </div>,
           document.body,
         )}
     </div>
