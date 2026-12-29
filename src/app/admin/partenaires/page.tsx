@@ -25,16 +25,16 @@ export default async function PartnersAdminPage() {
         </p>
       </ActionForm>
       <section className="card space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Fenêtre partenaire d’accueil</h2>
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Écran de chargement partenaire</h2>
         <p className="text-sm text-neutral-600">
-          Affichée une fois par visite à l’ouverture du site, avec le logo du partenaire et celui de Rouge &amp; Noir et la
-          mention « Partenaire ». Elle se ferme toute seule au bout de 5 secondes, ou par la croix ; un clic ouvre le site du
-          partenaire (si un lien est saisi). Masquée aussi quand les emplacements sont masqués.
+          Plein écran, une fois par visite, avant l’accès au site : logo du partenaire et logo Rouge &amp; Noir, mention
+          « Partenaire », texte et barre de chargement de 5 secondes. Le site n’apparaît qu’à la fin. Un clic sur les logos
+          ouvre le site du partenaire (si un lien est saisi). Masqué aussi quand les emplacements sont masqués.
         </p>
         <ActionForm action={savePartnerSplashAction} submits={[{ label: "Enregistrer" }]} className="space-y-3">
           <label className="flex items-center gap-2 text-sm font-semibold">
             <input type="checkbox" name="enabled" defaultChecked={splash.enabled} className="h-4 w-4 accent-rouge" />
-            Activer la fenêtre partenaire
+            Activer l’écran de chargement partenaire
           </label>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="block text-sm">

@@ -714,5 +714,5 @@ export async function savePartnerSplashAction(_: AdminState, form: FormData): Pr
     data: { adminId: admin.id, action: "UPDATE_PARTNER_SPLASH", entity: "AppSetting", entityId: SPLASH_SETTING, before: before as unknown as Prisma.InputJsonValue, after: json },
   });
   revalidatePath("/", "layout");
-  return { message: value.enabled ? "Fenêtre partenaire activée." : "Fenêtre partenaire enregistrée (désactivée)." };
+  return { message: value.enabled ? "Écran de chargement partenaire activé." : "Écran de chargement partenaire enregistré (désactivé)." };
 }

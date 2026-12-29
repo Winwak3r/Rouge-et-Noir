@@ -10,7 +10,7 @@ import { wallpapers } from "@/lib/wallpaper";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
 import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
 import { clubCrest } from "@/lib/club-crest";
-import { PartnerSplash } from "@/components/PartnerSplash";
+import { PartnerSplash, SPLASH_SEEN_SCRIPT } from "@/components/PartnerSplash";
 import { SponsorLogo } from "@/components/SponsorLogo";
 import { partnerSplash } from "@/lib/partner-splash";
 import { adsEnabled } from "@/lib/sponsors";
@@ -54,8 +54,25 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         .catch(() => undefined)
     : undefined;
   return (
-    <html lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} data-wp-user={myWp} className={`${inter.variable} ${barlow.variable}`}>
+    <html suppressHydrationWarning lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} data-wp-user={myWp} className={`${inter.variable} ${barlow.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-page font-sans text-neutral-900 antialiased">
+        {/* Écran de chargement partenaire : en tête de page, avant le site, pour qu'il n'apparaisse jamais derrière */}
+        {showSplash && <script dangerouslySetInnerHTML={{ __html: SPLASH_SEEN_SCRIPT }} />}
+        {showSplash && (
+          <PartnerSplash
+            name={splash.name}
+            text={splash.text}
+            url={splash.url}
+            partnerLogo={
+              splash.logo ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={splash.logo} alt={splash.name} className="max-h-20 w-auto max-w-[10rem] object-contain sm:max-h-24" />
+              ) : (
+                <SponsorLogo id="kafe" className="h-14 w-auto sm:h-16" />
+              )
+            }
+          />
+        )}
         {/* Thème animé acheté dans la boutique des Triskells (neige, crachin, confettis, fumigènes, soir de match) */}
         {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} logo={myWp === "anim-soir" ? await clubCrest() : null} className="anim-wp-user" />}
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
@@ -69,21 +86,6 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           </main>
           <Footer />
         </div>
-        {showSplash && (
-          <PartnerSplash
-            name={splash.name}
-            text={splash.text}
-            url={splash.url}
-            partnerLogo={
-              splash.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={splash.logo} alt={splash.name} className="max-h-16 w-auto max-w-[9rem] object-contain" />
-              ) : (
-                <SponsorLogo id="kafe" className="h-12 w-auto" />
-              )
-            }
-          />
-        )}
       </body>
     </html>
   );

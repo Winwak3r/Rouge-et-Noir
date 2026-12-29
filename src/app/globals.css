@@ -872,6 +872,13 @@ body::before {
 /* Aperçus des fonds d'écran : gros plan sur le motif (croix, flèche et rond du tableau tactique) */
 .wp-swatch-tactique > span { background-size: 480px auto, auto; background-position: -10px -14px, 0 0; }
 
-/* Fenêtre partenaire à l'ouverture du site */
-@keyframes splashBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+/* Écran de chargement partenaire avant l'accès au site */
+@keyframes splashFill { from { width: 0; } to { width: 100%; } }
+@keyframes splashOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+.partner-splash-bar { width: 0; animation: splashFill 5s linear forwards; }
+/* sans JavaScript : l'écran s'efface seul après 5 s */
+.partner-splash { animation: splashOut 0.3s ease-out 5.2s forwards; }
+/* déjà vu pendant cette visite : jamais affiché */
+:root[data-splash-seen] .partner-splash { display: none; }
+/* pendant le chargement : la page derrière ne défile pas */
+:root[data-splash-on] body, :root[data-splash-on] #app-scroll { overflow: hidden; }

@@ -5,80 +5,75 @@ import { useEffect, useState, type ReactNode } from "react";
 const SEEN = "rn-partner-splash";
 const DURATION = 5000;
 
+/** Script lancé avant l'affichage : déjà vu dans cette visite → l'écran de chargement n'apparaît pas du tout */
+export const SPLASH_SEEN_SCRIPT = `try{if(sessionStorage.getItem("${SEEN}"))document.documentElement.setAttribute("data-splash-seen","")}catch(e){}`;
+
 /**
- * Fenêtre « partenaire » à l'ouverture du site : une seule fois par visite (onglet), fermée toute seule au bout
- * de 5 secondes (barre de temps), par la croix ou la touche Échap. Un clic ouvre le site du partenaire s'il y en a un.
+ * Écran de chargement « partenaire » avant l'accès au site : plein écran et opaque (le site n'est pas visible
+ * derrière), logos du partenaire et de Rouge & Noir, mention « Partenaire », barre de chargement sur 5 secondes.
+ * Une seule fois par visite (onglet). Un clic sur les logos ouvre le site du partenaire s'il y en a un.
+ * Rendu dès le serveur (pas d'éclair du site avant son apparition) ; sans JavaScript, il s'efface seul (CSS).
  */
 export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: ReactNode; text: string; url: string; name: string }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(true);
+  const [pct, setPct] = useState(0);
 
   useEffect(() => {
+    const root = document.documentElement;
+    if (root.hasAttribute("data-splash-seen")) {
+      setOpen(false);
+      return;
+    }
     try {
-      if (sessionStorage.getItem(SEEN)) return;
       sessionStorage.setItem(SEEN, "1");
     } catch {
-      // stockage indisponible : on affiche quand même, une fois
+      // stockage indisponible : affiché à chaque page, tant pis
     }
-    setOpen(true);
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const timer = window.setTimeout(() => setOpen(false), DURATION);
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.clearTimeout(timer);
-      window.removeEventListener("keydown", onKey);
+    root.setAttribute("data-splash-on", "");
+    const start = performance.now();
+    let raf = 0;
+    const tick = () => {
+      const p = Math.min(100, ((performance.now() - start) / DURATION) * 100);
+      setPct(p);
+      if (p < 100) raf = requestAnimationFrame(tick);
+      else {
+        root.setAttribute("data-splash-seen", "");
+        setOpen(false);
+      }
     };
-  }, [open]);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(raf);
+      root.removeAttribute("data-splash-on");
+    };
+  }, []);
 
   if (!open) return null;
 
-  const go = () => {
-    if (url) window.open(url, "_blank", "noopener,noreferrer");
-    setOpen(false);
-  };
-
   return (
-    <div className="fixed inset-0 z-[80] grid place-items-center bg-black/55 p-4 backdrop-blur-[2px] animate-[fadeIn_.25s_ease-out]" onClick={() => setOpen(false)}>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={`Partenaire : ${name}`}
-        onClick={(e) => {
-          e.stopPropagation();
-          go();
-        }}
-        className={`relative w-full max-w-sm overflow-hidden rounded-2xl border-2 border-rouge bg-surface text-noir shadow-2xl ${url ? "cursor-pointer" : ""}`}
+    <div className="partner-splash fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-page px-6 text-center text-noir" role="status" aria-live="polite" aria-label={`Chargement — partenaire : ${name}`}>
+      <span className="rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Partenaire</span>
+      <button
+        type="button"
+        disabled={!url}
+        onClick={() => url && window.open(url, "_blank", "noopener,noreferrer")}
+        className="flex items-center justify-center gap-5 disabled:cursor-default"
+        aria-label={url ? `Découvrir ${name}` : name}
       >
-        <button
-          type="button"
-          aria-label="Fermer"
-          onClick={(e) => {
-            e.stopPropagation();
-            setOpen(false);
-          }}
-          className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-neutral-100 text-neutral-700 transition-colors hover:bg-neutral-200 hover:text-noir"
-        >
-          <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-            <path d="M6 6l12 12M18 6 6 18" />
-          </svg>
-        </button>
-        <div className="flex flex-col items-center gap-4 px-6 pb-6 pt-8 text-center">
-          <span className="rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Partenaire</span>
-          <div className="flex items-center justify-center gap-4">
-            <span className="flex h-16 items-center">{partnerLogo}</span>
-            <span aria-hidden className="text-2xl font-light text-neutral-400">×</span>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/icon-192.png" alt="Rouge & Noir" className="h-16 w-16 rounded-xl" />
-          </div>
-          {text && <p className="font-display text-xl font-bold uppercase leading-tight tracking-wide">{text}</p>}
-          {url && <p className="text-xs font-semibold text-rouge">Découvrir {name} ↗</p>}
+        <span className="flex h-20 items-center sm:h-24">{partnerLogo}</span>
+        <span aria-hidden className="text-3xl font-light text-neutral-400">×</span>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/icon-192.png" alt="Rouge & Noir" className="h-20 w-20 rounded-2xl shadow-lg sm:h-24 sm:w-24" />
+      </button>
+      {text && <p className="max-w-md font-display text-2xl font-bold uppercase leading-tight tracking-wide sm:text-3xl">{text}</p>}
+      <div className="w-full max-w-xs">
+        <div className="h-2 overflow-hidden rounded-full bg-neutral-200">
+          {/* la largeur suit le script ; l'animation CSS prend le relais tant qu'il n'a pas démarré */}
+          <span className="partner-splash-bar block h-full rounded-full bg-rouge" style={pct > 0 ? { width: `${pct}%`, animation: "none" } : undefined} />
         </div>
-        {/* temps restant avant la fermeture */}
-        <span aria-hidden className="block h-1 origin-left bg-rouge animate-[splashBar_5s_linear_forwards]" />
+        <p className="mt-2 text-xs font-semibold tabular-nums text-neutral-500">Chargement… {Math.round(pct)} %</p>
       </div>
+      {url && <p className="text-xs font-semibold text-rouge">Découvrir {name} ↗</p>}
     </div>
   );
 }
