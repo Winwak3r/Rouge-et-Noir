@@ -655,7 +655,18 @@ export async function saveGeneralRewardsAction(_: AdminState, form: FormData): P
   const places = [0, 1, 2].map((i) => {
     const url = get(`url${i}`).trim();
     const picture = get(`picture${i}`).trim();
-    return { title: get(`title${i}`), picture, cta: get(`cta${i}`), url, okUrl: url ? safeUrl(url) : "", okPic: !/^[a-z]+:/i.test(picture) || isPictureUrl(picture) };
+    return {
+      title: get(`title${i}`),
+      picture,
+      cta: get(`cta${i}`),
+      url,
+      partner: get(`partner${i}`),
+      about: get(`about${i}`),
+      address: get(`address${i}`),
+      perk: get(`perk${i}`),
+      okUrl: url ? safeUrl(url) : "",
+      okPic: !/^[a-z]+:/i.test(picture) || isPictureUrl(picture),
+    };
   });
   const bad = places.findIndex((p) => p.okUrl === null);
   if (bad >= 0) return { error: `Lien de la place ${bad + 1} invalide (ex. https://www.exemple.fr).` };
@@ -664,7 +675,7 @@ export async function saveGeneralRewardsAction(_: AdminState, form: FormData): P
   const value = parseGeneralRewards({
     heading: get("heading"),
     intro: get("intro"),
-    places: places.map((p) => ({ title: p.title, picture: p.picture, cta: p.cta, url: p.okUrl || "" })),
+    places: places.map((p) => ({ title: p.title, picture: p.picture, cta: p.cta, url: p.okUrl || "", partner: p.partner, about: p.about, address: p.address, perk: p.perk })),
   });
   const before = await prisma.appSetting.findUnique({ where: { key: GENERAL_REWARDS_SETTING } });
   const json = value as unknown as Prisma.InputJsonValue;

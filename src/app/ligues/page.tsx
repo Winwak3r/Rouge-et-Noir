@@ -19,8 +19,7 @@ import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
 import { myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
-import { GeneralRewardsBanner } from "@/components/GeneralRewardsBanner";
-import { generalRewards } from "@/lib/general-rewards";
+import { generalRewards, prizesOf } from "@/lib/general-rewards";
 import { PresentedBy } from "@/components/Ads";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 
@@ -164,10 +163,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
     info: (
       <section className="card space-y-2">
         <p className="font-display text-xl font-bold uppercase tracking-wide text-noir">Général R&amp;N</p>
-        <p className="text-sm text-neutral-600">
-          Tous les joueurs inscrits dans une ligue et ayant pronostiqué au moins un match, sur toute la saison. Les Trésors du Terroir n’y
-          comptent pas.
-        </p>
+        <p className="text-sm text-neutral-600">Tous les joueurs, sur toute la saison (hors Trésors du Terroir).</p>
       </section>
     ),
     bonus: null,
@@ -206,7 +202,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         logos={board.logos}
         panels={panels}
         adminKeys={active.filter((m) => m.role === "ADMIN").map((m) => m.leagueId)}
-        generalBanner={<GeneralRewardsBanner rewards={await generalRewards()} />}
+        prizes={prizesOf(await generalRewards())}
         rankSponsor={<PresentedBy slot="standings" text="Classement présenté par" />}
       />
     </div>

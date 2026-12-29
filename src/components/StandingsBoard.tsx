@@ -7,8 +7,9 @@ import { rewardImageSrc } from "@/lib/reward-image";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { buildStandings } from "@/lib/scoring/ranking";
 import { Avatar } from "./Avatar";
-import { CompetitionBadge } from "./CompetitionBadge";
 import { LeagueAvatar } from "./LeagueAvatar";
+import { PartnerSheet, PrizeCard, PrizeSponsors, PrizesOnly, usePartnerSheet } from "./PodiumPrizes";
+import type { Prize } from "@/lib/prizes";
 
 export interface BoardRow {
   rank: number;
@@ -114,10 +115,36 @@ function RewardCell({
 }
 
 /** Podium (Général R&N), sans marches : 2e à gauche, 1er au centre (plus haut), 3e à droite (plus bas que le 2e). */
-function Podium({ rows, me }: { rows: BoardRow[]; me: string | null }) {
+function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: string | null; prizes?: Prize[]; onPrize: (p: Prize) => void }) {
   const [first, second, third] = rows;
-  const place = (r: BoardRow | undefined, rank: 1 | 2 | 3, lift: string, size: number) =>
-    r ? (
+  const withPrize = prizes.length > 0;
+  const prizeOf = (rank: number) => prizes.find((p) => p.rank === rank);
+  const place = (r: BoardRow | undefined, rank: 1 | 2 | 3, lift: string, size: number) => {
+    const prize = prizeOf(rank);
+    // Avec les lots : le joueur, puis la carte du lot de sa place juste en dessous
+    if (withPrize)
+      return (
+        <div className={`flex w-[32%] max-w-[11rem] flex-col items-center gap-2 ${lift}`}>
+          {r ? (
+            <Link href={`/joueur/${r.userId}`} title={`Voir le profil de ${r.pseudo}`} data-row={r.userId} className="flex w-full min-w-0 flex-col items-center gap-1">
+              <span className="rounded-full border-4 p-0.5" style={{ borderColor: MEDAL[rank] }}>
+                <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={rank === 1 ? 60 : 50} />
+              </span>
+              <span className="flex max-w-full items-center gap-1.5">
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 font-display text-xs font-bold leading-none" style={{ borderColor: MEDAL[rank] }}>
+                  {rank}
+                </span>
+                <span className={`truncate text-sm font-semibold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
+              </span>
+              <span className="font-display text-base font-bold leading-none">{r.totalPoints} pts</span>
+            </Link>
+          ) : (
+            <span className="h-24" />
+          )}
+          {prize && <PrizeCard p={prize} onOpen={onPrize} big={rank === 1} />}
+        </div>
+      );
+    return r ? (
       <Link
         href={`/joueur/${r.userId}`}
         title={`Voir le profil de ${r.pseudo}`}
@@ -141,9 +168,10 @@ function Podium({ rows, me }: { rows: BoardRow[]; me: string | null }) {
     ) : (
       <span className="w-28 sm:w-32" />
     );
+  };
   // Podium compact : le 1er au centre, très légèrement au-dessus ; le 2e et le 3e sur la même ligne
   return (
-    <div className="mt-3 flex items-end justify-center gap-2 pb-1 sm:gap-6">
+    <div className={`mt-3 flex items-end justify-center pb-1 ${withPrize ? "gap-2 sm:gap-4" : "gap-2 sm:gap-6"}`}>
       {place(second, 2, "mb-0", 56)}
       {place(first, 1, "mb-4", 68)}
       {place(third, 3, "mb-0", 56)}
@@ -156,10 +184,10 @@ export function StandingsBoard({
   views,
   initial,
   me,
-  logos,
   forcedKey,
   hideSelector = false,
   hideHeading = false,
+  prizes = [],
 }: {
   views: BoardView[];
   initial: string;
@@ -170,7 +198,10 @@ export function StandingsBoard({
   hideSelector?: boolean;
   /** Masquer l'image et le nom de la ligue au-dessus du tableau */
   hideHeading?: boolean;
+  /** Général R&N : les lots de fin de saison (sous le podium) */
+  prizes?: Prize[];
 }) {
+  const sheet = usePartnerSheet();
   const [key, setKey] = useState(initial);
   // Compétitions cochées, par vue (toutes celles de la vue au départ)
   const [picked, setPicked] = useState<Record<string, CompetitionCode[]>>({});
@@ -249,6 +280,8 @@ export function StandingsBoard({
       )}
     </label>
   );
+  // Podium des joueurs : dès qu'il y a des points (sinon, en début de saison, les lots seuls « À gagner »)
+  const podiumShown = view.key === "general" && rows.length > 0 && (rows[0].totalPoints > 0 || prizes.length === 0);
   const toggle = (c: CompetitionCode) =>
     setPicked((p) => {
       const cur = p[view.key] ?? view.competitions;
@@ -306,64 +339,64 @@ export function StandingsBoard({
               {view.name}
             </h2>
           )}
-          {/* Compétitions jouées : cocher / décocher pour recalculer le classement */}
-          {/* Mobile : les cases sous l'intitulé ; ordinateur : sur la même ligne */}
-          <fieldset className="flex flex-col gap-1.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-2">
-            <legend className="sr-only">Compétitions prises en compte</legend>
-            <span className="text-xs font-bold uppercase tracking-wide text-neutral-500">Compétitions</span>
-            <span className="flex flex-wrap items-center gap-2">
-            {view.competitions.map((c) => {
-              const on = selected.includes(c);
-              const last = on && selected.length === 1;
-              return (
-                <label
-                  key={c}
-                  title={last ? "Au moins une compétition doit rester cochée" : undefined}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg border px-2 py-1 text-xs transition-colors ${
-                    on ? "border-noir bg-neutral-50 font-semibold text-noir" : "border-neutral-300 text-neutral-400"
-                  } ${last ? "cursor-not-allowed" : ""}`}
-                >
-                  <input type="checkbox" checked={on} disabled={last} onChange={() => toggle(c)} className="sr-only" />
-                  <span className={on ? "" : "opacity-40 grayscale"}>
-                    <CompetitionBadge code={c} logo={logos[c]} />
-                  </span>
-                  <span className="hidden sm:inline">{COMPETITIONS[c].label}</span>
-                  <span className="sm:hidden">{({ LIGUE_1: "L1", EUROPA_LEAGUE: "EL", COUPE_DE_FRANCE: "CDF" } as const)[c]}</span>
-                  <span aria-hidden className={on ? "text-rouge" : "text-transparent"}>✓</span>
-                </label>
-              );
-            })}
-            </span>
-          </fieldset>
-          {/* Général R&N : recherche (ordinateur : barre en haut à droite ; téléphone : loupe qui ouvre la barre) */}
-          {view.key === "general" && rows.length > 0 && searchOpen && <div className="lg:hidden">{searchInput(true)}</div>}
-          {/* Téléphone : loupe sur sa propre ligne, à droite, au-dessus du podium (ne chevauche plus le 3e) */}
-          {view.key === "general" && rows.length > 0 && !searchOpen && (
-            <div className="-mb-3 flex justify-end lg:hidden">
+          {/* Compétitions jouées (cocher / décocher pour recalculer le classement), et la loupe du Général à droite */}
+          <div className="flex items-center gap-2">
+            <fieldset className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+              <legend className="sr-only">Compétitions prises en compte</legend>
+              {view.competitions.length > 1 &&
+                view.competitions.map((c) => {
+                  const on = selected.includes(c);
+                  const last = on && selected.length === 1;
+                  return (
+                    <label
+                      key={c}
+                      title={last ? "Au moins une compétition doit rester cochée" : on ? "Retirer cette compétition du classement" : "Ajouter cette compétition au classement"}
+                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs transition-colors ${
+                        on ? "bg-neutral-100 font-semibold text-noir" : "text-neutral-400 hover:text-neutral-600"
+                      } ${last ? "cursor-not-allowed" : ""}`}
+                    >
+                      <input type="checkbox" checked={on} disabled={last} onChange={() => toggle(c)} className="sr-only" />
+                      <span className="hidden sm:inline">{COMPETITIONS[c].label}</span>
+                      <span className="sm:hidden">{({ LIGUE_1: "Ligue 1", EUROPA_LEAGUE: "Europa", COUPE_DE_FRANCE: "Coupe" } as const)[c]}</span>
+                      {on && (
+                        <span aria-hidden className="text-rouge">
+                          ✓
+                        </span>
+                      )}
+                    </label>
+                  );
+                })}
+            </fieldset>
+            {view.key === "general" && rows.length > 0 && !searchOpen && (
               <button
                 type="button"
                 onClick={() => setSearchOpen(true)}
                 aria-label="Rechercher un joueur"
-                className="grid h-9 w-9 place-items-center rounded-full border border-neutral-200 bg-surface text-neutral-600 shadow-sm"
+                title="Rechercher un joueur"
+                className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-200 bg-surface text-neutral-600 hover:text-noir"
               >
                 <svg aria-hidden viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                   <circle cx="11" cy="11" r="7" />
                   <path d="m20 20-3.5-3.5" />
                 </svg>
               </button>
-            </div>
-          )}
-          {view.key === "general" && rows.length > 0 && (
-            <div className="relative">
-              <div className="absolute right-0 top-0 z-10 hidden w-72 lg:block">{searchInput(false)}</div>
-              {found ? <div className="hidden h-12 lg:block" /> : <Podium rows={rows.slice(0, 3)} me={me} />}
-            </div>
-          )}
+            )}
+          </div>
+          {view.key === "general" && rows.length > 0 && searchOpen && searchInput(true)}
+          {/* Général R&N : qui offre les lots, puis le podium avec le lot de chaque place */}
+          {view.key === "general" && !found && prizes.length > 0 && <PrizeSponsors prizes={prizes} onOpen={sheet.show} />}
+          {view.key === "general" &&
+            !found &&
+            (podiumShown ? (
+              <Podium rows={rows.slice(0, 3)} me={me} prizes={prizes} onPrize={sheet.show} />
+            ) : prizes.length > 0 ? (
+              <PrizesOnly prizes={prizes} onOpen={sheet.show} />
+            ) : null)}
           {found && found.length === 0 ? (
             <p className="card text-sm text-neutral-600">Aucun joueur ne correspond à « {query.trim()} ».</p>
           ) : rows.length === 0 ? (
             <p className="card text-sm text-neutral-600">Aucun participant pour le moment.</p>
-          ) : !found && view.key === "general" && rows.length <= 3 ? null : (
+          ) : !found && podiumShown && rows.length <= 3 ? null : (
             <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-surface shadow-sm">
               <table className="w-full text-sm sm:min-w-[640px]">
                 <thead className="whitespace-nowrap bg-neutral-50 text-left text-[10px] uppercase tracking-wide text-neutral-500">
@@ -384,7 +417,7 @@ export function StandingsBoard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {(found ?? (view.key === "general" ? rows.slice(3) : rows)).map((s) => (
+                  {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => (
                     <tr key={s.userId} data-row={s.userId} className={s.userId === me ? "bg-red-50/60" : undefined}>
                       <td className={`${td} font-display text-lg font-bold`}>
                         <RankMark rank={s.rank} />
@@ -414,6 +447,7 @@ export function StandingsBoard({
             </div>
           )}
           <p className="text-xs text-neutral-500">{view.note}</p>
+          <PartnerSheet p={sheet.open} onClose={sheet.close} />
         </div>
       </div>
     </div>

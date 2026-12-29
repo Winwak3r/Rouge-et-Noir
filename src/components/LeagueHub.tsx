@@ -7,6 +7,7 @@ import { createPortal } from "react-dom";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueAvatar } from "./LeagueAvatar";
 import { StandingsBoard, type BoardView } from "./StandingsBoard";
+import type { Prize } from "@/lib/prizes";
 import { onPageScroll } from "@/lib/page-scroll";
 
 /** Panneau d'une ligue, en trois parties (placées différemment sur ordinateur et sur mobile). */
@@ -41,8 +42,8 @@ export function LeagueHub(props: {
   panels: Record<string, LeaguePanel>;
   /** Ligues dont je suis administrateur */
   adminKeys?: string[];
-  /** Bandeau des récompenses de la saison, sous le nom du Général R&N */
-  generalBanner?: ReactNode;
+  /** Général R&N : les lots de fin de saison (sous le podium) */
+  prizes?: Prize[];
   /** « Classement présenté par » (partenaire) */
   rankSponsor?: ReactNode;
 }) {
@@ -260,9 +261,9 @@ export function LeagueHub(props: {
   const panel = props.panels[sel] ?? { info: null, bonus: null, invite: null };
   const rankCol = useRef<HTMLDivElement>(null);
 
-  const board = <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} />;
+  const board = <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />;
   const boardPc = (
-    <StandingsBoard views={props.views} initial={boardSel} forcedKey={boardSel} hideSelector hideHeading me={props.me} logos={props.logos} />
+    <StandingsBoard views={props.views} initial={boardSel} forcedKey={boardSel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />
   );
   const ordered = [...props.views].sort((a, b) => (a.key === shown ? -1 : b.key === shown ? 1 : 0));
   const shownInfo = props.panels[shown]?.info ?? null;
@@ -314,15 +315,18 @@ export function LeagueHub(props: {
         </div>
       </div>
 
-      {/* Général R&N : les récompenses de la saison et les commerces participants */}
-      {sel === "general" && props.generalBanner}
-      {props.rankSponsor && <div className="-mb-2 flex justify-end">{props.rankSponsor}</div>}
+      {/* Téléphone : partenaire du classement, discret, au-dessus */}
+      {props.rankSponsor && <div className="-mb-2 flex justify-end lg:hidden">{props.rankSponsor}</div>}
 
       {/* Ordinateur : Classement (80 %) puis Mes Trésors du Terroir (20 %), l'un après l'autre */}
       <div className="hidden items-start gap-4 lg:flex">
         {/* Classement sur toute la largeur : les Trésors sont dans le bandeau d'infos de la ligue */}
         <div ref={rankCol} className={`w-full min-w-0 ${appear(stage >= 1)}`} style={{ transitionDuration: `${REVEAL_MS}ms` }}>
-          <h2 className={T}>Classement</h2>
+          {/* Titre et partenaire du classement sur la même ligne */}
+          <div className="mb-2 flex items-center justify-between gap-3">
+            <h2 className={`${T} !mb-0`}>Classement</h2>
+            {props.rankSponsor}
+          </div>
           {boardPc}
         </div>
       </div>
