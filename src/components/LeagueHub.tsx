@@ -175,7 +175,7 @@ export function LeagueHub(props: {
                 aria-label="Créer ou rejoindre une ligue"
                 title="Créer ou rejoindre une ligue"
                 tabIndex={showBar ? 0 : -1}
-                className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full border border-neutral-300 bg-surface text-noir shadow-sm transition-colors hover:border-neutral-500"
+                className="ml-auto grid h-9 w-9 shrink-0 place-items-center rounded-full bg-green-600 text-white shadow-sm transition-colors hover:bg-green-700"
               >
                 <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
                   <path d="M12 5v14M5 12h14" />

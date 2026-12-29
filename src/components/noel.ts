@@ -1,53 +1,42 @@
-// Décor du thème « Neige de Noël » : quelques étoiles lumineuses dans le ciel
+// Décor du thème « Neige de Noël » : quelques points lumineux dans le ciel
 // et des bonnets de Père Noël posés sur le coin de une ou deux tuiles du site.
 
 const TAU = Math.PI * 2;
 
-/** Étoile à cinq branches avec son halo doré */
-function star(x: CanvasRenderingContext2D, sx: number, sy: number, R: number, glow: number) {
-  x.save();
-  x.globalCompositeOperation = "lighter";
-  x.globalAlpha = glow;
-  const halo = x.createRadialGradient(sx, sy, 0, sx, sy, R * 3);
-  halo.addColorStop(0, "rgba(255,220,100,0.8)");
-  halo.addColorStop(1, "rgba(255,220,100,0)");
-  x.fillStyle = halo;
-  x.beginPath();
-  x.arc(sx, sy, R * 3, 0, TAU);
-  x.fill();
-  x.restore();
-  x.save();
-  x.globalAlpha = 0.55 + 0.45 * glow;
-  x.fillStyle = "#ffd23f";
-  x.beginPath();
-  for (let i = 0; i < 10; i++) {
-    const a = -Math.PI / 2 + (i * Math.PI) / 5,
-      r = i % 2 ? R * 0.45 : R;
-    const px = sx + Math.cos(a) * r,
-      py = sy + Math.sin(a) * r;
-    if (i) x.lineTo(px, py);
-    else x.moveTo(px, py);
-  }
-  x.closePath();
-  x.fill();
-  x.restore();
-}
-
-/** Quelques étoiles lumineuses et discrètes dans le haut du ciel, qui brillent doucement chacune à son rythme */
+/** Quelques points lumineux, discrets, dans le haut du ciel : chacun brille doucement à son rythme */
 export function skyStars() {
-  const list = Array.from({ length: 6 }, (_, i) => ({
-    u: (i + 0.15 + Math.random() * 0.7) / 6,
-    v: 0.08 + Math.random() * 0.34,
-    r: 3.5 + Math.random() * 3,
+  const list = Array.from({ length: 9 }, (_, i) => ({
+    u: (i + 0.1 + Math.random() * 0.8) / 9,
+    v: 0.06 + Math.random() * 0.38,
+    r: 1.2 + Math.random() * 1.3,
     ph: Math.random() * TAU,
-    sp: 0.012 + Math.random() * 0.018,
+    sp: 0.01 + Math.random() * 0.02,
   }));
   return (x: CanvasRenderingContext2D, w: number, ground: number, dark: boolean, t: number) => {
     const k = Math.max(0.8, Math.min(1.3, w / 1000));
+    x.save();
+    x.globalCompositeOperation = dark ? "lighter" : "source-over";
     for (const s of list) {
-      const glow = 0.35 + 0.65 * Math.sin(t * s.sp + s.ph) ** 2;
-      star(x, s.u * w, s.v * ground, s.r * k, dark ? glow : glow * 0.8);
+      const glow = 0.3 + 0.7 * Math.sin(t * s.sp + s.ph) ** 2;
+      const px = s.u * w,
+        py = s.v * ground,
+        r = s.r * k;
+      const halo = x.createRadialGradient(px, py, 0, px, py, r * 7);
+      halo.addColorStop(0, dark ? "rgba(255,236,180,0.75)" : "rgba(230,180,60,0.45)");
+      halo.addColorStop(0.35, dark ? "rgba(255,226,150,0.22)" : "rgba(230,180,60,0.14)");
+      halo.addColorStop(1, "rgba(255,226,150,0)");
+      x.globalAlpha = glow;
+      x.fillStyle = halo;
+      x.beginPath();
+      x.arc(px, py, r * 7, 0, TAU);
+      x.fill();
+      x.globalAlpha = 0.5 + 0.5 * glow;
+      x.fillStyle = dark ? "#fff8e1" : "#f2c14e";
+      x.beginPath();
+      x.arc(px, py, r, 0, TAU);
+      x.fill();
     }
+    x.restore();
   };
 }
 

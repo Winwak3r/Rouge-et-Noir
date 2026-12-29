@@ -82,7 +82,7 @@ function neige(): Scene {
       const max = Math.min(70, h * 0.09);
       const want = Math.round((w * h) / 4200);
       const wind = Math.sin(t * 0.0021) * 0.35 + Math.sin(t * 0.0057 + 1.3) * 0.15;
-      // Quelques étoiles lumineuses dans le ciel (derrière les flocons)
+      // Quelques points lumineux dans le ciel (derrière les flocons)
       stars(x, w, ground, dark, t);
       for (let k = 0; k < 3 && flakes.length < want; k++) flakes.push({ x: rnd(-40, w + 40), y: -8, z: Math.pow(Math.random(), 0.8), p: rnd(0, 6), ps: rnd(0.01, 0.03) });
       flakes = flakes.filter((f) => {
@@ -138,12 +138,39 @@ function neige(): Scene {
         x.stroke();
       }
 
-      // Bonnets : sur le coin gauche d'une tuile et le coin droit d'une autre, plus bas dans la page
+      // Bonnets : sur le coin gauche d'une tuile et le coin droit d'une autre, plus bas dans la page.
+      // Seulement là où rien n'est posé juste au-dessus du coin (titre, texte, bouton) : sinon le bonnet,
+      // dessiné derrière le site, passerait derrière ce texte.
+      const hatSize = (s: Surf) => Math.max(26, Math.min(42, s.w * 0.09));
+      const cornerFree = (s: Surf, side: number) => {
+        if (typeof document === "undefined" || !(s.el instanceof Element)) return true;
+        const size = hatSize(s);
+        const cx = side < 0 ? s.x + size * 0.7 : s.x + s.w - size * 0.7;
+        for (const [dx, dy] of [
+          [0, -size * 0.5],
+          [-size * 0.5, -size * 0.25],
+          [size * 0.5, -size * 0.25],
+          [side * size * 0.75, -size * 0.6],
+        ]) {
+          const hit = document.elementFromPoint(cx + dx, s.y + dy);
+          // libre : rien, ou seulement un conteneur qui englobe la tuile (page, section…)
+          if (hit && !hit.contains(s.el)) return false;
+        }
+        return true;
+      };
       hats = hats.filter((hh) => !(hh.el instanceof Element) || hh.el.isConnected);
-      if (hats.length < 2 && surf) {
+      // De temps en temps, un bonnet qui se retrouve sous un texte (page qui a changé) est déplacé
+      if (t % 60 === 0) {
+        hats = hats.filter((hh) => {
+          const s = surf?.find((o) => o.el === hh.el);
+          return !s || cornerFree(s, hh.side);
+        });
+      }
+      if (hats.length < 2 && surf && t % 15 === 0) {
         for (const s of surf) {
           if (hats.length >= 2) break;
           if (s.w < 180 || hats.some((hh) => hh.el === s.el)) continue;
+          if (!cornerFree(s, hats.length === 0 ? -1 : 1)) continue;
           if (hats.length === 1) {
             const first = surf.find((o) => o.el === hats[0].el);
             if (first && Math.abs(first.y - s.y) < 120) continue; // pas deux bonnets côte à côte
@@ -154,7 +181,7 @@ function neige(): Scene {
       for (const hh of hats) {
         const s = surf?.find((o) => o.el === hh.el);
         if (!s) continue;
-        const size = Math.max(26, Math.min(42, s.w * 0.09));
+        const size = hatSize(s);
         const c = caps.get(s.el);
         const i = hh.side < 0 ? 6 : (c?.length ?? 1) - 7;
         const lift = c && i >= 0 && i < c.length ? c[i] : 0; // posé sur la couche de neige

@@ -96,7 +96,7 @@ export const SHOP: ShopItem[] = [
     id: "fond-anim-neige",
     kind: "cosmetic",
     name: "Thème « Neige de Noël »",
-    description: "Animé. Les flocons tombent sur les tuiles et en bas de l’écran, quelques étoiles brillent dans le ciel et des bonnets de Père Noël coiffent les tuiles.",
+    description: "Animé. Les flocons tombent sur les tuiles et en bas de l’écran, quelques points lumineux brillent dans le ciel et des bonnets de Père Noël coiffent les tuiles.",
     cost: 75,
     emoji: "❄️",
     available: true,

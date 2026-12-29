@@ -170,7 +170,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         compactBar={false}
         className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl"
         aside={
-          <Link href="/ligues/nouvelle" className="btn-secondary inline-flex items-center gap-1.5 px-3 py-1.5 text-sm">
+          <Link href="/ligues/nouvelle" className="hbtn-green">
             <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
               <path d="M12 5v14M5 12h14" />
             </svg>
