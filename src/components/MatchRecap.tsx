@@ -321,13 +321,23 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
               <span>Ton prono</span>
               <span>Points du match</span>
             </div>
-            <div className="mt-1 flex items-center justify-between gap-3">
+            <div className="mt-1 flex items-center gap-3">
               <div className="min-w-0 uppercase">
                 <p className="text-xl font-extrabold lg:text-3xl">
                   {my?.score ?? "—"} <span className={`text-sm font-semibold tracking-wide lg:text-lg ${cat.color}`}>{cat.label}</span>
                 </p>
                 <p className="truncate text-[15px] font-semibold text-neutral-300 lg:text-xl">{scorerLine}</p>
               </div>
+              {/* Détail : points du score et points du buteur, en face de chaque ligne */}
+              <div className="ml-auto flex shrink-0 flex-col items-end gap-1 text-base font-extrabold tabular-nums leading-none lg:text-2xl">
+                <span className={`rounded-md bg-white/10 px-1.5 py-1 ${ptsColor(my?.scorePoints ?? 0)}`}>
+                  <Count from={0} to={my?.scorePoints ?? 0} start={at(T_CARD + 300)} step={STEP_BASE} />
+                </span>
+                <span className={`rounded-md bg-white/10 px-1.5 py-1 ${ptsColor(my?.scorerPoints ?? 0)}`}>
+                  <Count from={0} to={my?.scorerPoints ?? 0} start={at(T_CARD + 300)} step={STEP_BASE} />
+                </span>
+              </div>
+              <span aria-hidden className="h-12 w-px shrink-0 bg-neutral-700 lg:h-16" />
               <span className={`text-[40px] font-black leading-none tabular-nums lg:text-6xl ${at(T_LEAGUES) ? ptsColor(base) : "text-white"}`}>
                 <Count from={0} to={base} start={at(T_CARD + 300)} step={STEP_BASE} />
               </span>

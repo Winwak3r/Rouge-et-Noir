@@ -906,7 +906,7 @@ body::before {
 
 /* Animation « fin de match » (MatchRecap) */
 .rr-sweep { transform: translateX(-120%) skewX(-20deg); animation: rr-sweep 0.8s ease-in-out 0.1s both; }
-@keyframes rr-sweep { from { transform: translateX(-120%) skewX(-20deg); } to { transform: translateX(260%) skewX(-20deg); } }
+@keyframes rr-sweep { from { transform: translateX(-120%) skewX(-20deg); opacity: 1; } 90% { opacity: 1; } to { transform: translateX(400%) skewX(-20deg); opacity: 0; } }
 .rr-slam { animation: rr-slam 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @keyframes rr-slam { 0% { transform: scale(3); opacity: 0; } 60% { transform: scale(0.92); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .rr-fadeout { animation: rr-fadeout 0.3s ease-in forwards; }
