@@ -3,6 +3,7 @@ import { LeaguesPhone, LivePhone } from "./SitePreview";
 import { FitLines } from "./FitLines";
 import { PromoVideo } from "./PromoVideo";
 import { distinctNews, fetchNews, type NewsItem } from "@/lib/news";
+import { NewsImage } from "@/components/NewsImage";
 import { fetchStandings, type StandingRow } from "@/lib/providers/espn-standings";
 
 const RENNES_ID = Number(process.env.ESPN_TEAM_ID ?? 169);
@@ -99,12 +100,7 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
                 rel="noopener noreferrer"
                 className="flex h-full flex-col overflow-hidden rounded-2xl bg-white/[0.07] ring-1 ring-white/25 transition-colors hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white"
               >
-                {n.image ? (
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={n.image} alt="" className="h-14 w-full shrink-0 object-cover" loading="lazy" referrerPolicy="no-referrer" />
-                ) : (
-                  <span aria-hidden className="h-14 w-full shrink-0 bg-white/5" />
-                )}
+                <NewsImage src={n.image} className="h-14 w-full shrink-0 object-cover" fallback={<span aria-hidden className="h-14 w-full shrink-0 bg-white/5" />} />
                 {/* Le titre s'affiche en entier : c'est l'image qui rétrécit si besoin */}
                 <span className="block min-h-0 flex-1 overflow-hidden px-2.5 pb-1.5 pt-1.5">
                   <span className="block font-sans text-[11px] font-semibold leading-tight">{n.title}</span>

@@ -140,7 +140,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
           // Toujours sur une seule ligne : libellé raccourci et pastilles plus petites sur les écrans étroits
           <div className="flex flex-nowrap items-center gap-1 text-[10px] min-[380px]:gap-1.5 min-[380px]:text-xs" aria-label="Mes Trésors du Terroir restants">
             <span className="mr-0.5 min-w-0 truncate font-bold uppercase tracking-wide text-neutral-500 min-[380px]:mr-1">
-              <span className="min-[420px]:hidden">Trésors</span>
+              <span className="min-[420px]:hidden">Mes trésors restants</span>
               <span className="hidden min-[420px]:inline">Mes Trésors du Terroir</span>
             </span>
             {BONUS_KINDS.map((k) => (

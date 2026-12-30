@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { PageTabs } from "@/components/PageTabs";
 import { formatShortNumeric } from "@/lib/dates";
 import { fetchNews, type NewsItem } from "@/lib/news";
+import { NewsImage } from "@/components/NewsImage";
 import { RAUZY_PLAYLIST, fetchRauzyLatest, type VideoItem } from "@/lib/video";
 import { PageTitle } from "@/components/PageTitle";
 import { PresentedBy } from "@/components/Ads";
@@ -68,14 +69,15 @@ function NewsList({ items, empty, video }: { items: NewsItem[] | null; empty: st
           {video !== undefined && i === rauzyAt && <RauzyCard video={video} />}
         <li>
           <a href={n.link} target="_blank" rel="noopener noreferrer" className="card flex flex-col gap-3 p-3 transition-colors hover:border-neutral-400 sm:flex-row sm:gap-4">
-            {n.image ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={n.image} alt="" loading="lazy" referrerPolicy="no-referrer" className="aspect-video w-full shrink-0 rounded-lg bg-neutral-100 object-cover sm:aspect-auto sm:h-24 sm:w-36" />
-            ) : (
-              <span aria-hidden className="hidden h-24 w-36 shrink-0 place-items-center rounded-lg bg-neutral-100 text-2xl sm:grid">
-                📰
-              </span>
-            )}
+            <NewsImage
+              src={n.image}
+              className="aspect-video w-full shrink-0 rounded-lg bg-neutral-100 object-cover sm:aspect-auto sm:h-24 sm:w-36"
+              fallback={
+                <span aria-hidden className="hidden h-24 w-36 shrink-0 place-items-center rounded-lg bg-neutral-100 text-2xl sm:grid">
+                  📰
+                </span>
+              }
+            />
             <span className="min-w-0">
               <span className="block font-semibold leading-snug">{n.title}</span>
               {n.summary && <span className="mt-1 line-clamp-2 block text-sm text-neutral-600">{n.summary}</span>}
