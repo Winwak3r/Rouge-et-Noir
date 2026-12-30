@@ -138,17 +138,23 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
       return (
         <div className={`flex w-[32%] max-w-[11rem] flex-col items-center gap-2 lg:max-w-[17rem] ${lift}`}>
           {r ? (
-            <Link href={`/joueur/${r.userId}`} title={`Voir le profil de ${r.pseudo}`} data-row={r.userId} className="flex w-full min-w-0 flex-col items-center gap-1">
+            <Link href={`/joueur/${r.userId}`} title={`Voir le profil de ${r.pseudo}`} data-row={r.userId} className="flex w-full min-w-0 flex-col items-center gap-1 lg:gap-1.5">
               <span className="rounded-full border-4 p-0.5" style={{ borderColor: MEDAL[rank] }}>
                 <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={rank === 1 ? 60 : 50} />
               </span>
               <span className="flex max-w-full items-center gap-1.5">
-                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 font-display text-xs font-bold leading-none" style={{ borderColor: MEDAL[rank] }}>
+                <span className="grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 font-display text-xs font-bold leading-none lg:h-7 lg:w-7 lg:text-sm" style={{ borderColor: MEDAL[rank] }}>
                   {rank}
                 </span>
-                <span className={`truncate text-sm font-semibold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
+                <span className={`truncate text-sm font-semibold lg:text-xl lg:font-bold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
               </span>
-              <span className="font-display text-base font-bold leading-none">{r.totalPoints} pts</span>
+              {/* PC : points et matchs joués, en grand */}
+              <span className="flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none">
+                <span className="text-base lg:text-4xl">{r.totalPoints} pts</span>
+                <span className="hidden text-2xl text-neutral-500 lg:inline">
+                  · {r.played} match{r.played > 1 ? "s" : ""}
+                </span>
+              </span>
             </Link>
           ) : (
             <span className="h-24" />
@@ -161,7 +167,7 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
         href={`/joueur/${r.userId}`}
         title={`Voir le profil de ${r.pseudo}`}
         data-row={r.userId}
-        className={`flex w-28 min-w-0 flex-col items-center gap-1 rounded-xl sm:w-32 ${lift}`}
+        className={`flex w-28 min-w-0 flex-col items-center gap-1 rounded-xl sm:w-32 lg:w-56 lg:gap-1.5 ${lift}`}
       >
         <span className="rounded-full border-4 p-0.5" style={{ borderColor: MEDAL[rank] }}>
           <Avatar userId={r.userId} pseudo={r.pseudo} at={r.avatarAt} size={size} />
@@ -173,9 +179,14 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
           >
             {rank}
           </span>
-          <span className={`truncate text-sm font-semibold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
+          <span className={`truncate text-sm font-semibold lg:text-xl lg:font-bold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
         </span>
-        <span className="font-display text-lg font-bold leading-none">{r.totalPoints} pts</span>
+        <span className="flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none">
+          <span className="text-lg lg:text-4xl">{r.totalPoints} pts</span>
+          <span className="hidden text-2xl text-neutral-500 lg:inline">
+            · {r.played} match{r.played > 1 ? "s" : ""}
+          </span>
+        </span>
       </Link>
     ) : (
       <span className="w-28 sm:w-32" />
