@@ -123,6 +123,7 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
   useEffect(() => {
     if (steps.length && index >= steps.length) {
       setOpen(false);
+      window.dispatchEvent(new Event("tutorial-closed"));
       void completeTutorialAction();
     }
   }, [index, steps.length]);
@@ -196,6 +197,8 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
 
   const finish = () => {
     setOpen(false);
+    // fenêtre suivante (sans ligue : rejoindre ou créer une ligue)
+    window.dispatchEvent(new Event("tutorial-closed"));
     void completeTutorialAction();
   };
 

@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { redirect } from "next/navigation";
@@ -327,13 +328,18 @@ export async function requestEmailChangeAction(_: FormState, form: FormData): Pr
 /** Didacticiel terminé (ou passé) : il ne s'affichera plus. */
 export async function completeTutorialAction(): Promise<void> {
   const user = await getCurrentUser();
-  if (user) await prisma.user.update({ where: { id: user.id }, data: { tutorialDoneAt: new Date() } });
+  if (!user) return;
+  await prisma.user.update({ where: { id: user.id }, data: { tutorialDoneAt: new Date() } });
+  // l'en-tête retire le didacticiel : il pourra être relancé proprement depuis Mon compte
+  revalidatePath("/", "layout");
 }
 
 /** « Revoir le didacticiel » depuis Mon compte. */
 export async function replayTutorialAction(): Promise<void> {
   const user = await requireUser();
   await prisma.user.update({ where: { id: user.id }, data: { tutorialDoneAt: null } });
+  // l'en-tête (mis en cache côté navigateur) doit être recalculé pour relancer la visite
+  revalidatePath("/", "layout");
   redirect("/");
 }
 

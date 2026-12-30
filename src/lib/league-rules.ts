@@ -46,7 +46,7 @@ export function canLoseAdmin(admins: number, isTargetAdmin: boolean): boolean {
 export const MAX_LEAGUES = 3;
 export const canJoinAnother = (memberships: number) => memberships < MAX_LEAGUES;
 
-/** Pseudo-ligue « Général R&N » de la liste de l'en-tête (tous les joueurs inscrits dans une ligue et ayant pronostiqué). */
+/** Pseudo-ligue « Général R&N » de la liste de l'en-tête (tous les joueurs dès leur premier match pronostiqué au résultat définitif). */
 export const GENERAL_KEY = "general";
 export const GENERAL_NAME = "Général R&N";
 

@@ -68,8 +68,11 @@ export async function loadBoard(vue?: string) {
       key: "general",
       name: "Général R&N",
       imageAt: null,
-      note: "Tous les joueurs inscrits dans une ligue et ayant pronostiqué au moins un match, sur toute la saison.",
+      note: "Tous les joueurs du site, dès le résultat définitif du premier match qu’ils ont pronostiqué, sur toute la saison.",
       ...viewData(generalIds, null, ALL),
+      // Pas encore classé : affiché en fin de classement, sans position
+      pending:
+        me && !generalIds.has(me.id) ? { userId: me.id, pseudo: me.pseudo, avatarAt: me.avatarUpdatedAt?.getTime() ?? null } : null,
     },
     ...memberships.map((m) => ({
       rewards: rewardsOf.get(m.leagueId) ?? null,

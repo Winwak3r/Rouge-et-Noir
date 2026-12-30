@@ -34,10 +34,13 @@ export function scopeResultFilter(scope: { since: Date | null; competitions: str
 /** Filtre Prisma des résultats comptant dans une ligue (matchs dont le coup d'envoi suit sa création). */
 export const sinceFilter = (since: Date | null | undefined) => (since ? { match: { kickoffAt: { gte: since } } } : {});
 
-/** Joueurs du classement « Général » : inscrits dans au moins une ligue ET ayant pronostiqué au moins un match. */
+/**
+ * Joueurs du classement « Général R&N » : tout compte actif (avec ou sans ligue) entre au classement
+ * dès que le résultat du premier match qu'il a pronostiqué est définitif.
+ */
 export async function generalPlayers(): Promise<Set<string>> {
   const rows = await prisma.user.findMany({
-    where: { isActive: true, leagues: { some: { isActive: true } }, predictions: { some: {} } },
+    where: { isActive: true, predictions: { some: { match: { status: "FINISHED", resultConfirmedAt: { not: null } } } } },
     select: { id: true },
   });
   return new Set(rows.map((r) => r.id));

@@ -44,6 +44,8 @@ export interface BoardView {
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
   /** « Les récompenses de la ligue », dès qu'elles sont saisies */
   rewards?: { ranks: string[]; last: string; images?: Record<string, number> } | null;
+  /** Général R&N : moi, pas encore classé (aucun match pronostiqué au résultat définitif) → en fin de tableau, « – » */
+  pending?: { userId: string; pseudo: string; avatarAt: number | null } | null;
 }
 
 /** Classement recalculé dans le navigateur selon les compétitions cochées (même règle que partout). */
@@ -62,6 +64,8 @@ const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45"
 
 /** Rang : chiffre entouré d'un cercle or / argent / bronze pour les 3 premiers. */
 function RankMark({ rank }: { rank: number }) {
+  // pas encore classé
+  if (rank === 0) return <span className="inline-grid h-7 w-7 place-items-center leading-none text-neutral-400">–</span>;
   const c = MEDAL[rank];
   // 4e et suivants : même emplacement (centré, même largeur), sans cercle
   if (!c) return <span className="inline-grid h-7 w-7 place-items-center leading-none">{rank}</span>;
@@ -260,6 +264,23 @@ export function StandingsBoard({
   const fold = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   const q = view.key === "general" ? fold(query.trim()) : "";
   const found = q ? rows.filter((r) => fold(r.pseudo).includes(q)) : null;
+  // Moi, pas encore classé : dernière ligne, sans position, tout à 0
+  const pendingRow: BoardRow | null =
+    view.pending && (!q || fold(view.pending.pseudo).includes(q))
+      ? ({
+          ...view.pending,
+          rank: 0,
+          tied: false,
+          totalPoints: 0,
+          exactScores: 0,
+          goalDiffs: 0,
+          outcomes: 0,
+          scorers: 0,
+          scoredMatches: 0,
+          missing: 0,
+          played: 0,
+        } as unknown as BoardRow)
+      : null;
   const searchInput = (mobile: boolean) => (
     <label className="relative block">
       <span className="sr-only">Rechercher un joueur</span>
@@ -405,11 +426,11 @@ export function StandingsBoard({
             ) : prizes.length > 0 ? (
               <PrizesOnly prizes={prizes} onOpen={sheet.show} />
             ) : null)}
-          {found && found.length === 0 ? (
+          {found && found.length === 0 && !pendingRow ? (
             <p className="card text-sm text-neutral-600">Aucun joueur ne correspond à « {query.trim()} ».</p>
-          ) : rows.length === 0 ? (
+          ) : rows.length === 0 && !pendingRow ? (
             <p className="card text-sm text-neutral-600">Aucun participant pour le moment.</p>
-          ) : !found && podiumShown && rows.length <= 3 ? null : (
+          ) : !found && podiumShown && rows.length <= 3 && !pendingRow ? null : (
             <div className="overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm">
               {/* Rang, joueur, points en gros ; le détail regroupé (sur téléphone : en touchant la ligne) */}
               <table className="w-full text-sm">
@@ -432,7 +453,7 @@ export function StandingsBoard({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => {
+                  {[...(found ?? (podiumShown ? rows.slice(3) : rows)), ...(pendingRow ? [pendingRow] : [])].map((s) => {
                     const mine = s.userId === me;
                     // Téléphone : détail avec libellés, sous la ligne touchée
                     const detail = (

@@ -142,7 +142,7 @@ export const SITE_TEXTS = {
           "- Le créateur d’une ligue en est l’administrateur : il choisit son nom, sa photo, sa description et les **compétitions jouées**, invite les joueurs, peut nommer d’autres administrateurs, désactiver ou retirer un joueur.",
           "- Dans une ligue, **tout le monde part de 0 point** à sa création : seuls les matchs joués ensuite, dans ses compétitions, comptent dans son classement. Tes pronostics, eux, valent pour toutes tes ligues.",
           "- La ligue « Par défaut » (choisie dans « Ligues ») est celle affichée à chaque connexion.",
-          "- Le classement « Général R&N » réunit tous les joueurs inscrits dans une ligue et ayant pronostiqué, sur toute la saison.",
+          "- Le classement « Général R&N » réunit tous les joueurs du site, dès le résultat définitif du premier match qu’ils ont pronostiqué, sur toute la saison.",
         ].join("\n"),
       },
     },

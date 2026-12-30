@@ -32,7 +32,7 @@ export async function Header() {
   const user = await getCurrentUser();
   // Classement de la ligue affichée (sinon de tous les joueurs)
   const scope = user ? await activeLeagueScope(user) : null;
-  // Sans ligue : « Général », c'est-à-dire tous les joueurs inscrits dans au moins une ligue
+  // Sans ligue : « Général R&N » (tous les joueurs dès leur premier match pronostiqué au résultat définitif)
   const ids = user ? (scope?.memberIds ?? (await generalPlayers())) : null;
   const [leagueInfo, standings, lastSync] = await Promise.all([
     user
@@ -108,15 +108,20 @@ export async function Header() {
     <header className="site-header sticky top-0 z-30 border-b border-neutral-200 bg-[var(--header-bg)] pt-[env(safe-area-inset-top)]">
       {user && !user.emailVerifiedAt && <VerifyEmailBanner email={user.email} />}
       {/* Première connexion (ou aucune ligue) : rejoindre ou créer une ligue */}
-      {user && membershipCount === 0 && <LeagueOnboarding canCreate logos={logos} />}
+      {/* Sans ligue : le didacticiel d'abord (première connexion), puis rejoindre ou créer une ligue */}
+      {user && membershipCount === 0 && (
+        <LeagueOnboarding canCreate logos={logos} waitForEvent={!user.tutorialDoneAt ? "tutorial-closed" : undefined} />
+      )}
       {/* Didacticiel : une fois, quand le joueur a sa première ligue (après la fenêtre de bienvenue s'il y en a une) */}
       {/* Après la première ligue : 1) bienvenue dans la ligue, 2) proposition des notifications, 3) didacticiel */}
       {user && !user.notifPromptAt && membershipCount > 0 && (
         <NotifPrompt publicKey={process.env.VAPID_PUBLIC_KEY?.trim() || null} waitForEvent={welcomeLeague ? "league-welcome-closed" : undefined} />
       )}
-      {user && !user.tutorialDoneAt && membershipCount > 0 && (
+      {user && !user.tutorialDoneAt && (
         <Tutorial
-          waitForEvent={!user.notifPromptAt ? "notif-prompt-closed" : welcomeLeague ? "league-welcome-closed" : undefined}
+          waitForEvent={
+            membershipCount === 0 ? undefined : !user.notifPromptAt ? "notif-prompt-closed" : welcomeLeague ? "league-welcome-closed" : undefined
+          }
           points={(await getActiveRules()).points}
         />
       )}

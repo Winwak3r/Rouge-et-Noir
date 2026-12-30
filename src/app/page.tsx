@@ -81,7 +81,8 @@ export default async function HomePage() {
       where: { user: { isActive: true }, ...(inWide ? { userId: inWide } : {}) },
       select: { userId: true, matchId: true, category: true, scorePoints: true, scorerPoints: true, totalPoints: true, correctScorer: true },
     }),
-    prisma.prediction.groupBy({ by: ["matchId"], where: inScope ? { userId: inScope } : {}, _count: { _all: true } }),
+    // Sans ligue : nombre réel de joueurs du site (les pronostics des autres restent masqués dans le match)
+    prisma.prediction.groupBy({ by: ["matchId"], where: scope ? { userId: inScope } : {}, _count: { _all: true } }),
     getLeagueLogos(),
   ]);
   // « Les Trésors du Terroir » de la ligue affichée (le Général R&N n'en a pas)

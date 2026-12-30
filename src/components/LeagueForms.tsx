@@ -184,12 +184,29 @@ export function LeaveLeagueForm({ leagueId, name }: { leagueId: string; name: st
 }
 
 /** Fenêtre de première connexion : rejoindre une ligue avec son code, ou en créer une. */
-export function LeagueOnboarding({ canCreate, logos }: { canCreate: boolean; logos?: Partial<Record<CompetitionCode, string>> }) {
-  const [open, setOpen] = useState(true);
+export function LeagueOnboarding({
+  canCreate,
+  logos,
+  waitForEvent,
+}: {
+  canCreate: boolean;
+  logos?: Partial<Record<CompetitionCode, string>>;
+  /** Attendre la fin d'une autre fenêtre (didacticiel de la première connexion) */
+  waitForEvent?: string;
+}) {
+  const [open, setOpen] = useState(!waitForEvent);
   const [creating, setCreating] = useState(false);
   useEffect(() => {
     if (sessionStorage.getItem("onboarding-later") === "1") setOpen(false);
   }, []);
+  useEffect(() => {
+    if (!waitForEvent) return;
+    const go = () => {
+      if (sessionStorage.getItem("onboarding-later") !== "1") setOpen(true);
+    };
+    window.addEventListener(waitForEvent, go);
+    return () => window.removeEventListener(waitForEvent, go);
+  }, [waitForEvent]);
   if (!open) return null;
   const close = () => setOpen(false);
   return (
