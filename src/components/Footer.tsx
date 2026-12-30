@@ -4,14 +4,17 @@ import { FooterPartners } from "./Ads";
 
 const LINK = "whitespace-nowrap font-bold uppercase tracking-wide text-neutral-600 underline-offset-2 hover:text-rouge hover:underline";
 
-/** Petite hermine bretonne, discrète, en séparateur des liens */
+/** Moucheture d'hermine bretonne (trois pointes en croix, la queue à trois pointes), discrète, en séparateur des liens */
 function Hermine({ className = "" }: { className?: string }) {
   return (
-    <svg aria-hidden viewBox="-3.2 -7 6.4 15" width="7" height="14" className={`shrink-0 text-neutral-400 ${className}`}>
-      <path
-        fill="currentColor"
-        d="M0-6.5c.6 0 1 .5 1 1.1 0 .4-.2.7-.5.9h1.3c.5 0 .9.4.9.9s-.4.9-.9.9H.8L2.6 6.5 1 5.6 0 7.5-1 5.6-2.6 6.5-.8 2.6h-1c-.5 0-.9-.4-.9-.9s.4-.9.9-.9h1.3c-.3-.2-.5-.5-.5-.9 0-.6.4-1.1 1-1.1z"
-      />
+    <svg aria-hidden viewBox="0 0 24 34" width="9" height="13" className={`shrink-0 text-neutral-400 ${className}`}>
+      <g fill="currentColor">
+        <path d="M12 0l2.1 5.6L12 9.2 9.9 5.6z" />
+        <path d="M1.5 10.9l6.9-2.8 2.4 2.5-2.5 2.2z" />
+        <path d="M22.5 10.9l-6.9-2.8-2.4 2.5 2.5 2.2z" />
+        <path d="M12 9.9l1.6 1.6-1.6 1.6-1.6-1.6z" />
+        <path d="M12 13.4L19.6 30.6l-3.4-1.3L12 34l-4.2-4.7-3.4 1.3z" />
+      </g>
     </svg>
   );
 }
@@ -20,7 +23,9 @@ function Hermine({ className = "" }: { className?: string }) {
 export async function Footer() {
   const instagram = await instagramUrl();
   return (
-    <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-28 pt-5 text-xs text-neutral-500 sm:pb-6">
+    // Téléphone : marge du bas = hauteur du menu du bas (4 rem) + zone de l'iPhone sous l'écran + respiration,
+    // pour que le footer ne passe jamais derrière le menu
+    <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-[calc(4rem+env(safe-area-inset-bottom)+2.5rem)] pt-5 text-xs text-neutral-500 sm:pb-6">
       <FooterPartners />
       {/* Liens d'information, séparés par une hermine discrète.
           Téléphone : deux lignes centrées (Mentions légales · Données et partenaires / Contact · Suivez-nous).
