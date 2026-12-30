@@ -718,7 +718,7 @@ export async function savePartnerSplashAction(_: AdminState, form: FormData): Pr
   const url = rawUrl ? safeUrl(rawUrl) : "";
   if (url === null) return { error: "Lien invalide (ex. https://www.exemple.fr)." };
   const before = await partnerSplash();
-  const value = parseSplash({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), url, logo: before.logo });
+  const value = parseSplash({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), url, logo: before.logo, logoDark: before.logoDark });
   const json = value as unknown as Prisma.InputJsonValue;
   await prisma.appSetting.upsert({ where: { key: SPLASH_SETTING }, create: { key: SPLASH_SETTING, value: json }, update: { value: json } });
   await prisma.adminAuditLog.create({

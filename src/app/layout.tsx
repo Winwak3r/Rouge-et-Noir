@@ -64,9 +64,14 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             text={splash.text}
             url={splash.url}
             partnerLogo={
-              splash.logo ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={splash.logo} alt={splash.name} className="max-h-20 w-auto max-w-[10rem] object-contain sm:max-h-24" />
+              splash.logo || splash.logoDark ? (
+                // Un logo pour chaque thème (celui du thème clair sert aussi en sombre s'il n'y en a qu'un)
+                <>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={splash.logo || splash.logoDark} alt={splash.name} className="splash-logo-light max-h-20 w-auto max-w-[10rem] object-contain sm:max-h-24" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={splash.logoDark || splash.logo} alt={splash.name} className="splash-logo-dark max-h-20 w-auto max-w-[10rem] object-contain sm:max-h-24" />
+                </>
               ) : (
                 <SponsorLogo id="kafe" className="h-14 w-auto sm:h-16" />
               )

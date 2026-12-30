@@ -16,8 +16,10 @@ export interface PartnerSplash {
   text: string;
   /** Site du partenaire (vide : pas de redirection) */
   url: string;
-  /** Adresse du logo déposé (vide : logo dessiné du partenaire fictif) */
+  /** Adresse du logo déposé pour le thème clair (vide : logo dessiné du partenaire fictif) */
   logo: string;
+  /** Adresse du logo déposé pour le thème sombre (vide : celui du thème clair) */
+  logoDark: string;
 }
 
 export const DEFAULT_SPLASH: PartnerSplash = {
@@ -26,6 +28,7 @@ export const DEFAULT_SPLASH: PartnerSplash = {
   text: "Kafé Roazhon, partenaire de Rouge & Noir",
   url: "",
   logo: "",
+  logoDark: "",
 };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -38,6 +41,7 @@ export function parseSplash(v: unknown): PartnerSplash {
     text: "text" in o ? str(o.text, 140) : DEFAULT_SPLASH.text,
     url: str(o.url, 300),
     logo: str(o.logo, 300),
+    logoDark: str(o.logoDark, 300),
   };
 }
 
@@ -46,4 +50,6 @@ export const partnerSplash = cache(async (): Promise<PartnerSplash> => {
   return parseSplash(row?.value);
 });
 
-export const splashLogoSrc = (at: number) => `/api/partner-logo?v=${at}`;
+export const splashLogoSrc = (at: number, dark = false) => `/api/partner-logo?${dark ? "theme=dark&" : ""}v=${at}`;
+/** Logo pour le thème clair ou sombre (place dans la table des images, champ du réglage) */
+export const splashLogoSlot = (dark: boolean) => (dark ? { slot: "splash-logo-dark", field: "logoDark" as const } : { slot: SPLASH_LOGO_SLOT, field: "logo" as const });
