@@ -23,9 +23,9 @@ function Hermine({ className = "" }: { className?: string }) {
 export async function Footer() {
   const instagram = await instagramUrl();
   return (
-    // Téléphone : marge du bas = hauteur du menu du bas (4 rem) + zone de l'iPhone sous l'écran + respiration,
-    // pour que le footer ne passe jamais derrière le menu
-    <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-[calc(4rem+env(safe-area-inset-bottom)+2.5rem)] pt-5 text-xs text-neutral-500 sm:pb-6">
+    // Téléphone : marge du bas = menu du bas (4 rem) + cercle « Pronos » qui dépasse au-dessus (≈ 2 rem)
+    // + zone de l'iPhone sous l'écran + respiration : tout le texte reste visible au-dessus du cercle
+    <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-[calc(9rem+env(safe-area-inset-bottom))] pt-5 text-xs text-neutral-500 sm:pb-6">
       <FooterPartners />
       {/* Liens d'information, séparés par une hermine discrète.
           Téléphone : deux lignes centrées (Mentions légales · Données et partenaires / Contact · Suivez-nous).
