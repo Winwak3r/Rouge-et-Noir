@@ -59,7 +59,12 @@ export async function SponsorBand({ slot }: { slot: SlotId }) {
       <span className="flex shrink-0 items-center">
         <Logo ad={ad} className="h-7 sm:h-8" />
       </span>
-      <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">{ad.text}</span>
+      {/* Nom du partenaire à côté d'un logo déposé (le logo dessiné ou le nom seul le contiennent déjà) */}
+      <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">
+        {(ad.logo || ad.logoDark) && <strong className="font-bold text-noir">{ad.name}</strong>}
+        {(ad.logo || ad.logoDark) && ad.text && <span className="text-neutral-400"> · </span>}
+        {ad.text}
+      </span>
       <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Partenaire</span>
     </>
   );

@@ -78,7 +78,6 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
   return (
     <div className="partner-splash fixed inset-0 z-[100] overflow-hidden bg-page text-noir" role="status" aria-live="polite" aria-label={`Chargement — partenaire : ${name}`}>
       <div className="flex h-full flex-col items-center justify-center gap-6 px-4 text-center">
-        <span className="splash-after rounded bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Partenaire</span>
         {/* Le partenariat : en grand d'abord, puis à sa place */}
         <div className="splash-partnership flex max-w-full flex-col items-center gap-5">
           <button
