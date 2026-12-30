@@ -4,7 +4,8 @@ import { formatDate, formatShortNumeric } from "@/lib/dates";
 import { PageTitle } from "@/components/PageTitle";
 
 /** Toutes les ligues du site : nom, image, joueurs, créateur et administrateurs, liste des participants. */
-export default async function AdminLeaguesPage() {
+export default async function AdminLeaguesPage({ searchParams }: { searchParams: Promise<{ supprimee?: string }> }) {
+  const q = await searchParams;
   const [leagues, withoutLeague] = await Promise.all([
     prisma.league.findMany({
       orderBy: { createdAt: "asc" },
@@ -25,6 +26,7 @@ export default async function AdminLeaguesPage() {
         <PageTitle className="page-title">Ligues ({leagues.length})</PageTitle>
         <p className="mt-1 text-sm text-neutral-600">{withoutLeague} joueur(s) actif(s) ne sont dans aucune ligue.</p>
       </div>
+      {q.supprimee && <p className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">La ligue a été supprimée.</p>}
       <LeaguesAdminList
         leagues={leagues.map((l) => ({
           id: l.id,

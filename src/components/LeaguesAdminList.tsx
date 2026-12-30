@@ -54,6 +54,9 @@ export function LeaguesAdminList({ leagues }: { leagues: AdminLeague[] }) {
               <p className="truncate font-semibold" title={l.name}>
                 {l.name}
               </p>
+              <a href={`/admin/ligues/${l.id}`} onClick={(e) => e.stopPropagation()} className="text-xs font-semibold text-rouge hover:underline">
+                Gérer la ligue →
+              </a>
               <p className="text-xs text-neutral-500">
                 {l.activeCount} joueur(s) · créée le <span className="sm:hidden">{l.createdShort}</span>
                 <span className="hidden sm:inline">{l.createdLabel}</span> · code <span className="font-mono">{l.code}</span>

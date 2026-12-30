@@ -88,7 +88,12 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
           ) : (
             <span className="flex flex-wrap gap-1.5">
               {leagues.map(({ league: l, role }) => (
-                <span key={l.id} title={l.name} className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 py-0.5 pl-0.5 pr-3 text-[13px]">
+                <Link
+                  key={l.id}
+                  href={`/admin/ligues/${l.id}`}
+                  title={`Gérer la ligue ${l.name}`}
+                  className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 py-0.5 pl-0.5 pr-3 text-[13px] transition-colors hover:border-rouge hover:text-rouge"
+                >
                   <span className="block h-7 w-7 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-white">
                     <LeagueAvatar leagueId={l.id} name={l.name} at={l.imageUpdatedAt?.getTime() ?? null} size={28} />
                   </span>
@@ -99,7 +104,7 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
                       <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
                     </svg>
                   )}
-                </span>
+                </Link>
               ))}
             </span>
           )}
