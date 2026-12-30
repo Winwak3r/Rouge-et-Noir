@@ -50,7 +50,7 @@ export async function loadBoard(vue?: string) {
       results.filter((r) => ids.has(r.userId) && (!since || r.match.kickoffAt >= since) && competitions.includes(r.match.competition)),
       leagueId ? bonusRows.filter((b) => b.leagueId === leagueId) : [], // le Général R&N reste sans bonus
     )
-      .map((r) => ({ userId: r.userId, category: r.category, totalPoints: r.totalPoints, correctScorer: r.correctScorer, competition: r.match.competition })),
+      .map((r) => ({ userId: r.userId, matchId: r.matchId, category: r.category, totalPoints: r.totalPoints, correctScorer: r.correctScorer, competition: r.match.competition })),
   });
 
   // Récompenses de chaque ligue : montrées dans son classement dès qu'elles sont saisies

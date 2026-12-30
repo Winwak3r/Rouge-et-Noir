@@ -26,6 +26,24 @@ export interface RecapData {
     total: number;
   } | null;
   bonuses: Array<{ leagueId: string; leagueName: string; kind: BonusKind; points: number }>;
+  /** Rennes reçoit-il ? (verdict victoire / nul / défaite) */
+  rennesIsHome: boolean;
+  /** Catégorie de mon prono de score */
+  category: "EXACT" | "GOAL_DIFF" | "OUTCOME" | "WRONG" | "MISSING";
+  /**
+   * Lignes « Dans tes ligues » : le Général R&N d'abord (si j'y suis classé), puis mes ligues concernées.
+   * points = mes points de ce match dans ce classement (trésor compris) ; rank / rankBefore = rang après / avant ce match.
+   */
+  rows: Array<{
+    key: string;
+    name: string;
+    imageAt: number | null;
+    general: boolean;
+    points: number;
+    rank: number | null;
+    rankBefore: number | null;
+    bonus: { kind: BonusKind; points: number } | null;
+  }>;
   leagues: Array<{ leagueId: string; name: string; imageAt: number | null; rank: number | null; points: number }>;
 }
 
@@ -60,6 +78,30 @@ export async function loadRecap(userId: string): Promise<RecapData | null> {
     select: { id: true },
   });
   const concernedIds = new Set(concerned.map((l) => l.id));
+  // Rang avant / après ce match, et mes points de ce match, dans chaque classement concerné
+  const rankIn = (v: (typeof board.views)[number], withoutMatch: boolean) =>
+    buildStandings(
+      v.players.map((p) => ({ userId: p.userId, pseudo: p.pseudo })),
+      withoutMatch ? v.results.filter((r) => r.matchId !== match.id) : v.results,
+    ).find((r) => r.userId === userId)?.rank ?? null;
+  const rows: RecapData["rows"] = board.views
+    .filter((v) => v.key === "general" || concernedIds.has(v.key))
+    .filter((v) => v.players.some((p) => p.userId === userId))
+    .map((v) => {
+      const use = uses.find((u) => u.leagueId === v.key);
+      const mine = v.results.find((r) => r.userId === userId && r.matchId === match.id);
+      return {
+        key: v.key,
+        name: v.name,
+        imageAt: v.imageAt,
+        general: v.key === "general",
+        points: mine?.totalPoints ?? result.totalPoints,
+        rank: rankIn(v, false),
+        rankBefore: rankIn(v, true),
+        bonus: use && v.key !== "general" ? { kind: use.kind, points: use.points ?? 0 } : null,
+      };
+    });
+
   const leagues = board.views
     .filter((v) => v.key !== "general" && concernedIds.has(v.key))
     .map((v) => {
@@ -97,5 +139,8 @@ export async function loadRecap(userId: string): Promise<RecapData | null> {
     },
     bonuses: uses.filter((u) => concernedIds.has(u.leagueId)).map((u) => ({ leagueId: u.leagueId, leagueName: u.league.name, kind: u.kind, points: u.points ?? 0 })),
     leagues,
+    rennesIsHome: match.rennesIsHome,
+    category: result.category,
+    rows,
   };
 }

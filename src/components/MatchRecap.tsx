@@ -1,95 +1,167 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { RecapData } from "@/lib/match-recap";
 import { teamAbbr } from "@/lib/team-abbr";
-import { shortPlayerName } from "@/lib/player-name";
 import { BonusIcon } from "./BonusIcon";
-import { BONUS_INFO } from "@/lib/scoring/bonus";
+import { BONUS_INFO, type BonusKind } from "@/lib/scoring/bonus";
 import { LeagueAvatar } from "./LeagueAvatar";
-import { PlayerPhoto } from "./PlayerPhoto";
 
-/**
- * Élément qui « se range » : il apparaît en grand au centre de l'écran, puis glisse jusqu'à sa place (réservée
- * d'avance dans la mise en page : rien ne bouge autour). « big » = agrandissement au centre.
+/*
+ * Animation « fin de match », plein écran (le site n'est plus visible), une fois par appareil et par résultat publié.
+ *  1. faisceau rouge + « Coup de sifflet final » ;
+ *  2. les équipes arrivent, le score défile (machine à sous), puis les buteurs réels ;
+ *  3. le verdict (victoire : confettis · nul · défaite : crachin) ;
+ *  4. « Ton prono » : score, catégorie, buteur et points du match (sans trésor) ;
+ *  5. « Dans tes ligues » : Général R&N puis mes ligues (jusqu'à 3), avec le Trésor du Terroir joué et le nouveau rang ;
+ *  6. barre de 6 s puis fermeture (un toucher ferme à tout moment une fois l'animation terminée, la croix tout le temps).
+ * Téléphone : une colonne · ordinateur : le match à gauche, le prono et les ligues à droite.
  */
-function Settle({ show, children, className = "", big = 1.6, hold = 0.45 }: { show: boolean; children: ReactNode; className?: string; big?: number; hold?: number }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [vars, setVars] = useState<Record<string, string> | null>(null);
-  useLayoutEffect(() => {
-    if (!show || !ref.current) return;
-    const r = ref.current.getBoundingClientRect();
-    // agrandissement limité pour que tout l'élément reste visible (largeur et hauteur de l'écran)
-    const fit = Math.min(big, (window.innerWidth * 0.94) / r.width, (window.innerHeight * 0.8) / r.height);
-    setVars({
-      "--dx": `${window.innerWidth / 2 - (r.left + r.width / 2)}px`,
-      "--dy": `${window.innerHeight / 2 - (r.top + r.height / 2)}px`,
-      "--big": String(Math.max(1, fit)),
-      "--hold": `${Math.round(hold * 100)}%`,
-    });
-  }, [show, big, hold]);
+
+const CAT: Record<RecapData["category"], { label: string; color: string }> = {
+  EXACT: { label: "Score exact", color: "text-green-400" },
+  GOAL_DIFF: { label: "Écart exact", color: "text-lime-300" },
+  OUTCOME: { label: "Équipe exacte", color: "text-yellow-400" },
+  WRONG: { label: "Raté", color: "text-red-400" },
+  MISSING: { label: "Pas de prono", color: "text-neutral-400" },
+};
+// Trésor perdu : pourquoi
+const MISSED: Record<BonusKind, string> = { MENHIRS: "Pas de clean sheet", CREPE_FLAMBEE: "Buteur raté", BIGOUDEN: "Score raté" };
+
+const sg = (n: number) => `${n > 0 ? "+" : ""}${n}`;
+const ord = (n: number) => (n === 1 ? "1er" : `${n}e`);
+const ptsColor = (n: number) => (n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : "text-white");
+
+/** Nombre qui défile de « from » à « to » quand « start » devient vrai. */
+function Count({ from, to, start, step = 100 }: { from: number; to: number; start: boolean; step?: number }) {
+  const [v, setV] = useState(from);
+  useEffect(() => {
+    if (!start) return setV(from);
+    if (from === to) return setV(to);
+    const dir = to > from ? 1 : -1;
+    let cur = from;
+    const id = window.setInterval(() => {
+      cur += dir;
+      setV(cur);
+      if (cur === to) clearInterval(id);
+    }, step);
+    return () => clearInterval(id);
+  }, [start, from, to, step]);
+  return <>{sg(v)}</>;
+}
+
+/** Chiffre du score qui défile comme une machine à sous (de 0 à n, après un tour complet). */
+function Reel({ n, roll }: { n: number; roll: boolean }) {
+  const last = 10 + n;
   return (
-    <div ref={ref} className={`${className} ${show && vars ? "recap-settle" : "invisible"}`} style={(vars ?? {}) as CSSProperties}>
-      {children}
-    </div>
+    <span className="inline-block h-[1em] overflow-hidden align-top leading-none">
+      <span
+        className="flex flex-col"
+        style={{ transform: roll ? `translateY(-${last}em)` : "none", transition: roll ? "transform 1.2s cubic-bezier(.15,.85,.25,1)" : "none" }}
+      >
+        {Array.from({ length: last + 1 }, (_, i) => (
+          <span key={i} className="block h-[1em]">
+            {i % 10}
+          </span>
+        ))}
+      </span>
+    </span>
   );
 }
 
-/** Simple apparition (fondu + léger glissement), à sa place. */
-const pop = (show: boolean) => (show ? "recap-pop" : "invisible");
-
-/** Nombre qui s'incrémente (3 › 4 › 5 …) dès que « start » devient vrai. */
-function CountUp({ from, to, start, ms = 900 }: { from: number; to: number; start: boolean; ms?: number }) {
-  const [v, setV] = useState(from);
+/** Confettis (victoire) ou crachin (défaite), sur un canevas plein écran. */
+function Particles({ kind }: { kind: "conf" | "rain" | null }) {
+  const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
-    if (!start) {
-      setV(from);
-      return;
-    }
-    const steps = Math.abs(to - from);
-    if (steps === 0) return setV(to);
-    const dir = to > from ? 1 : -1;
-    let i = 0;
-    const id = window.setInterval(() => {
-      i++;
-      setV(from + dir * i);
-      if (i >= steps) clearInterval(id);
-    }, Math.max(60, ms / steps));
-    return () => clearInterval(id);
-  }, [start, from, to, ms]);
-  return <>{v}</>;
+    const cv = ref.current;
+    if (!cv || !kind) return;
+    const ctx = cv.getContext("2d");
+    if (!ctx) return;
+    const W = (cv.width = window.innerWidth);
+    const H = (cv.height = window.innerHeight);
+    type P = { x: number; y: number; vx: number; vy: number; r: number; c: string; w: number };
+    const colors = ["#E30613", "#ffffff", "#111111", "#E30613"];
+    const ps: P[] = Array.from({ length: kind === "conf" ? Math.min(260, Math.round(W / 2.2)) : Math.round(W / 4) }, (_, i) =>
+      kind === "conf"
+        ? { x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * W * 0.035, vy: -Math.random() * 13 - 3, r: Math.random() * 6, c: colors[i % 4], w: 4 + Math.random() * 6 }
+        : { x: Math.random() * W, y: Math.random() * -H, vx: 0, vy: 9 + Math.random() * 6, r: 0, c: "", w: 0 },
+    );
+    const t0 = performance.now();
+    let raf = 0;
+    const frame = (t: number) => {
+      ctx.clearRect(0, 0, W, H);
+      for (const p of ps) {
+        if (kind === "conf") {
+          p.vy += 0.35;
+          p.vx *= 0.99;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.r += 0.2;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.r);
+          ctx.fillStyle = p.c;
+          ctx.fillRect(-p.w / 2, -2, p.w, 4);
+          ctx.restore();
+        } else {
+          p.y += p.vy;
+          if (p.y > H) p.y = -20;
+          ctx.strokeStyle = "rgba(160,170,190,.45)";
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y);
+          ctx.lineTo(p.x - 2, p.y + 14);
+          ctx.stroke();
+        }
+      }
+      if (t - t0 < 4000) raf = requestAnimationFrame(frame);
+      else ctx.clearRect(0, 0, W, H);
+    };
+    raf = requestAnimationFrame(frame);
+    return () => cancelAnimationFrame(raf);
+  }, [kind]);
+  return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-20 h-full w-full" />;
 }
 
-/**
- * Animation « fin de match », sur toute la page (au-dessus des menus), sans défilement, une seule fois par appareil
- * et par compte à chaque publication d'un résultat. Sans son.
- */
 export function MatchRecap({ data, userId }: { data: RecapData; userId: string }) {
   const storageKey = `rn-recap:${userId}:${data.key}`;
   const [show, setShow] = useState(false);
-  const [t, setT] = useState(0); // horloge de l'animation (ms écoulées, par paliers)
+  const [t, setT] = useState(0); // horloge de l'animation (ms, par paliers)
   const [closing, setClosing] = useState(false);
-  const nL = data.leagues.length;
   const my = data.my;
+  const base = my?.total ?? 0;
+  const rows = data.rows;
+
+  // Rennes : victoire / nul / défaite
+  const rennes = data.rennesIsHome ? data.home.goals : data.away.goals;
+  const opp = data.rennesIsHome ? data.away.goals : data.home.goals;
+  const res = rennes > opp ? "win" : rennes < opp ? "loss" : "draw";
 
   // ─── Chronologie (ms) ───
-  const T_SCORE = 2400; // score final (après le sifflet)
-  const T_PRONO = T_SCORE + 1700; // ton prono
-  const T_PTS_SCORE = T_PRONO + 1600; // points du score
-  const T_PTS_SCORER = T_PTS_SCORE + 1400; // points du buteur
-  const T_TOTAL = T_PTS_SCORER + 1500; // mon total (incrémentation)
-  const T_LEAGUES = T_TOTAL + 1300; // ligues une par une, avec ce total sous chacune
-  const LEAGUE_STEP = 450;
-  const bonusLeagues = data.leagues.filter((l) => data.bonuses.some((b) => b.leagueId === l.leagueId));
-  const T_BONUS0 = T_LEAGUES + Math.max(1, nL) * LEAGUE_STEP + 300;
-  const BONUS_STEP = 2400; // par trésor : icône (0) › « ×2 » (+500, 1 s) › nouveau total (+1500)
-  const bonusStart = (leagueId: string) => {
-    const i = bonusLeagues.findIndex((l) => l.leagueId === leagueId);
-    return i < 0 ? null : T_BONUS0 + i * BONUS_STEP;
-  };
-  const T_RANK = T_BONUS0 + bonusLeagues.length * BONUS_STEP + (bonusLeagues.length ? 200 : 0);
-  const T_DONE = T_RANK + 1000;
+  const T_INTRO = 200;
+  const T_INTRO_OUT = 1300;
+  const T_TEAMS = 1550;
+  const T_ROLL = 1900;
+  const goals = [...data.scorers.home.map((g) => ({ side: "home" as const, g })), ...data.scorers.away.map((g) => ({ side: "away" as const, g }))];
+  const T_GOALS = 3150;
+  const T_VERDICT = T_GOALS + 100 + Math.min(goals.length, 8) * 150;
+  const T_CARD = T_VERDICT + 500;
+  const T_LEAGUES = T_VERDICT + 1700;
+  // chaque ligne : apparition, effet du trésor (+500), puis le rang
+  const rowMarks = (() => {
+    let cur = T_LEAGUES;
+    return rows.map((r) => {
+      const appear = cur + 350;
+      const fx = appear + 500;
+      const gain = r.bonus && r.bonus.points > 0 ? Math.abs(r.points - base) : 0;
+      const rank = r.bonus ? fx + (gain ? gain * 90 + 300 : 500) : appear + 400;
+      cur = rank;
+      return { appear, fx, rank };
+    });
+  })();
+  const T_DONE = (rowMarks.length ? rowMarks[rowMarks.length - 1].rank : T_CARD + 1200) + 400;
+  const T_CLOSE = T_DONE + 6000;
 
   useEffect(() => {
     try {
@@ -99,17 +171,21 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
       return;
     }
     setShow(true);
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const marks = new Set<number>([T_SCORE, T_PRONO, T_PTS_SCORE, T_PTS_SCORER, T_TOTAL, T_RANK, T_DONE]);
-    data.leagues.forEach((_, i) => marks.add(T_LEAGUES + i * LEAGUE_STEP));
-    bonusLeagues.forEach((_, i) => {
-      const s0 = T_BONUS0 + i * BONUS_STEP;
-      [s0, s0 + 500, s0 + 1500].forEach((m) => marks.add(m));
-    });
-    const last = Math.max(...marks);
-    const ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), reduce ? Math.round((m / last) * 1500) : m));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setT(T_DONE);
+      return;
+    }
+    const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE, T_CLOSE]);
+    goals.forEach((_, i) => marks.add(T_GOALS + i * 150));
+    rowMarks.forEach((m) => [m.appear, m.fx, m.rank].forEach((x) => marks.add(x)));
+    const ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), m));
     return () => ids.forEach(clearTimeout);
   }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Fermeture automatique à la fin de la barre
+  useEffect(() => {
+    if (show && t >= T_CLOSE) dismiss();
+  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!show) return;
@@ -122,66 +198,74 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
 
   if (!show) return null;
   const done = t >= T_DONE;
-  const dismiss = () => {
+  function dismiss() {
     if (closing) return;
     setClosing(true);
     window.setTimeout(() => setShow(false), 450);
-  };
-  const close = () => {
-    if (done) dismiss();
-  };
-  const cols = nL <= 1 ? "grid-cols-1" : nL === 2 ? "grid-cols-2" : "grid-cols-3";
-  const ptsColor = (n: number) => (n > 0 ? "text-green-400" : n < 0 ? "text-red-400" : "text-white/70");
-  const pillBase = "inline-block rounded-full px-3 py-[0.4vh] font-club text-[2.6vh] font-semibold leading-none tabular-nums shadow-lg ring-2 ring-black/30";
-  // Score : −1 noir · 0 rouge · 1 jaune · 2 vert clair · 4 vert (+ « Bien joué ! »)
-  const scoreColor = (n: number) =>
-    n < 0 ? "bg-neutral-950 text-white" : n === 0 ? "bg-red-600 text-white" : n === 1 ? "bg-yellow-400 text-black" : n === 2 ? "bg-lime-400 text-black" : "bg-green-600 text-white";
-  // Buteur : aucun prono noir · 0 rouge · 1 et plus vert
-  const scorerColor = (n: number, none: boolean) => (none ? "bg-neutral-950 text-white" : n <= 0 ? "bg-red-600 text-white" : "bg-green-600 text-white");
-  const signed = (n: number, start: boolean) => (
-    <>
-      {n > 0 ? "+" : ""}
-      <CountUp from={0} to={n} start={start} ms={700} />
-    </>
-  );
-  const team = (s: RecapData["home"], side: "home" | "away") => (
-    <div className="flex min-w-0 flex-col items-center gap-[0.5vh]">
-      {s.logo && (
+  }
+  const at = (m: number) => t >= m;
+  const cat = CAT[data.category];
+
+  const team = (s: RecapData["home"], from: "l" | "r") => (
+    <div className={`flex w-[26%] min-w-0 flex-col items-center gap-1 lg:gap-2 ${at(T_TEAMS) ? (from === "l" ? "rr-in-l" : "rr-in-r") : "opacity-0"}`}>
+      {s.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={s.logo} alt="" className="h-[5vh] w-[5vh] object-contain sm:h-[7vh] sm:w-[7vh]" />
+        <img src={s.logo} alt="" className="h-12 w-12 object-contain lg:h-24 lg:w-24" />
+      ) : (
+        <span className="grid h-12 w-12 place-items-center rounded-full bg-neutral-800 font-club text-xl font-black lg:h-24 lg:w-24 lg:text-4xl">{teamAbbr(s.name).slice(0, 1)}</span>
       )}
-      <span className="font-display text-[2.4vh] font-bold uppercase leading-none tracking-wide sm:text-[3vh]">{teamAbbr(s.name)}</span>
-      {/* buteurs du match : en entier, quitte à passer à la ligne */}
-      <span className="max-w-full text-center text-[1.35vh] leading-tight text-white/80 sm:text-[1.5vh]">
-        {data.scorers[side].map((g, i) => (
-          <span key={i} className="block break-words">
-            ⚽ {g}
-          </span>
-        ))}
-      </span>
+      <span className="max-w-full truncate font-club text-[15px] font-extrabold uppercase lg:text-2xl">{teamAbbr(s.name)}</span>
     </div>
   );
-  const base = my?.total ?? 0;
-  // « Vendredi 8 novembre · 17h30 » (ordinateur) ; « 08/11 · 17h30 » (mobile) — heure de Paris
-  const ko = new Date(data.kickoff);
-  const tz = { timeZone: "Europe/Paris" } as const;
-  const hour = ko.toLocaleTimeString("fr-FR", { ...tz, hour: "2-digit", minute: "2-digit" }).replace(":", "h");
-  const day = ko.toLocaleDateString("fr-FR", { ...tz, weekday: "long", day: "numeric", month: "long" });
-  const dateLong = `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${hour}`;
-  const dateShort = `${ko.toLocaleDateString("fr-FR", { ...tz, day: "2-digit", month: "2-digit" })} · ${hour}`;
+  const goalLine = (side: "home" | "away") => (
+    <div className={`flex min-w-0 flex-col gap-0.5 ${side === "home" ? "items-end text-right" : "items-start text-left"}`}>
+      {goals.map((x, i) =>
+        x.side === side ? (
+          <span key={i} className={`flex items-center gap-1 whitespace-nowrap text-xs text-white/80 lg:text-base ${at(T_GOALS + i * 150) ? "rr-up" : "opacity-0"}`}>
+            {side === "away" && <Ball />}
+            {x.g}
+            {side === "home" && <Ball />}
+          </span>
+        ) : null,
+      )}
+    </div>
+  );
+
+  const verdict =
+    res === "win" ? (
+      <span className="rounded-md bg-[#E30613] px-4 py-1 text-white">Victoire !</span>
+    ) : res === "draw" ? (
+      <span className="rounded-md bg-neutral-300 px-4 py-1 text-neutral-900">Match nul</span>
+    ) : (
+      <span className="rounded-md border-[3px] border-[#E30613] px-4 py-0.5 text-[#E30613]">Défaite</span>
+    );
+
+  const scorerLine = my?.noScorer ? (
+    <>Buteur : aucun</>
+  ) : my?.scorer ? (
+    <>
+      Buteur : {my.scorer.name}{" "}
+      <span className={`text-[13px] tracking-wide lg:text-base ${my.scorerPoints > 0 ? "text-green-400" : "text-red-400"}`}>{my.scorerPoints > 0 ? "Trouvé" : "Raté"}</span>
+    </>
+  ) : (
+    <>Buteur : non choisi</>
+  );
 
   const content = (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Résultat du match"
-      onClick={close}
-      onKeyDown={(e) => (e.key === "Enter" || e.key === "Escape" || e.key === " ") && close()}
+      onClick={() => done && dismiss()}
+      onKeyDown={(e) => done && (e.key === "Enter" || e.key === "Escape" || e.key === " ") && dismiss()}
       tabIndex={-1}
-      className={`recap-bg fixed inset-0 z-[200] overflow-hidden text-white transition-opacity duration-500 ${closing ? "opacity-0" : "opacity-100"} ${
+      className={`fixed inset-0 z-[200] overflow-hidden bg-[#0a0a0a] font-club text-white transition-opacity duration-500 ${closing ? "opacity-0" : "opacity-100"} ${
         done ? "cursor-pointer" : ""
-      }`}
+      } ${at(T_VERDICT) && !at(T_VERDICT + 400) ? "rr-shake" : ""}`}
     >
+      {/* Faisceau rouge */}
+      <div aria-hidden className="rr-sweep pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-[rgba(227,6,19,.35)]" />
+
       {/* Croix « Passer » : ferme l'animation à tout moment */}
       <button
         type="button"
@@ -190,243 +274,156 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
           dismiss();
         }}
         aria-label="Passer l’animation"
-        className="recap-skip group fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-30 inline-flex items-center gap-2 rounded-full bg-white/10 py-1.5 pl-1.5 pr-1.5 text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/20 hover:ring-white/60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:pl-4"
+        className="fixed right-[max(0.75rem,env(safe-area-inset-right))] top-[max(0.75rem,env(safe-area-inset-top))] z-30 grid h-9 w-9 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/30 transition-colors hover:bg-white/20"
       >
-        <span className="hidden text-xs font-bold uppercase tracking-[0.18em] sm:inline">Passer</span>
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-white text-[#b00014] shadow-md transition-transform duration-300 group-hover:rotate-90">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
-            <path d="M6 6l12 12M18 6L6 18" />
-          </svg>
-        </span>
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden>
+          <path d="M6 6l12 12M18 6L6 18" />
+        </svg>
       </button>
 
-      {/* Sifflet de fin de match (sans son) : sifflet chromé en relief qui vibre, ondes sonores, « FIN DU MATCH ! » */}
-      {t < T_PRONO && (
-        <div className={`pointer-events-none fixed inset-0 z-10 flex flex-col items-center justify-center gap-[3vh] ${t >= T_SCORE ? "recap-whistle-out" : ""}`}>
-          <div className="recap-whistle3d relative" style={{ perspective: "900px" }}>
-            <div className="recap-whistle-body">
-              <svg viewBox="0 0 340 230" className="h-[24vh] w-auto drop-shadow-[0_22px_28px_rgba(0,0,0,0.6)]" aria-hidden>
-                <defs>
-                  <linearGradient id="wTube" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#f7f8fa" />
-                    <stop offset="0.12" stopColor="#ffffff" />
-                    <stop offset="0.3" stopColor="#b9bfc6" />
-                    <stop offset="0.52" stopColor="#6c737b" />
-                    <stop offset="0.7" stopColor="#d4d8dd" />
-                    <stop offset="0.88" stopColor="#555c63" />
-                    <stop offset="1" stopColor="#26292d" />
-                  </linearGradient>
-                  <radialGradient id="wBall" cx="0.36" cy="0.3" r="0.78">
-                    <stop offset="0" stopColor="#ffffff" />
-                    <stop offset="0.18" stopColor="#eef0f2" />
-                    <stop offset="0.45" stopColor="#a5abb2" />
-                    <stop offset="0.72" stopColor="#5b6168" />
-                    <stop offset="0.9" stopColor="#2e3236" />
-                    <stop offset="1" stopColor="#1a1c1f" />
-                  </radialGradient>
-                  <linearGradient id="wSide" x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0" stopColor="#3a3f44" />
-                    <stop offset="0.5" stopColor="#9aa1a8" />
-                    <stop offset="1" stopColor="#30353a" />
-                  </linearGradient>
-                  <linearGradient id="wGrip" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#2a2d31" />
-                    <stop offset="0.5" stopColor="#111214" />
-                    <stop offset="1" stopColor="#2a2d31" />
-                  </linearGradient>
-                  <linearGradient id="wSlot" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0" stopColor="#050506" />
-                    <stop offset="1" stopColor="#2b2f33" />
-                  </linearGradient>
-                  <radialGradient id="wGround" cx="0.5" cy="0.5" r="0.5">
-                    <stop offset="0" stopColor="rgba(0,0,0,0.5)" />
-                    <stop offset="1" stopColor="rgba(0,0,0,0)" />
-                  </radialGradient>
-                  <linearGradient id="wCord" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#ff3347" />
-                    <stop offset="1" stopColor="#8a000f" />
-                  </linearGradient>
-                </defs>
-                <ellipse cx="180" cy="216" rx="128" ry="11" fill="url(#wGround)" />
-                {/* épaisseur de la chambre (cylindre vu de trois quarts) */}
-                <ellipse cx="214" cy="132" rx="80" ry="80" fill="url(#wSide)" />
-                {/* embout avec bague de prise noire */}
-                <path d="M30 84 Q16 84 16 98 L16 116 Q16 130 30 130 L160 130 L160 84 Z" fill="url(#wTube)" />
-                <path d="M16 98 Q16 84 30 84 L62 84 L62 130 L30 130 Q16 130 16 116 Z" fill="url(#wGrip)" />
-                {[24, 34, 44, 54].map((x) => (
-                  <line key={x} x1={x} y1="88" x2={x} y2="126" stroke="#3b3f44" strokeWidth="2" />
-                ))}
-                <rect x="66" y="89" width="92" height="5" rx="2.5" fill="#ffffff" opacity="0.7" />
-                <rect x="66" y="120" width="92" height="3" rx="1.5" fill="#000000" opacity="0.25" />
-                {/* jonction embout / chambre */}
-                <path d="M150 84 L170 80 L170 134 L150 130 Z" fill="url(#wTube)" />
-                {/* chambre ronde (face) */}
-                <circle cx="204" cy="134" r="78" fill="url(#wBall)" />
-                <circle cx="204" cy="134" r="78" fill="none" stroke="#14171a" strokeOpacity="0.6" strokeWidth="2" />
-                <circle cx="204" cy="134" r="70" fill="none" stroke="#ffffff" strokeOpacity="0.18" strokeWidth="3" />
-                {/* lumière (fente d'air) avec sa profondeur */}
-                <path d="M118 80 L172 80 L166 95 L124 95 Z" fill="url(#wSlot)" />
-                <path d="M124 95 L166 95 L164 99 L126 99 Z" fill="#9aa1a8" opacity="0.6" />
-                {/* reflets */}
-                <ellipse cx="176" cy="98" rx="38" ry="15" fill="#ffffff" opacity="0.6" transform="rotate(-28 176 98)" />
-                <ellipse cx="248" cy="182" rx="22" ry="7" fill="#ffffff" opacity="0.18" transform="rotate(-35 248 182)" />
-                {/* anneau du cordon et cordon tressé */}
-                <path d="M246 70 L262 54 L272 64 L256 80 Z" fill="url(#wTube)" />
-                <circle cx="272" cy="46" r="16" fill="none" stroke="url(#wTube)" strokeWidth="8" />
-                <path d="M286 52 Q326 86 318 152 Q314 186 296 208" fill="none" stroke="url(#wCord)" strokeWidth="7" strokeLinecap="round" />
-                <path d="M286 52 Q326 86 318 152 Q314 186 296 208" fill="none" stroke="#ffffff" strokeOpacity="0.25" strokeWidth="2" strokeDasharray="3 5" />
-              </svg>
-            </div>
-            {/* ondes sonores qui partent de la lumière */}
-            {[0, 1, 2, 3].map((i) => (
-              <span key={i} className="recap-sound absolute left-[38%] top-[8%] h-[6vh] w-[6vh] rounded-full border-[0.5vh] border-white/80 border-b-transparent border-l-transparent" style={{ animationDelay: `${i * 0.28}s` }} />
-            ))}
-          </div>
-          <p className="recap-final font-display text-[7vh] font-bold uppercase leading-none tracking-wide text-white sm:text-[9vh]">Fin du match !</p>
+      {/* 1. Coup de sifflet final */}
+      {at(T_INTRO) && (
+        <div className={`absolute inset-0 z-10 flex flex-col items-center justify-center ${at(T_INTRO_OUT) ? "rr-fadeout" : "rr-slam"}`}>
+          <p className="text-2xl font-semibold uppercase tracking-[0.25em] lg:text-5xl">Coup de sifflet final</p>
+          <p className="mt-1.5 text-[15px] font-semibold uppercase tracking-[0.2em] text-[#E30613] lg:mt-3 lg:text-2xl">{data.competition}</p>
         </div>
       )}
 
-      {/* Écran unique, sans défilement : chaque élément a sa place réservée */}
-      <div className="mx-auto flex h-[100dvh] max-w-3xl flex-col gap-[1.4vh] px-4 py-[2vh]">
-        {/* 1. Score final (avec les buteurs), rangé tout en haut */}
-        <Settle show={t >= T_SCORE} className="rounded-2xl bg-black/45 px-3 py-[1.3vh] ring-1 ring-white/15">
-          <p className="mb-[0.6vh] text-center text-[1.3vh] font-bold uppercase tracking-[0.25em] text-white/70">Score final</p>
-          <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-2">
-            {team(data.home, "home")}
-            <div className="flex flex-col items-center gap-[0.5vh] self-start pt-[0.5vh] text-center">
-              <span className="font-display text-[2vh] font-bold uppercase leading-none tracking-wide text-white/90">{data.competition}</span>
-              <span className="text-[1.35vh] leading-none text-white/70">
-                <span className="sm:hidden">{dateShort}</span>
-                <span className="hidden sm:inline">{dateLong}</span>
-              </span>
-              <span className="mt-[0.4vh] font-club text-[5.5vh] font-semibold leading-none tabular-nums sm:text-[8vh]">
-                {data.home.goals} – {data.away.goals}
-              </span>
+      {/* 2 à 5 : le match (gauche sur PC), le prono et les ligues (droite sur PC) */}
+      <div
+        className={`absolute inset-0 mx-auto flex max-w-6xl flex-col gap-3 overflow-y-auto px-3.5 pb-24 pt-[max(1.5rem,env(safe-area-inset-top))] lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:pb-20 lg:pt-10 ${
+          at(T_TEAMS) ? "" : "invisible"
+        }`}
+      >
+        {/* Le match */}
+        <section className="flex flex-col gap-3 lg:gap-6">
+          <div className="flex items-center justify-between">
+            {team(data.home, "l")}
+            <div className="flex items-center gap-1.5 text-[62px] font-black leading-none lg:gap-3 lg:text-[140px]" aria-label={`Score final ${data.home.goals} - ${data.away.goals}`}>
+              <Reel n={data.home.goals} roll={at(T_ROLL)} />
+              <span className="text-[0.5em] text-neutral-500">-</span>
+              <Reel n={data.away.goals} roll={at(T_ROLL)} />
             </div>
-            {team(data.away, "away")}
+            {team(data.away, "r")}
           </div>
-        </Settle>
-
-        {/* 2. Ton prono (juste sous le score final), avec ses points à cheval sur le bas de la tuile */}
-        {my && (
-          <Settle show={t >= T_PRONO} big={1.4} className="relative mb-[2vh] rounded-2xl bg-black/35 px-4 pb-[2.4vh] pt-[1vh] ring-1 ring-white/10">
-            <p className="mb-[0.6vh] text-center text-[1.3vh] font-bold uppercase tracking-[0.25em] text-white/70">Mon prono</p>
-            <div className="grid grid-cols-2 items-center gap-3">
-              <div className="relative flex flex-col items-center gap-[0.4vh]">
-                <span className="text-[1.3vh] font-semibold uppercase tracking-widest text-white/60">Score</span>
-                <span className="font-club text-[4.5vh] font-semibold leading-none tabular-nums">{my.score}</span>
-              </div>
-              <div className="relative flex min-w-0 flex-col items-center gap-[0.4vh]">
-                <span className="text-[1.3vh] font-semibold uppercase tracking-widest text-white/60">Buteur</span>
-                <span className="flex min-w-0 items-center justify-center gap-2">
-                {my.scorer ? (
-                  <>
-                    <PlayerPhoto name={my.scorer.name} url={my.scorer.photo} size={40} shape="card" />
-                    <span className="truncate text-[1.9vh] font-semibold">
-                      <span className="sm:hidden">{shortPlayerName(my.scorer.name)}</span>
-                      <span className="hidden sm:inline">{my.scorer.name}</span>
-                    </span>
-                  </>
-                ) : my.noScorer ? (
-                  <span className="text-[1.9vh] font-semibold">Aucun buteur rennais</span>
-                ) : (
-                  <span className="text-[1.9vh] italic text-white/70">Pas de buteur</span>
-                )}
-                </span>
-              </div>
+          {goals.length > 0 && (
+            <div className="-mt-1 grid grid-cols-2 gap-x-4 lg:gap-x-8">
+              {goalLine("home")}
+              {goalLine("away")}
             </div>
-            {/* Points du score et du buteur : en grand au centre, puis rangés sous chacun, à cheval sur la tuile */}
-            <div className="absolute inset-x-4 -bottom-[1.6vh] grid grid-cols-2 gap-3">
-              <div className="flex justify-center">
-                <Settle show={t >= T_PTS_SCORE} big={4} className="relative">
-                  <span className={`${pillBase} ${scoreColor(my.scorePoints)}`}>{signed(my.scorePoints, t >= T_PTS_SCORE)}</span>
-                  {my.scorePoints >= 4 && t >= T_PTS_SCORE && (
-                    // apparaît une fois les points rangés sous le score
-                    <span className="absolute left-full top-1/2 ml-2 -translate-y-1/2">
-                      <span className="recap-bravo block whitespace-nowrap rounded-md bg-green-600 px-1.5 py-0.5 text-[1.4vh] font-bold uppercase text-white shadow">
-                        Bien joué !
-                      </span>
-                    </span>
-                  )}
-                </Settle>
-              </div>
-              <div className="flex justify-center">
-                <Settle show={t >= T_PTS_SCORER} big={4}>
-                  <span className={`${pillBase} ${scorerColor(my.scorerPoints, !my.scorer && !my.noScorer)}`}>
-                    {!my.scorer && !my.noScorer ? "Aucun prono" : signed(my.scorerPoints, t >= T_PTS_SCORER)}
-                  </span>
-                </Settle>
-              </div>
+          )}
+          <div className="flex h-11 justify-center lg:h-20">
+            {at(T_VERDICT) && <div className="rr-slam text-[38px] font-black uppercase leading-none tracking-wide lg:text-7xl">{verdict}</div>}
+          </div>
+        </section>
+
+        {/* Le prono et les ligues */}
+        <section className="flex flex-col gap-3 lg:gap-4">
+          <div className={`rounded-2xl border border-neutral-800 bg-[#151515] px-3 py-2.5 lg:px-5 lg:py-4 ${at(T_CARD) ? "rr-up" : "opacity-0"}`}>
+            <div className="flex items-baseline justify-between text-xs uppercase tracking-wider text-neutral-500 lg:text-sm">
+              <span>Ton prono</span>
+              <span>Points du match</span>
             </div>
-          </Settle>
-        )}
+            <div className="mt-1 flex items-center justify-between gap-3">
+              <div className="min-w-0 uppercase">
+                <p className="text-xl font-extrabold lg:text-3xl">
+                  {my?.score ?? "—"} <span className={`text-sm font-semibold tracking-wide lg:text-lg ${cat.color}`}>{cat.label}</span>
+                </p>
+                <p className="truncate text-[15px] font-semibold text-neutral-300 lg:text-xl">{scorerLine}</p>
+              </div>
+              <span className={`text-[40px] font-black leading-none tabular-nums lg:text-6xl ${at(T_LEAGUES) ? ptsColor(base) : "text-white"}`}>
+                <Count from={0} to={base} start={at(T_CARD + 300)} step={110} />
+              </span>
+            </div>
+          </div>
 
-        {/* 3. Mon total de points (score + buteur), sans tuile, avec incrémentation */}
-        {my && (
-          <p className={`mb-[3.5vh] mt-[1.5vh] text-center font-display text-[3.6vh] font-bold uppercase leading-none tracking-wide sm:text-[4.5vh] ${pop(t >= T_TOTAL)}`}>
-            Mon total :{" "}
-            <span className={`font-club text-[5.5vh] tabular-nums sm:text-[7vh] ${ptsColor(base)}`}>
-              <CountUp from={0} to={base} start={t >= T_TOTAL} />
-            </span>{" "}
-            point{Math.abs(base) > 1 ? "s" : ""}
-          </p>
-        )}
-
-        {/* 4. Ligues une par une (avec ce total) ; 5. trésors et nouveaux totaux ; 6. classement */}
-        {nL > 0 && (
-          <div className={`grid gap-3 ${cols}`}>
-            {data.leagues.map((l, i) => {
-              const b = data.bonuses.find((x) => x.leagueId === l.leagueId);
-              const s0 = bonusStart(l.leagueId);
-              const iconOn = s0 !== null && t >= s0;
-              const flashOn = s0 !== null && t >= s0 + 500 && t < s0 + 1500;
-              const newOn = s0 !== null && t >= s0 + 1500;
-              const after = base + (b?.points ?? 0);
+          {rows.length > 0 && (
+            <p className={`-mb-1 px-0.5 text-xs uppercase tracking-wider text-neutral-500 lg:text-sm ${at(T_LEAGUES) ? "rr-up" : "opacity-0"}`}>Dans tes ligues</p>
+          )}
+          <div className="flex flex-col gap-2 lg:gap-2.5">
+            {rows.map((r, i) => {
+              const m = rowMarks[i];
+              const ok = !!r.bonus && r.bonus.points > 0;
+              const moved = r.rank != null && r.rankBefore != null ? r.rankBefore - r.rank : 0;
               return (
-                <div key={l.leagueId} className={`flex min-w-0 flex-col items-center gap-[0.7vh] ${pop(t >= T_LEAGUES + i * LEAGUE_STEP)}`}>
-                  <div className="relative">
-                    <LeagueAvatar leagueId={l.leagueId} name={l.name} at={l.imageAt} size={64} radius={12} className="!h-[7.5vh] !w-[7.5vh] ring-2 ring-white/30" />
-                    {b && (
-                      <span className={`absolute -bottom-2 -right-3 ${iconOn ? "recap-stamp" : "invisible"}`}>
-                        <BonusIcon kind={b.kind} size={34} />
-                      </span>
+                <div
+                  key={r.key}
+                  className={`flex h-[52px] items-center gap-2.5 rounded-xl border border-neutral-800 bg-[#151515] px-2.5 lg:h-16 lg:gap-3.5 lg:px-4 ${at(m.appear) ? "rr-up" : "opacity-0"}`}
+                >
+                  <span className="block h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white lg:h-11 lg:w-11">
+                    {r.general ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src="/icon-192.png" alt="" className="h-full w-full object-cover" />
+                    ) : (
+                      <LeagueAvatar leagueId={r.key} name={r.name} at={r.imageAt} size={44} radius={0} className="!h-full !w-full !ring-0" />
+                    )}
+                  </span>
+                  <div className="min-w-0 flex-1 normal-case">
+                    <p className={`truncate font-sans font-medium ${r.general ? "text-base lg:text-lg" : "text-sm lg:text-base"}`}>{r.name}</p>
+                    {!r.general && (
+                      <div className="flex h-5 items-center gap-1.5 lg:h-6">
+                        {r.bonus ? (
+                          <>
+                            <span
+                              className={`relative inline-flex items-center gap-1 rounded-full bg-white/10 py-px pl-0.5 pr-2 text-[13px] font-semibold uppercase ${
+                                ok ? "text-amber-200" : "text-neutral-500"
+                              } ${at(m.fx) ? "rr-glow" : ""}`}
+                            >
+                              <BonusIcon kind={r.bonus.kind} size={16} />
+                              {BONUS_INFO[r.bonus.kind].short}
+                              {!ok && <span aria-hidden className={`absolute inset-x-1 top-1/2 h-[1.5px] bg-neutral-400 ${at(m.fx) ? "rr-strike" : "w-0"}`} />}
+                            </span>
+                            <span className={`text-[13px] font-semibold uppercase ${ok ? "text-yellow-400" : "text-neutral-500"} ${at(m.fx) ? "rr-pulse" : "opacity-0"}`}>
+                              {ok ? BONUS_INFO[r.bonus.kind].flash : MISSED[r.bonus.kind]}
+                            </span>
+                          </>
+                        ) : (
+                          <span className="text-xs text-neutral-500">Aucun trésor joué</span>
+                        )}
+                      </div>
                     )}
                   </div>
-                  <span className="w-full truncate text-center text-[1.6vh] font-semibold">{l.name}</span>
-                  <span className="relative flex items-center gap-2">
-                    <span
-                      className={`inline-block font-club text-[4.2vh] font-semibold leading-none tabular-nums ${ptsColor(newOn ? after : base)} ${
-                        newOn && after !== base ? "recap-grow" : ""
-                      }`}
-                    >
-                      {(newOn ? after : base) > 0 ? "+" : ""}
-                      <CountUp from={base} to={after} start={newOn} ms={800} /> pts
-                    </span>
-                    {b && (
-                      <span
-                        className={`absolute left-1/2 top-full mt-1 -translate-x-1/2 whitespace-nowrap rounded-md bg-amber-400 px-1.5 py-0.5 text-[1.5vh] font-bold uppercase text-black shadow sm:left-full sm:top-auto sm:ml-2 sm:mt-0 sm:translate-x-0 ${
-                          flashOn ? "recap-flash" : "invisible"
+                  <div className="relative w-16 text-right">
+                    {ok && at(m.fx) && <span className="rr-fly absolute -top-4 right-0 text-base font-extrabold text-yellow-400">+{r.points - base}</span>}
+                    <p className="text-2xl font-black leading-none tabular-nums lg:text-3xl">
+                      <Count from={base} to={ok ? r.points : base} start={at(m.fx)} step={90} />
+                    </p>
+                    {r.rank != null && (
+                      <p
+                        className={`text-[13px] font-semibold uppercase lg:text-sm ${moved > 0 ? "text-green-400" : moved < 0 ? "text-red-400" : "text-neutral-400"} ${
+                          at(m.rank) ? "rr-up" : "opacity-0"
                         }`}
                       >
-                        {BONUS_INFO[b.kind].flash}
-                      </span>
+                        {ord(r.rank)} {moved > 0 ? `▲${moved}` : moved < 0 ? `▼${-moved}` : "="}
+                      </p>
                     )}
-                  </span>
-                  <span className={`w-full rounded-xl bg-white/10 px-2 py-[1vh] text-center font-display text-[3.3vh] font-bold uppercase leading-none ${pop(t >= T_RANK)}`}>
-                    {l.rank ? (l.rank === 1 ? "1er" : `${l.rank}e`) : "—"} <span className="text-white/50">·</span> {l.points} pts
-                  </span>
+                  </div>
                 </div>
               );
             })}
           </div>
-        )}
-
-        <p className={`mt-auto text-center text-[1.8vh] text-white/80 transition-opacity duration-500 ${done ? "opacity-100" : "opacity-0"}`}>
-          Touche l’écran pour continuer
-        </p>
+        </section>
       </div>
+
+      {/* 6. Barre et consigne */}
+      <div className={`absolute inset-x-[18px] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-md ${done ? "rr-up" : "opacity-0"}`}>
+        <div className="h-[3px] overflow-hidden rounded bg-neutral-800">
+          <div className={`h-full bg-[#E30613] ${done ? "rr-bar" : "w-0"}`} />
+        </div>
+        <p className="mt-2 text-center text-xs uppercase tracking-wider text-neutral-500">Touche pour continuer</p>
+      </div>
+
+      {at(T_VERDICT) && <Particles kind={res === "win" ? "conf" : res === "loss" ? "rain" : null} />}
     </div>
   );
-  // Rendue directement dans <body> : au-dessus de l'en-tête, des menus et du pied de page
   return createPortal(content, document.body);
+}
+
+function Ball() {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.8" className="shrink-0 text-white/50">
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7l4 3-1.5 4.5h-5L8 10z" />
+    </svg>
+  );
 }

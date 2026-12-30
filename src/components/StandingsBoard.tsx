@@ -32,6 +32,8 @@ export interface BoardResult {
   totalPoints: number;
   correctScorer: boolean;
   competition: CompetitionCode;
+  /** Match du résultat (animation de fin de match : rang avant / après) */
+  matchId?: string;
 }
 
 export interface BoardView {
