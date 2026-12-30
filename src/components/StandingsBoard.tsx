@@ -150,7 +150,7 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
               </span>
               {/* PC : points et matchs joués, en grand */}
               <span className="flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none">
-                <span className="text-base lg:text-xl">{r.totalPoints} pts</span>
+                <span className="text-xl">{r.totalPoints} pts</span>
                 <span className="hidden text-lg text-neutral-500 lg:inline">
                   · {r.played} match{r.played > 1 ? "s" : ""}
                 </span>
@@ -182,7 +182,7 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
           <span className={`truncate text-sm font-semibold lg:text-xl lg:font-bold ${r.userId === me ? "text-rouge" : ""}`}>{r.pseudo}</span>
         </span>
         <span className="flex items-baseline gap-2 whitespace-nowrap font-display font-bold leading-none">
-          <span className="text-lg lg:text-xl">{r.totalPoints} pts</span>
+          <span className="text-xl">{r.totalPoints} pts</span>
           <span className="hidden text-lg text-neutral-500 lg:inline">
             · {r.played} match{r.played > 1 ? "s" : ""}
           </span>

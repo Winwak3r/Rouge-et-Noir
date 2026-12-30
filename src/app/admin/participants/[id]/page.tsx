@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { DrawResult } from "@/app/actions/triskells";
 import { Avatar } from "@/components/Avatar";
+import { LeagueAvatar } from "@/components/LeagueAvatar";
 import { PageTitle } from "@/components/PageTitle";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { prisma } from "@/lib/db";
@@ -36,10 +37,16 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
     },
   });
   if (!user) notFound();
-  const [ledger, purchases, draws] = await Promise.all([
+  const [ledger, purchases, draws, leagues] = await Promise.all([
     triskellLedger(user.id),
     prisma.triskellPurchase.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" } }),
     prisma.appSetting.findMany({ where: { key: { startsWith: "triskell:draw:" } } }),
+    // Ligues du joueur (actives), dans l'ordre où il les a rejointes
+    prisma.leagueMember.findMany({
+      where: { userId: user.id, isActive: true },
+      orderBy: { joinedAt: "asc" },
+      select: { role: true, league: { select: { id: true, name: true, imageUpdatedAt: true } } },
+    }),
   ]);
   const gifts = purchases.filter((p) => GIFTS.has(p.item) && p.status !== "CANCELLED");
   const won = draws
@@ -71,7 +78,33 @@ export default async function ParticipantPage({ params }: { params: Promise<{ id
             {user.referredBy ? ` · parrainé par ${user.referredBy.pseudo}` : ""}
           </p>
         </div>
-        <Link href={`/admin/triskells?joueur=${user.id}`} className="card ml-auto flex items-center gap-3 !p-4 transition-colors hover:border-rouge">
+        {/* Ligues du joueur, à gauche des Triskells */}
+        <div className="card ml-auto min-w-0 max-w-full space-y-2 !p-4 sm:max-w-md">
+          <span className="block text-xs font-bold uppercase tracking-wide text-neutral-500">
+            Ligue{leagues.length > 1 ? "s" : ""} ({leagues.length})
+          </span>
+          {leagues.length === 0 ? (
+            <span className="block text-sm italic text-neutral-400">Aucune ligue</span>
+          ) : (
+            <span className="flex flex-wrap gap-1.5">
+              {leagues.map(({ league: l, role }) => (
+                <span key={l.id} title={l.name} className="inline-flex h-8 max-w-full items-center gap-1.5 rounded-full border border-neutral-300 py-0.5 pl-0.5 pr-3 text-[13px]">
+                  <span className="block h-7 w-7 shrink-0 overflow-hidden rounded-full border border-neutral-200 bg-white">
+                    <LeagueAvatar leagueId={l.id} name={l.name} at={l.imageUpdatedAt?.getTime() ?? null} size={28} />
+                  </span>
+                  <span className="truncate">{l.name}</span>
+                  {role === "ADMIN" && (
+                    <svg aria-label="Administrateur" role="img" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="shrink-0 opacity-70">
+                      <title>Administrateur</title>
+                      <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
+                    </svg>
+                  )}
+                </span>
+              ))}
+            </span>
+          )}
+        </div>
+        <Link href={`/admin/triskells?joueur=${user.id}`} className="card flex items-center gap-3 !p-4 transition-colors hover:border-rouge">
           <TriskellIcon size={40} />
           <span>
             <span className="block text-xs font-bold uppercase tracking-wide text-neutral-500">Triskells</span>
