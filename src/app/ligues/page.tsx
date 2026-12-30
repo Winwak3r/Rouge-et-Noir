@@ -101,10 +101,11 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
             <span
               key={k}
               title={`${BONUS_INFO[k].name} : ${stock[k]}/${quotas[k]}`}
-              className={`inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pl-0.5 pr-1.5 text-xs ${stock[k] > 0 ? "" : "opacity-50"}`}
+              className="inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pl-0.5 pr-1.5 text-xs"
             >
-              <BonusIcon kind={k} size={18} />
-              <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
+              <BonusIcon kind={k} size={18} className={stock[k] > 0 ? "" : "opacity-50"} />
+              {/* plus de trésor de ce type : en rouge */}
+              <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-red-600"}`}>
                 {stock[k]}/{quotas[k]}
               </span>
             </span>
@@ -125,7 +126,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
               </InvitePopup>
             )}
             {admin && (
-              <Link href={`/ligue?id=${l.id}`} className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs">
+              <Link href={`/ligue?id=${l.id}`} className="btn-secondary !h-8 gap-1 !px-3 !py-0 text-xs">
                 <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <circle cx="12" cy="12" r="3" />
                   <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" />

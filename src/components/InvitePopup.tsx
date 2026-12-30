@@ -16,7 +16,7 @@ export function InvitePopup({ children }: { children: ReactNode }) {
   }, [open]);
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="invite-blue-bg rounded-lg px-2.5 py-1 text-xs font-semibold text-white transition-opacity hover:opacity-90">
+      <button type="button" onClick={() => setOpen(true)} className="invite-blue-bg inline-flex h-8 items-center rounded-lg px-3 text-xs font-semibold text-white transition-opacity hover:opacity-90">
         Inviter
       </button>
       {mounted &&

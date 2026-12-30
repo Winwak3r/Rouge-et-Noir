@@ -8,7 +8,7 @@ import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
 import { buildStandings } from "@/lib/scoring/ranking";
 import { Avatar } from "./Avatar";
 import { LeagueAvatar } from "./LeagueAvatar";
-import { PartnerSheet, PrizeCard, PrizeSponsors, PrizesOnly, usePartnerSheet } from "./PodiumPrizes";
+import { PartnerSheet, PrizeCard, PrizesOnly, usePartnerSheet } from "./PodiumPrizes";
 import type { Prize } from "@/lib/prizes";
 
 export interface BoardRow {
@@ -47,7 +47,7 @@ export interface BoardView {
 }
 
 /** Classement recalculé dans le navigateur selon les compétitions cochées (même règle que partout). */
-function computeRows(view: BoardView, selected: CompetitionCode[]): BoardRow[] {
+export function computeRows(view: BoardView, selected: CompetitionCode[]): BoardRow[] {
   const avatar = new Map(view.players.map((p) => [p.userId, p.avatarAt]));
   return buildStandings(
     view.players.map((p) => ({ userId: p.userId, pseudo: p.pseudo })),
@@ -346,7 +346,8 @@ export function StandingsBoard({
           {/* Compétitions jouées (cocher / décocher pour recalculer le classement), et la loupe du Général à droite */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
             {toolbarStart}
-            <fieldset className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5">
+            {/* Téléphone : les compétitions sur une seule ligne (libellés courts, plus serrés) */}
+            <fieldset className="flex min-w-0 flex-1 flex-nowrap items-center justify-end gap-1 sm:flex-wrap sm:gap-1.5">
               <legend className="sr-only">Compétitions prises en compte</legend>
               {view.competitions.length > 1 &&
                 view.competitions.map((c) => {
@@ -356,7 +357,7 @@ export function StandingsBoard({
                     <label
                       key={c}
                       title={last ? "Au moins une compétition doit rester cochée" : on ? "Retirer cette compétition du classement" : "Ajouter cette compétition au classement"}
-                      className={`inline-flex cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-xs transition-colors ${
+                      className={`inline-flex shrink-0 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] transition-colors min-[380px]:text-xs sm:px-3 ${
                         on ? "bg-neutral-100 font-semibold text-noir" : "text-neutral-400 hover:text-neutral-600"
                       } ${last ? "cursor-not-allowed" : ""}`}
                     >
@@ -389,7 +390,6 @@ export function StandingsBoard({
           </div>
           {view.key === "general" && rows.length > 0 && searchOpen && searchInput(true)}
           {/* Général R&N : qui offre les lots, puis le podium avec le lot de chaque place */}
-          {view.key === "general" && !found && prizes.length > 0 && <PrizeSponsors prizes={prizes} onOpen={sheet.show} />}
           {view.key === "general" &&
             !found &&
             (podiumShown ? (
@@ -421,9 +421,9 @@ export function StandingsBoard({
                 <tbody className="divide-y divide-neutral-100">
                   {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => {
                     const mine = s.userId === me;
-                    const gap = rows[0] ? rows[0].totalPoints - s.totalPoints : 0;
+                    // Détail compact, sans encarts : chiffre en gras, libellé discret, séparés par des points
                     const detail = (
-                      <span className="flex flex-wrap gap-1 text-[11px] text-neutral-600">
+                      <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs text-neutral-500">
                         {(
                           [
                             [s.exactScores, "exact", "exacts"],
@@ -431,9 +431,15 @@ export function StandingsBoard({
                             [s.outcomes, "résultat", "résultats"],
                             [s.scorers, "buteur", "buteurs"],
                           ] as const
-                        ).map(([n, one, many]) => (
-                          <span key={one} className="rounded bg-neutral-100 px-1.5 py-0.5 tabular-nums">
-                            {n} {n > 1 ? many : one}
+                        ).map(([n, one, many], i) => (
+                          <span key={one} className="inline-flex items-baseline gap-1 whitespace-nowrap">
+                            {i > 0 && (
+                              <span aria-hidden className="mr-1 text-neutral-300">
+                                ·
+                              </span>
+                            )}
+                            <strong className="font-display text-sm font-bold tabular-nums text-noir">{n}</strong>
+                            {n > 1 ? many : one}
                           </span>
                         ))}
                       </span>
@@ -447,7 +453,6 @@ export function StandingsBoard({
                         >
                           <td className={`${td} font-display text-lg font-bold`}>
                             <RankMark rank={s.rank} />
-                            {s.tied && <span className="ml-1 text-xs font-normal text-neutral-500">ex æquo</span>}
                           </td>
                           <td className={`${td} min-w-0`}>
                             <Link
@@ -460,11 +465,9 @@ export function StandingsBoard({
                               <span className="min-w-0">
                                 <span className={`flex items-center gap-1.5 ${mine ? "font-bold" : "font-medium"}`}>
                                   <span className="truncate">{s.pseudo}</span>
-                                  {mine && <span className="shrink-0 rounded bg-rouge px-1 text-[10px] font-bold leading-4 text-white">toi</span>}
                                 </span>
                                 <span className="block text-[11px] font-normal text-neutral-500">
                                   {s.played} match{s.played > 1 ? "s" : ""}
-                                  {mine && gap > 0 ? ` · −${gap} pt${gap > 1 ? "s" : ""} du 1er` : ""}
                                 </span>
                               </span>
                             </Link>
