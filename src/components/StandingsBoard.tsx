@@ -47,7 +47,7 @@ export interface BoardView {
 }
 
 /** Classement recalculé dans le navigateur selon les compétitions cochées (même règle que partout). */
-function computeRows(view: BoardView, selected: CompetitionCode[]): BoardRow[] {
+export function computeRows(view: BoardView, selected: CompetitionCode[]): BoardRow[] {
   const avatar = new Map(view.players.map((p) => [p.userId, p.avatarAt]));
   return buildStandings(
     view.players.map((p) => ({ userId: p.userId, pseudo: p.pseudo })),
