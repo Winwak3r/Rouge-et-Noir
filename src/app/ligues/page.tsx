@@ -170,10 +170,16 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         compactBar={false}
         className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl"
         aside={
-          <Link href="/ligues/nouvelle" className="hbtn-green">
-            <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-              <path d="M12 5v14M5 12h14" />
-            </svg>
+          // Même forme qu'une pastille de ligue : pilule, rond à gauche (ici le « + »), texte
+          <Link
+            href="/ligues/nouvelle"
+            className="inline-flex h-8 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border border-green-600 bg-green-600 py-0.5 pl-0.5 pr-3 text-[13px] font-bold text-white transition-colors hover:border-green-700 hover:bg-green-700"
+          >
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/60 bg-white text-green-600">
+              <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+            </span>
             Créer / Rejoindre
           </Link>
         }
