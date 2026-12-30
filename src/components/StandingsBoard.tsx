@@ -114,6 +114,14 @@ function RewardCell({
   );
 }
 
+/** Colonnes du détail (PC/tablette) : intitulé en en-tête, chiffre seul dans les lignes */
+const STAT_COLS = [
+  { key: "exactScores", label: "Score exact", title: "Scores exacts" },
+  { key: "goalDiffs", label: "Écart exact", title: "Écarts exacts" },
+  { key: "outcomes", label: "Équipe exacte", title: "Équipes exactes" },
+  { key: "scorers", label: "Buteur", title: "Buteurs trouvés" },
+] as const;
+
 /** Podium (Général R&N), sans marches : 2e à gauche, 1er au centre (plus haut), 3e à droite (plus bas que le 2e). */
 function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: string | null; prizes?: Prize[]; onPrize: (p: Prize) => void }) {
   const [first, second, third] = rows;
@@ -410,7 +418,12 @@ export function StandingsBoard({
                     <th scope="col" className={`${td} w-12`}>Rang</th>
                     <th scope="col" className={td}>Joueur</th>
                     <th scope="col" className={`${td} text-right`}>Points</th>
-                    <th scope="col" className={`${td} hidden pl-5 sm:table-cell`}>Détail</th>
+                    {/* Une colonne étroite par critère, chiffre seul dans les lignes */}
+                    {STAT_COLS.map((c) => (
+                      <th key={c.key} scope="col" className={`${td} hidden w-[4.5rem] whitespace-normal !px-1 text-center leading-tight sm:table-cell`} title={c.title}>
+                        {c.label}
+                      </th>
+                    ))}
                     {view.rewards && (
                       <th scope="col" className={`${td} hidden pl-4 lg:table-cell lg:w-1/4`} title="Les récompenses de la ligue">
                         Récompense
@@ -421,10 +434,9 @@ export function StandingsBoard({
                 <tbody className="divide-y divide-neutral-100">
                   {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => {
                     const mine = s.userId === me;
-                    // Détail compact, sans encarts : chiffre en gras, libellé discret, séparés par des points
+                    // Téléphone : détail avec libellés, sous la ligne touchée
                     const detail = (
-                      // Colonnes invisibles de largeur fixe : chaque libellé commence au même endroit d'une ligne à l'autre
-                      <span className="grid grid-cols-2 items-baseline gap-x-3 gap-y-0.5 text-xs text-neutral-500 sm:grid-cols-[8rem_9rem] md:grid-cols-[7rem_7rem_8rem_4.5rem] md:gap-x-0">
+                      <span className="grid grid-cols-2 items-baseline gap-x-3 gap-y-0.5 text-xs text-neutral-500">
                         {(
                           [
                             [s.exactScores, "score exact", "scores exacts"],
@@ -432,11 +444,8 @@ export function StandingsBoard({
                             [s.outcomes, "équipe exacte", "équipes exactes"],
                             [s.scorers, "buteur", "buteurs"],
                           ] as const
-                        ).map(([n, one, many], i) => (
+                        ).map(([n, one, many]) => (
                           <span key={one} className="inline-flex items-baseline gap-1 whitespace-nowrap">
-                            <span aria-hidden className={`mr-1 hidden w-1.5 text-neutral-300 ${i > 0 ? "md:inline-block" : ""}`}>
-                              ·
-                            </span>
                             <strong className="font-display text-sm font-bold tabular-nums text-noir">{n}</strong>
                             {n > 1 ? many : one}
                           </span>
@@ -472,7 +481,11 @@ export function StandingsBoard({
                             </Link>
                           </td>
                           <td className={`${td} text-right font-display text-xl font-bold tabular-nums`}>{s.totalPoints}</td>
-                          <td className={`${td} hidden pl-5 sm:table-cell`}>{detail}</td>
+                          {STAT_COLS.map((c) => (
+                            <td key={c.key} className={`${td} hidden !px-1 text-center font-display text-base font-bold tabular-nums sm:table-cell ${s[c.key] > 0 ? "" : "text-neutral-400"}`}>
+                              {s[c.key]}
+                            </td>
+                          ))}
                           {view.rewards && (
                             <td className={`${td} hidden max-w-0 pl-4 text-xs lg:table-cell`}>
                               <RewardCell leagueId={view.key} rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
