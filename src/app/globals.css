@@ -875,21 +875,29 @@ body::before {
 /* Écran de chargement partenaire avant l'accès au site */
 @keyframes splashFill { from { width: 0; } to { width: 100%; } }
 @keyframes splashOut { to { opacity: 0; visibility: hidden; pointer-events: none; } }
-/* 1. le partenariat en grand (1,3 s), 2. il rétrécit jusqu'à sa place (0,7 s), 3. « Partenaire » et la barre apparaissent */
+/* Déroulé (en phase avec PartnerSplash.tsx) :
+   0 → 1,2 s   logo Rouge & Noir seul, en grand ;
+   1,2 → 1,9 s il rejoint sa place dans le partenariat agrandi ; logo du partenaire, « × » et phrase apparaissent ;
+   1,9 → 2,9 s partenariat en grand ;
+   2,9 → 3,6 s il rétrécit jusqu'à sa place ; « Partenaire » et la barre apparaissent ; barre de 3,6 à 8,6 s */
 @keyframes splashShrink {
   from { transform: translateY(var(--splash-dy)) scale(var(--splash-scale)); }
   to { transform: none; }
 }
 @keyframes splashAppear { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.splash-partnership { --splash-scale: 1.2; --splash-dy: 1.75rem; animation: splashShrink 0.7s cubic-bezier(.65,0,.35,1) 1.3s both; }
-@media (min-width: 640px) { .splash-partnership { --splash-scale: 1.6; --splash-dy: 2.5rem; } }
-.splash-after { animation: splashAppear 0.45s ease-out 1.75s both; }
-/* la barre démarre après le partenariat en grand (1,3 s) et sa mise en place (0,7 s) */
-.partner-splash-bar { width: 0; animation: splashFill 5s linear 2s forwards; }
+@keyframes splashFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes splashFadeOut { to { opacity: 0; visibility: hidden; } }
+.splash-partnership { --splash-scale: 1.12; --splash-dy: 1.75rem; animation: splashShrink 0.7s cubic-bezier(.65,0,.35,1) 2.9s both; }
+@media (min-width: 640px) { .splash-partnership { --splash-scale: 1.35; --splash-dy: 2.25rem; } }
+.splash-big { animation: splashFadeIn 0.4s ease-out both, splashFadeOut 0.12s linear 1.9s forwards; }
+.splash-join { animation: splashFadeIn 0.6s ease-out 1.25s both; }
+.splash-slot { animation: splashFadeIn 0.01s linear 1.88s both; }
+.splash-after { animation: splashAppear 0.45s ease-out 3.35s both; }
+.partner-splash-bar { width: 0; animation: splashFill 5s linear 3.6s forwards; }
 /* logo du partenaire : version du thème clair ou du thème sombre */
 :root[data-theme="dark"] .splash-logo-light, :root:not([data-theme="dark"]) .splash-logo-dark { display: none; }
-/* sans JavaScript : l'écran s'efface seul après 7 s */
-.partner-splash { animation: splashOut 0.3s ease-out 7.2s forwards; }
+/* sans JavaScript : l'écran s'efface seul après 8,6 s */
+.partner-splash { animation: splashOut 0.3s ease-out 8.8s forwards; }
 /* déjà vu pendant cette visite : jamais affiché */
 :root[data-splash-seen] .partner-splash { display: none; }
 /* pendant le chargement (et seulement tant que l'écran est là) : la page derrière ne défile pas */

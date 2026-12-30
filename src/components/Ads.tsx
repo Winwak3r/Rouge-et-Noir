@@ -39,13 +39,15 @@ export async function SponsorBand({ slot }: { slot: SlotId }) {
       <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Partenaire</span>
     </>
   );
-  const cls = "flex items-center gap-3 rounded-xl border border-neutral-200 bg-surface px-3 py-2 text-noir";
+  // Contour de la couleur principale du logo : le partenaire ressort sans alourdir la page
+  const cls = "flex items-center gap-3 rounded-xl border-2 bg-surface px-3 py-2 text-noir";
+  const style = { borderColor: s.color, boxShadow: `0 0 0 3px ${s.color}1f` };
   return s.url ? (
-    <a href={s.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={`Partenaire : ${s.name}`} className={`${cls} transition-colors hover:border-neutral-400`}>
+    <a href={s.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={`Partenaire : ${s.name}`} className={`${cls} transition-opacity hover:opacity-90`} style={style}>
       {body}
     </a>
   ) : (
-    <aside aria-label={`Partenaire : ${s.name}`} className={cls}>
+    <aside aria-label={`Partenaire : ${s.name}`} className={cls} style={style}>
       {body}
     </aside>
   );

@@ -16,15 +16,17 @@ export interface Sponsor {
   tagline: string;
   /** Lien de l'annonceur (vide : logo non cliquable) */
   url: string;
+  /** Couleur principale du logo (contour du bandeau de l'accueil) */
+  color: string;
 }
 
 export const SPONSORS: Record<SponsorId, Sponsor> = {
-  kafe: { id: "kafe", name: "Kafe Roazhon", tagline: "Le café du coup d’envoi, torréfié à Rennes.", url: "" },
-  krampouezh: { id: "krampouezh", name: "Ty Krampouezh", tagline: "Galettes et crêpes, avant et après le match.", url: "" },
-  hermine: { id: "hermine", name: "Hermine Assurances", tagline: "Votre défense centrale, au quotidien.", url: "" },
-  mobilite: { id: "mobilite", name: "Breizh Mobilité", tagline: "Location de vélos et de voitures pour aller au stade.", url: "" },
-  gwenn: { id: "gwenn", name: "Brasserie Gwenn", tagline: "Bières bretonnes de caractère. À consommer avec modération.", url: "" },
-  thabor: { id: "thabor", name: "Optique du Thabor", tagline: "Pour ne rater aucun hors-jeu.", url: "" },
+  kafe: { id: "kafe", name: "Kafe Roazhon", tagline: "Le café du coup d’envoi, torréfié à Rennes.", url: "", color: "#8b5a2b" },
+  krampouezh: { id: "krampouezh", name: "Ty Krampouezh", tagline: "Galettes et crêpes, avant et après le match.", url: "", color: "#e9a23b" },
+  hermine: { id: "hermine", name: "Hermine Assurances", tagline: "Votre défense centrale, au quotidien.", url: "", color: "#2f5596" },
+  mobilite: { id: "mobilite", name: "Breizh Mobilité", tagline: "Location de vélos et de voitures pour aller au stade.", url: "", color: "#0f7c8c" },
+  gwenn: { id: "gwenn", name: "Brasserie Gwenn", tagline: "Bières bretonnes de caractère. À consommer avec modération.", url: "", color: "#d99a1e" },
+  thabor: { id: "thabor", name: "Optique du Thabor", tagline: "Pour ne rater aucun hors-jeu.", url: "", color: "#1b8f6a" },
 };
 
 /**
