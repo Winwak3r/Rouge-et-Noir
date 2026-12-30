@@ -15,7 +15,7 @@ import { LeagueAvatar } from "./LeagueAvatar";
  *  3. le verdict (victoire : confettis · nul · défaite : crachin) ;
  *  4. « Ton prono » : score, catégorie, buteur et points du match (sans trésor) ;
  *  5. « Dans tes ligues » : Général R&N puis mes ligues (jusqu'à 3), avec le Trésor du Terroir joué et le nouveau rang ;
- *  6. barre de 6 s puis fermeture (un toucher ferme à tout moment une fois l'animation terminée, la croix tout le temps).
+ *  6. elle reste ouverte : un toucher la ferme une fois terminée (la croix, à tout moment).
  * Téléphone : une colonne · ordinateur : le match à gauche, le prono et les ligues à droite.
  */
 
@@ -147,7 +147,10 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
   const T_GOALS = 3150;
   const T_VERDICT = T_GOALS + 100 + Math.min(goals.length, 8) * 150;
   const T_CARD = T_VERDICT + 500;
-  const T_LEAGUES = T_VERDICT + 1700;
+  // décompte des points volontairement lent (on a le temps de le suivre)
+  const STEP_BASE = 260;
+  const STEP_BONUS = 240;
+  const T_LEAGUES = T_CARD + 300 + Math.abs(base) * STEP_BASE + 600;
   // chaque ligne : apparition, effet du trésor (+500), puis le rang
   const rowMarks = (() => {
     let cur = T_LEAGUES;
@@ -155,13 +158,12 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
       const appear = cur + 350;
       const fx = appear + 500;
       const gain = r.bonus && r.bonus.points > 0 ? Math.abs(r.points - base) : 0;
-      const rank = r.bonus ? fx + (gain ? gain * 90 + 300 : 500) : appear + 400;
+      const rank = r.bonus ? fx + (gain ? gain * STEP_BONUS + 400 : 500) : appear + 400;
       cur = rank;
       return { appear, fx, rank };
     });
   })();
   const T_DONE = (rowMarks.length ? rowMarks[rowMarks.length - 1].rank : T_CARD + 1200) + 400;
-  const T_CLOSE = T_DONE + 6000;
 
   useEffect(() => {
     try {
@@ -175,17 +177,12 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
       setT(T_DONE);
       return;
     }
-    const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE, T_CLOSE]);
+    const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE]);
     goals.forEach((_, i) => marks.add(T_GOALS + i * 150));
     rowMarks.forEach((m) => [m.appear, m.fx, m.rank].forEach((x) => marks.add(x)));
     const ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), m));
     return () => ids.forEach(clearTimeout);
   }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // Fermeture automatique à la fin de la barre
-  useEffect(() => {
-    if (show && t >= T_CLOSE) dismiss();
-  }, [t]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!show) return;
@@ -332,7 +329,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
                 <p className="truncate text-[15px] font-semibold text-neutral-300 lg:text-xl">{scorerLine}</p>
               </div>
               <span className={`text-[40px] font-black leading-none tabular-nums lg:text-6xl ${at(T_LEAGUES) ? ptsColor(base) : "text-white"}`}>
-                <Count from={0} to={base} start={at(T_CARD + 300)} step={110} />
+                <Count from={0} to={base} start={at(T_CARD + 300)} step={STEP_BASE} />
               </span>
             </div>
           </div>
@@ -386,7 +383,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
                   <div className="relative w-16 text-right">
                     {ok && at(m.fx) && <span className="rr-fly absolute -top-4 right-0 text-base font-extrabold text-yellow-400">+{r.points - base}</span>}
                     <p className="text-2xl font-black leading-none tabular-nums lg:text-3xl">
-                      <Count from={base} to={ok ? r.points : base} start={at(m.fx)} step={90} />
+                      <Count from={base} to={ok ? r.points : base} start={at(m.fx)} step={STEP_BONUS} />
                     </p>
                     {r.rank != null && (
                       <p
@@ -405,11 +402,8 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
         </section>
       </div>
 
-      {/* 6. Barre et consigne */}
+      {/* 6. Consigne : l'animation reste ouverte jusqu'au toucher */}
       <div className={`absolute inset-x-[18px] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-md ${done ? "rr-up" : "opacity-0"}`}>
-        <div className="h-[3px] overflow-hidden rounded bg-neutral-800">
-          <div className={`h-full bg-[#E30613] ${done ? "rr-bar" : "w-0"}`} />
-        </div>
         <p className="mt-2 text-center text-xs uppercase tracking-wider text-neutral-500">Touche pour continuer</p>
       </div>
 
