@@ -196,7 +196,6 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       {q.invitation === "maximum" && (
         <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Tu participes déjà au nombre maximum de ligues : quittes-en une pour en rejoindre une autre.</p>
       )}
-      {active.length === 0 && <p className="card text-sm text-neutral-600">Tu n’es dans aucune ligue pour l’instant : voici le classement Général R&amp;N.</p>}
 
       <LeagueHub
         views={board.views}
