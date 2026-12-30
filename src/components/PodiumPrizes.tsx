@@ -30,17 +30,17 @@ export function PrizeCard({ p, onOpen, big = false }: { p: Prize; onOpen: (p: Pr
       className="group block w-full overflow-hidden rounded-xl border-2 bg-surface text-left transition-transform hover:-translate-y-0.5"
       style={{ borderColor: MEDAL[p.rank] }}
     >
-      <span className={`block bg-neutral-50 ${big ? "h-20 sm:h-24" : "h-14 sm:h-20"}`}>
+      <span className={`block bg-neutral-50 ${big ? "h-20 sm:h-24 lg:h-32" : "h-14 sm:h-20 lg:h-28"}`}>
         <Picture p={p} className="h-full w-full p-1.5" />
       </span>
-      <span className="block px-2 py-1.5 sm:px-2.5 sm:py-2">
+      <span className="block px-2 py-1.5 sm:px-2.5 sm:py-2 lg:px-3.5 lg:py-3">
         {p.partner && (
           <>
             <span className="block text-[10px] uppercase tracking-wide text-neutral-500">Offert par</span>
-            <span className="block truncate text-xs font-bold text-noir sm:text-sm">{p.partner}</span>
+            <span className="block truncate text-xs font-bold text-noir sm:text-sm lg:whitespace-normal lg:line-clamp-2 lg:text-base">{p.partner}</span>
           </>
         )}
-        {p.title && <span className="mt-0.5 block truncate text-[11px] text-neutral-600 sm:text-xs">{p.title}</span>}
+        {p.title && <span className="mt-0.5 block truncate text-[11px] text-neutral-600 sm:text-xs lg:whitespace-normal lg:line-clamp-2 lg:text-sm lg:text-neutral-700">{p.title}</span>}
         <span className="mt-1 inline-flex items-center gap-0.5 text-[11px] font-bold text-rouge group-hover:underline sm:text-xs">
           Découvrir
           <svg aria-hidden viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round">

@@ -124,7 +124,7 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
     // Avec les lots : le joueur, puis la carte du lot de sa place juste en dessous
     if (withPrize)
       return (
-        <div className={`flex w-[32%] max-w-[11rem] flex-col items-center gap-2 ${lift}`}>
+        <div className={`flex w-[32%] max-w-[11rem] flex-col items-center gap-2 lg:max-w-[17rem] ${lift}`}>
           {r ? (
             <Link href={`/joueur/${r.userId}`} title={`Voir le profil de ${r.pseudo}`} data-row={r.userId} className="flex w-full min-w-0 flex-col items-center gap-1">
               <span className="rounded-full border-4 p-0.5" style={{ borderColor: MEDAL[rank] }}>
@@ -171,7 +171,7 @@ function Podium({ rows, me, prizes = [], onPrize }: { rows: BoardRow[]; me: stri
   };
   // Podium compact : le 1er au centre, très légèrement au-dessus ; le 2e et le 3e sur la même ligne
   return (
-    <div className={`mt-3 flex items-end justify-center pb-1 ${withPrize ? "gap-2 sm:gap-4" : "gap-2 sm:gap-6"}`}>
+    <div className={`mt-3 flex items-end justify-center pb-1 ${withPrize ? "gap-2 sm:gap-4 lg:gap-6" : "gap-2 sm:gap-6"}`}>
       {place(second, 2, "mb-0", 56)}
       {place(first, 1, "mb-4", 68)}
       {place(third, 3, "mb-0", 56)}

@@ -62,7 +62,15 @@ export async function loadBoard(vue?: string) {
     }),
   );
 
+  // Le classement général Rouge & Noir en premier, puis les ligues du joueur
   const views: BoardView[] = [
+    {
+      key: "general",
+      name: "Général R&N",
+      imageAt: null,
+      note: "Tous les joueurs inscrits dans une ligue et ayant pronostiqué au moins un match, sur toute la saison.",
+      ...viewData(generalIds, null, ALL),
+    },
     ...memberships.map((m) => ({
       rewards: rewardsOf.get(m.leagueId) ?? null,
       key: m.leagueId,
@@ -71,13 +79,6 @@ export async function loadBoard(vue?: string) {
       note: "Classement de la ligue depuis sa création : tous ses joueurs sont partis de 0 point.",
       ...viewData(new Set(m.league.members.map((x) => x.userId)), m.league.createdAt, m.league.competitions, m.leagueId),
     })),
-    {
-      key: "general",
-      name: "Général R&N",
-      imageAt: null,
-      note: "Tous les joueurs inscrits dans une ligue et ayant pronostiqué au moins un match, sur toute la saison.",
-      ...viewData(generalIds, null, ALL),
-    },
   ];
   const initial = vue === "general" || !scope ? "general" : scope.leagueId;
   const logos = await getLeagueLogos();
