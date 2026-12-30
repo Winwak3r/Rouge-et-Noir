@@ -12,7 +12,7 @@ export const CLUB_LINKS = {
   shop: process.env.CLUB_SHOP_URL || "https://boutique.staderennais.com",
   tickets: process.env.CLUB_TICKETS_URL || "https://billetterie.staderennais.com/fr/",
   site: "https://www.staderennais.com",
-  women: process.env.CLUB_WOMEN_URL || "https://epreuves.fff.fr/competition/club/500015-st-rennais-f-c/equipe/2026_166_SEF_19/equipe",
+  women: "https://www.staderennais.com/feminines/equipe-seniors",
   bouge: process.env.CLUB_BOUGE_URL || "https://bouge.staderennais.com/",
 };
 
