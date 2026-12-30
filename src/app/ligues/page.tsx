@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import QRCode from "qrcode";
 import { setDefaultLeagueAction } from "@/app/actions/leagues";
 import { BonusIcon } from "@/components/BonusIcon";
 import { CompetitionBadge } from "@/components/CompetitionBadge";
@@ -16,9 +15,8 @@ import { requireUser } from "@/lib/auth/session";
 import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
 import { loadBoard } from "@/lib/board-data";
 import { prisma } from "@/lib/db";
-import { appUrl } from "@/lib/email";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
-import { myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
+import { invitePolicy, myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
 import { generalRewards, prizesOf } from "@/lib/general-rewards";
 import { PresentedBy } from "@/components/Ads";
@@ -44,16 +42,22 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
   const panels: Record<string, LeaguePanel> = {};
   const quotas = await bonusQuotas();
   const photos = await rewardImageVersions(active.map((m) => m.leagueId));
+  // Nombre d'administrateurs par ligue : à 2 ou plus, seuls les administrateurs peuvent inviter
+  const adminCounts = new Map(
+    (
+      await prisma.leagueMember.groupBy({
+        by: ["leagueId"],
+        where: { leagueId: { in: active.map((m) => m.leagueId) }, role: "ADMIN", isActive: true },
+        _count: { _all: true },
+      })
+    ).map((g) => [g.leagueId, g._count._all]),
+  );
   await Promise.all(
     active.map(async (m) => {
       const l = m.league;
       const admin = m.role === "ADMIN";
-      const url = appUrl(`/rejoindre/${l.inviteCode}`);
-      const [stock, qrSvg, qrPng] = await Promise.all([
-        season ? bonusStock(user.id, l.id, season.id) : null,
-        admin ? QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }) : "",
-        admin ? QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }) : "",
-      ]);
+      const mayInvite = admin || invitePolicy(l, adminCounts.get(l.id) ?? 0).membersCanInvite;
+      const stock = season ? await bonusStock(user.id, l.id, season.id) : null;
       // Récompenses visibles par tous les joueurs de la ligue dès qu'elles sont saisies (avec leurs photos)
       const base = readRewards(l.rewards);
       const rewards = base ? { ...base, images: photos.get(l.id) ?? {} } : null;
@@ -96,18 +100,12 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
             <p className="min-w-0 flex-1 basis-48 truncate text-sm text-neutral-600" title={meta}>
               {meta}
             </p>
-            <InvitePopup>
-              {admin ? (
-                <InviteBox key={l.id} leagueId={l.id} url={url} code={l.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
-              ) : (
-                <div className="space-y-1 text-sm">
-                  <p>
-                    Code d’invitation : <strong className="font-mono tracking-wider">{l.inviteCode}</strong>
-                  </p>
-                  <p className="break-all text-xs text-neutral-600">{url}</p>
-                </div>
-              )}
-            </InvitePopup>
+            {/* Inviter : invitations à usage unique, pour les joueurs autorisés par l'administrateur */}
+            {mayInvite && (
+              <InvitePopup>
+                <InviteBox key={l.id} leagueId={l.id} />
+              </InvitePopup>
+            )}
             {admin && (
               <Link href={`/ligue?id=${l.id}`} className="btn-secondary inline-flex items-center gap-1 px-2.5 py-1 text-xs">
                 <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -182,10 +180,19 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       </PageTitle>
       {q.rejoint && <p className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">Bienvenue dans la ligue « {q.rejoint} » !</p>}
       {q.invitation === "invalide" && (
-        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Ce lien d’invitation n’est plus valable. Demande un nouveau lien à l’administrateur de la ligue.</p>
+        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Ce lien d’invitation n’est plus valable. Demande une nouvelle invitation à la personne qui te l’a envoyée.</p>
       )}
       {q.invitation === "suspendu" && (
         <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Ton accès à cette ligue a été suspendu par son administrateur.</p>
+      )}
+      {(q.invitation === "utilisee" || q.invitation === "expiree") && (
+        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">
+          {q.invitation === "utilisee" ? "Cette invitation a déjà été utilisée" : "Cette invitation a expiré"} : chaque invitation ne sert qu’une seule fois.
+          Demande une nouvelle invitation à la personne qui te l’a envoyée.
+        </p>
+      )}
+      {q.invitation === "maximum" && (
+        <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Tu participes déjà au nombre maximum de ligues : quittes-en une pour en rejoindre une autre.</p>
       )}
       {active.length === 0 && <p className="card text-sm text-neutral-600">Tu n’es dans aucune ligue pour l’instant : voici le classement Général R&amp;N.</p>}
 

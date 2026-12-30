@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useRef, useState } from "react";
+import { useActionState, useEffect, useRef, useState, type ReactNode } from "react";
 import {
+  createInviteAction,
   regenerateInviteAction,
+  setMembersCanInviteAction,
   removeLeagueMemberAction,
   renameLeagueAction,
   updateRewardsAction,
@@ -34,20 +36,27 @@ export function RenameLeagueForm(props: {
   logos?: Partial<Record<CompetitionCode, string>>;
   /** Compétitions déjà commencées cette saison (choix figé) */
   lockedCompetitions?: string[];
+  /** Image de la ligue : à gauche du nom et de la description ; les compétitions passent dessous, sur toute la largeur */
+  image?: ReactNode;
 }) {
   const [state, action, pending] = useActionState<LeagueState, FormData>(renameLeagueAction, {});
   return (
-    <form action={action} className="space-y-3">
+    <form action={action} className="grid gap-x-5 gap-y-3 sm:grid-cols-[auto_minmax(0,1fr)]">
       <input type="hidden" name="leagueId" value={props.leagueId} />
-      <label className="block text-sm">
-        <span className="label">Nom de la ligue</span>
-        <input name="name" defaultValue={props.name} required minLength={3} maxLength={40} className="input" />
-      </label>
-      <DescriptionField defaultValue={props.description ?? ""} />
-      <CompetitionsField defaultValue={props.competitions} logos={props.logos} locked={props.lockedCompetitions} />
-      <div className="flex flex-wrap items-center gap-2">
-        <button disabled={pending} className="btn-primary">Enregistrer</button>
-        <Msg state={state} />
+      {props.image && <div className="sm:row-span-1">{props.image}</div>}
+      <div className={`min-w-0 space-y-3 ${props.image ? "" : "sm:col-span-2"}`}>
+        <label className="block text-sm">
+          <span className="label">Nom de la ligue</span>
+          <input name="name" defaultValue={props.name} required minLength={3} maxLength={40} className="input" />
+        </label>
+        <DescriptionField defaultValue={props.description ?? ""} />
+      </div>
+      <div className="space-y-3 sm:col-span-2">
+        <CompetitionsField defaultValue={props.competitions} logos={props.logos} locked={props.lockedCompetitions} />
+        <div className="flex flex-wrap items-center gap-2">
+          <button disabled={pending} className="btn-primary">Enregistrer</button>
+          <Msg state={state} />
+        </div>
       </div>
     </form>
   );
@@ -195,59 +204,161 @@ function PencilGlyph({ size }: { size: number }) {
   );
 }
 
-export function InviteBox({ leagueId, url, code, qrSvg, qrPng }: { leagueId: string; url: string; code: string; qrSvg: string; qrPng: string }) {
+/**
+ * Invitations à usage unique : chaque clic crée un nouveau lien (avec son QR code et son code), valable
+ * une seule fois et 7 jours. Le joueur qui l'utilise le « consomme » : il ne peut pas être repartagé.
+ */
+export function InviteBox({ leagueId }: { leagueId: string }) {
+  const [invite, setInvite] = useState<{ url: string; code: string; qrSvg: string; qrPng: string; expiresAt: string } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [state, action, pending] = useActionState<LeagueState, FormData>(regenerateInviteAction, {});
-  const share = async () => {
-    if (navigator.share) await navigator.share({ title: "Rouge & Noir", text: "Rejoins ma ligue de pronostics Rouge & Noir !", url }).catch(() => undefined);
-    else {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
+  const create = async () => {
+    setBusy(true);
+    setError(null);
+    setCopied(false);
+    try {
+      const r = await createInviteAction(leagueId);
+      if ("error" in r) setError(r.error);
+      else setInvite(r);
+    } catch {
+      setError("Création de l’invitation impossible. Réessaie.");
+    } finally {
+      setBusy(false);
     }
   };
+  const copy = async (text: string) => {
+    await navigator.clipboard.writeText(text);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
+  const share = async (url: string) => {
+    if (navigator.share) await navigator.share({ title: "Rouge & Noir", text: "Rejoins ma ligue de pronostics Rouge & Noir !", url }).catch(() => undefined);
+    else await copy(url);
+  };
+  const until = invite ? new Date(invite.expiresAt).toLocaleDateString("fr-FR", { day: "numeric", month: "long" }) : "";
+
+  if (!invite)
+    return (
+      <div className="space-y-2 text-sm">
+        <p className="text-neutral-600">
+          Chaque invitation (lien, QR code ou code) ne sert <strong>qu’une seule fois</strong> : crée une invitation par joueur à inviter.
+        </p>
+        <button type="button" onClick={create} disabled={busy} className="invite-blue-bg rounded-lg px-4 py-2 text-sm font-semibold text-white transition-opacity hover:opacity-90 disabled:opacity-60">
+          {busy ? "Création…" : "Créer une invitation"}
+        </button>
+        {error && (
+          <p role="alert" className="text-xs text-red-700">
+            {error}
+          </p>
+        )}
+      </div>
+    );
+
   return (
     <div className="grid gap-4 sm:grid-cols-[1fr_auto]">
       <div className="min-w-0 space-y-3 text-sm">
+        <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-900 ring-1 ring-amber-200">
+          Invitation pour <strong>un seul joueur</strong>, valable jusqu’au {until}. Une fois utilisée, elle ne fonctionne plus.
+        </p>
         <div>
           <p className="label">Lien d’invitation</p>
           <div className="flex gap-2">
-            <input readOnly value={url} className="input min-w-0 text-xs" onFocus={(e) => e.currentTarget.select()} aria-label="Lien d’invitation" />
-            <button
-              type="button"
-              onClick={async () => {
-                await navigator.clipboard.writeText(url);
-                setCopied(true);
-                setTimeout(() => setCopied(false), 2000);
-              }}
-              className="btn-secondary shrink-0 px-3"
-            >
+            <input readOnly value={invite.url} className="input min-w-0 text-xs" onFocus={(e) => e.currentTarget.select()} aria-label="Lien d’invitation" />
+            <button type="button" onClick={() => copy(invite.url)} className="btn-secondary shrink-0 px-3">
               {copied ? "Copié ✓" : "Copier"}
             </button>
           </div>
         </div>
         <p>
-          Code à saisir : <strong className="font-mono text-base tracking-widest">{code}</strong>
+          Code à saisir : <strong className="font-mono text-base tracking-widest">{invite.code}</strong>
         </p>
         <div className="flex flex-wrap items-center gap-2">
-          <button type="button" onClick={share} className="invite-blue-bg rounded-lg px-3 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90">Partager</button>
-          <a href={qrPng} download={`invitation-${code}.png`} className="btn-secondary px-3 py-1.5">Télécharger le QR code</a>
+          <button type="button" onClick={() => share(invite.url)} className="invite-blue-bg rounded-lg px-3 py-1.5 text-sm font-semibold text-white transition-opacity hover:opacity-90">
+            Partager
+          </button>
+          <a href={invite.qrPng} download={`invitation-${invite.code}.png`} className="btn-secondary px-3 py-1.5">
+            Télécharger le QR code
+          </a>
+          <button type="button" onClick={create} disabled={busy} className="text-xs text-neutral-600 underline underline-offset-2">
+            {busy ? "Création…" : "Inviter un autre joueur (nouvelle invitation)"}
+          </button>
         </div>
-        <form
-          action={action}
-          onSubmit={(e) => {
-            if (!window.confirm("Créer un nouveau lien ? L’ancien lien, l’ancien code et l’ancien QR code ne fonctionneront plus.")) e.preventDefault();
-          }}
-          className="flex flex-wrap items-center gap-2"
-        >
-          <input type="hidden" name="leagueId" value={leagueId} />
-          <button disabled={pending} className="text-xs text-neutral-600 underline underline-offset-2">Générer un nouveau lien (désactive l’ancien)</button>
-          <Msg state={state} />
-        </form>
+        {error && (
+          <p role="alert" className="text-xs text-red-700">
+            {error}
+          </p>
+        )}
       </div>
       {/* QR code : produit côté serveur par la bibliothèque qrcode (contenu sûr) */}
-      <div className="h-40 w-40 rounded-lg bg-white p-2 ring-1 ring-neutral-300" aria-label="QR code d’invitation" role="img" dangerouslySetInnerHTML={{ __html: qrSvg }} />
+      <div className="h-40 w-40 rounded-lg bg-white p-2 ring-1 ring-neutral-300" aria-label="QR code d’invitation" role="img" dangerouslySetInnerHTML={{ __html: invite.qrSvg }} />
     </div>
+  );
+}
+
+/** Administrateur : qui peut inviter dans la ligue (verrouillé à « administrateurs » dès 2 administrateurs). */
+export function InvitePermissionForm({ leagueId, membersCanInvite, locked }: { leagueId: string; membersCanInvite: boolean; locked: boolean }) {
+  const [state, action, pending] = useActionState<LeagueState, FormData>(setMembersCanInviteAction, {});
+  const current = locked ? "admins" : membersCanInvite ? "all" : "admins";
+  return (
+    <form action={action} className="space-y-2 rounded-lg border border-neutral-200 p-3 text-sm">
+      <input type="hidden" name="leagueId" value={leagueId} />
+      <p className="font-semibold">Qui peut inviter des joueurs ?</p>
+      <div className="flex flex-wrap gap-x-5 gap-y-2">
+        {(
+          [
+            ["all", "Tous les joueurs de la ligue"],
+            ["admins", "Seulement les administrateurs"],
+          ] as const
+        ).map(([v, label]) => (
+          <label key={v} className={`inline-flex items-center gap-2 ${locked ? "cursor-not-allowed opacity-60" : "cursor-pointer"}`}>
+            <input
+              type="radio"
+              name="mode"
+              value={v}
+              defaultChecked={current === v}
+              disabled={locked || pending}
+              onChange={(e) => e.currentTarget.form?.requestSubmit()}
+              className="h-4 w-4 accent-rouge"
+            />
+            {label}
+          </label>
+        ))}
+        {locked && (
+          <span aria-hidden className="text-neutral-500">
+            🔒
+          </span>
+        )}
+      </div>
+      {locked ? (
+        <p className="text-xs text-neutral-500">La ligue a plusieurs administrateurs : seuls les administrateurs peuvent inviter (choix verrouillé).</p>
+      ) : (
+        <Msg state={state} />
+      )}
+    </form>
+  );
+}
+
+/** Code permanent de l'affiche : nouveau code (l'ancien code et l'ancien QR de l'affiche ne fonctionnent plus) */
+export function PosterCodeReset({ leagueId, code }: { leagueId: string; code: string }) {
+  const [state, action, pending] = useActionState<LeagueState, FormData>(regenerateInviteAction, {});
+  return (
+    <form
+      action={action}
+      onSubmit={(e) => {
+        if (!window.confirm("Créer un nouveau code pour l’affiche ? L’ancien code et le QR code des affiches déjà imprimées ne fonctionneront plus.")) e.preventDefault();
+      }}
+      className="flex flex-wrap items-center gap-2 text-xs text-neutral-600"
+    >
+      <input type="hidden" name="leagueId" value={leagueId} />
+      <span>
+        Code de l’affiche : <strong className="font-mono tracking-widest text-noir">{code}</strong> (réutilisable, réservé à l’affiche)
+      </span>
+      <button disabled={pending} className="underline underline-offset-2">
+        Changer ce code
+      </button>
+      <Msg state={state} />
+    </form>
   );
 }
 

@@ -254,3 +254,37 @@ export async function deleteLeagueAction(_: LeagueState, form: FormData): Promis
   refresh();
   return { success: "Ligue supprimée." };
 }
+
+/** Nouvelle invitation à usage unique (lien, QR code et code), pour un joueur autorisé à inviter. */
+export async function createInviteAction(
+  leagueId: string,
+): Promise<{ error: string } | { url: string; code: string; qrSvg: string; qrPng: string; expiresAt: string }> {
+  const user = await getCurrentUser();
+  if (!user) return { error: "Connecte-toi d’abord." };
+  const { canInvite, createInvite } = await import("@/lib/leagues");
+  if (!(await canInvite(user.id, leagueId))) return { error: "Seuls les administrateurs de la ligue peuvent inviter." };
+  // Garde-fou : pas plus de 30 invitations en attente par joueur et par ligue
+  const pending = await prisma.leagueInvite.count({ where: { leagueId, createdById: user.id, usedAt: null, expiresAt: { gt: new Date() } } });
+  if (pending >= 30) return { error: "Tu as déjà 30 invitations en attente dans cette ligue. Attends qu’elles soient utilisées ou expirées." };
+  const invite = await createInvite(leagueId, user.id);
+  const { appUrl } = await import("@/lib/email");
+  const QRCode = (await import("qrcode")).default;
+  const url = appUrl(`/rejoindre/${invite.code}`);
+  const [qrSvg, qrPng] = await Promise.all([
+    QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }),
+    QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }),
+  ]);
+  return { url, code: invite.code, qrSvg, qrPng, expiresAt: invite.expiresAt.toISOString() };
+}
+
+/** Administrateur : les autres joueurs peuvent-ils inviter ? (verrouillé à « non » dès 2 administrateurs) */
+export async function setMembersCanInviteAction(_: LeagueState, form: FormData): Promise<LeagueState> {
+  const ctx = await requireLeagueAdminFor(form);
+  if (!ctx) return { error: "Réservé aux administrateurs de la ligue." };
+  const admins = await prisma.leagueMember.count({ where: { leagueId: ctx.leagueId, role: "ADMIN", isActive: true } });
+  if (admins >= 2) return { error: "Avec plusieurs administrateurs, seuls les administrateurs peuvent inviter." };
+  const allow = str(form, "mode") === "all";
+  await prisma.league.update({ where: { id: ctx.leagueId }, data: { membersCanInvite: allow } });
+  refresh();
+  return { success: allow ? "Tous les joueurs de la ligue peuvent inviter." : "Seuls les administrateurs peuvent inviter." };
+}

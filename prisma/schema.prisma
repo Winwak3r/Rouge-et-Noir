@@ -130,11 +130,14 @@ model League {
   imageUpdatedAt DateTime?
   // « Nos récompenses de la ligue » (facultatif) : { ranks: [1er … 10e], last: dernier } ; cases vides = ""
   rewards        Json?
+  // Les joueurs (non administrateurs) peuvent-ils inviter ? Forcé à « non » dès qu'il y a 2 administrateurs ou plus.
+  membersCanInvite Boolean @default(true)
 
   createdBy User?          @relation("LeagueCreator", fields: [createdById], references: [id], onDelete: SetNull)
   members   LeagueMember[]
   image     LeagueImage?
   rewardImages LeagueRewardImage[]
+  invites     LeagueInvite[]
   bonusUses   BonusUse[]
   bonusGrants BonusGrant[]
 }
@@ -718,4 +721,20 @@ model GeneralRewardImage {
   data      Bytes
   type      String
   updatedAt DateTime @updatedAt
+}
+
+// Invitation à une ligue (lien, QR code ou code à saisir) : valable une seule fois, 7 jours.
+// Le code permanent de la ligue (League.inviteCode) ne sert plus qu'à l'affiche d'invitation des administrateurs.
+model LeagueInvite {
+  code        String    @id
+  leagueId    String
+  createdById String?
+  createdAt   DateTime  @default(now())
+  expiresAt   DateTime
+  usedById    String?
+  usedAt      DateTime?
+
+  league League @relation(fields: [leagueId], references: [id], onDelete: Cascade)
+
+  @@index([leagueId])
 }

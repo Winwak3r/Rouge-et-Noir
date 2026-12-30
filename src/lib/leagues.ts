@@ -215,18 +215,79 @@ export async function createLeague(
   throw new Error("Création impossible.");
 }
 
-/** Rejoint une ligue par son code. Renvoie la ligue, ou un message d'erreur. */
-export async function joinLeague(userId: string, code: string): Promise<{ ok: true; name: string; leagueId: string } | { ok: false; error: string }> {
-  const league = await prisma.league.findUnique({ where: { inviteCode: code } });
-  if (!league) return { ok: false, error: "Code de ligue inconnu. Vérifie-le auprès de l’administrateur de la ligue." };
-  const existing = await prisma.leagueMember.findUnique({ where: { leagueId_userId: { leagueId: league.id, userId } } });
-  if (existing && !existing.isActive) return { ok: false, error: "Ton accès à cette ligue a été suspendu par son administrateur." };
-  if (!existing) {
-    if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId } }))) {
-      return { ok: false, error: `Tu participes déjà à ${MAX_LEAGUES} ligues : quittes-en une pour rejoindre celle-ci.` };
+/** Durée de validité d'une invitation à usage unique */
+export const INVITE_DAYS = 7;
+
+/**
+ * Qui peut inviter dans une ligue : les administrateurs toujours ; les autres joueurs seulement si l'administrateur
+ * l'autorise ET qu'il n'y a qu'un seul administrateur (à 2 administrateurs ou plus, seuls eux invitent).
+ */
+export function invitePolicy(league: { membersCanInvite: boolean }, adminCount: number) {
+  const locked = adminCount >= 2;
+  return { locked, membersCanInvite: !locked && league.membersCanInvite };
+}
+
+export async function canInvite(userId: string, leagueId: string): Promise<boolean> {
+  const [m, league, admins] = await Promise.all([
+    prisma.leagueMember.findUnique({ where: { leagueId_userId: { leagueId, userId } } }),
+    prisma.league.findUnique({ where: { id: leagueId }, select: { membersCanInvite: true } }),
+    prisma.leagueMember.count({ where: { leagueId, role: "ADMIN", isActive: true } }),
+  ]);
+  if (!m || !m.isActive || !league) return false;
+  return m.role === "ADMIN" || invitePolicy(league, admins).membersCanInvite;
+}
+
+/** Nouvelle invitation à usage unique (code de 8 caractères, valable 7 jours). */
+export async function createInvite(leagueId: string, createdById: string) {
+  const expiresAt = new Date(Date.now() + INVITE_DAYS * 24 * 3600 * 1000);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    const code = generateInviteCode();
+    const clash = await prisma.league.findUnique({ where: { inviteCode: code }, select: { id: true } });
+    if (clash) continue;
+    try {
+      return await prisma.leagueInvite.create({ data: { code, leagueId, createdById, expiresAt } });
+    } catch (e) {
+      if (attempt === 4) throw e;
     }
-    await prisma.leagueMember.create({ data: { leagueId: league.id, userId } });
   }
+  throw new Error("Création de l’invitation impossible.");
+}
+
+/**
+ * Ligue d'un code : invitation à usage unique (lien, QR code, code transmis par un joueur),
+ * ou code permanent de la ligue (affiche d'invitation des administrateurs).
+ */
+export async function findInvite(code: string) {
+  const invite = await prisma.leagueInvite.findUnique({ where: { code }, include: { league: { select: { id: true, name: true } } } });
+  if (invite) return { league: invite.league, invite };
+  const league = await prisma.league.findUnique({ where: { inviteCode: code }, select: { id: true, name: true } });
+  return league ? { league, invite: null } : null;
+}
+
+/** Rejoint une ligue par son code. Une invitation à usage unique est consommée par le premier joueur qui l'utilise. */
+export async function joinLeague(userId: string, code: string): Promise<{ ok: true; name: string; leagueId: string } | { ok: false; error: string; reason: "invalide" | "suspendu" | "utilisee" | "expiree" | "maximum" }> {
+  const found = await findInvite(code);
+  if (!found) return { ok: false, reason: "invalide", error: "Code de ligue inconnu. Vérifie-le auprès de la personne qui t’a invité." };
+  const { league, invite } = found;
+  const existing = await prisma.leagueMember.findUnique({ where: { leagueId_userId: { leagueId: league.id, userId } } });
+  if (existing && !existing.isActive) return { ok: false, reason: "suspendu", error: "Ton accès à cette ligue a été suspendu par son administrateur." };
+  if (existing) {
+    await prisma.user.updateMany({ where: { id: userId, activeLeagueId: null }, data: { activeLeagueId: league.id } });
+    return { ok: true, name: league.name, leagueId: league.id }; // déjà membre : l'invitation n'est pas consommée
+  }
+  if (invite) {
+    if (invite.usedAt) return { ok: false, reason: "utilisee", error: "Cette invitation a déjà été utilisée. Demande une nouvelle invitation à la personne qui te l’a envoyée." };
+    if (invite.expiresAt < new Date()) return { ok: false, reason: "expiree", error: "Cette invitation a expiré. Demande une nouvelle invitation à la personne qui te l’a envoyée." };
+  }
+  if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId } }))) {
+    return { ok: false, reason: "maximum", error: `Tu participes déjà à ${MAX_LEAGUES} ligues : quittes-en une pour rejoindre celle-ci.` };
+  }
+  if (invite) {
+    // Consommation atomique : si deux personnes utilisent le même lien en même temps, une seule entre
+    const taken = await prisma.leagueInvite.updateMany({ where: { code: invite.code, usedAt: null }, data: { usedAt: new Date(), usedById: userId } });
+    if (taken.count === 0) return { ok: false, reason: "utilisee", error: "Cette invitation a déjà été utilisée. Demande une nouvelle invitation à la personne qui te l’a envoyée." };
+  }
+  await prisma.leagueMember.create({ data: { leagueId: league.id, userId } });
   await prisma.user.updateMany({ where: { id: userId, activeLeagueId: null }, data: { activeLeagueId: league.id } });
   return { ok: true, name: league.name, leagueId: league.id };
 }

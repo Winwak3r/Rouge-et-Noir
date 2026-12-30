@@ -3,8 +3,8 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Avatar } from "@/components/Avatar";
-import { InviteBox, LeagueImageEditor, MemberActions, RenameLeagueForm, AdminRewardsList, RewardsEditor } from "@/components/LeagueAdminForms";
-import { lockedCompetitions, readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
+import { InviteBox, InvitePermissionForm, LeagueImageEditor, MemberActions, PosterCodeReset, RenameLeagueForm, AdminRewardsList, RewardsEditor } from "@/components/LeagueAdminForms";
+import { invitePolicy, lockedCompetitions, readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
 import { DeleteLeagueForm } from "@/components/LeagueForms";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
@@ -40,12 +40,9 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
   const locked = await rewardsLocked(league);
   const frozenComps = await lockedCompetitions(league);
   const logos = await getLeagueLogos();
-  const [qrSvg, qrPng, qrPoster] = await Promise.all([
-    QRCode.toString(url, { type: "svg", margin: 1, errorCorrectionLevel: "M" }),
-    QRCode.toDataURL(url, { width: 600, margin: 2, errorCorrectionLevel: "M" }),
-    // QR de l'affiche : grande taille, marge fine (la carte blanche sert de bordure)
-    QRCode.toDataURL(url, { width: 1080, margin: 1, errorCorrectionLevel: "M" }),
-  ]);
+  // QR de l'affiche (code permanent de la ligue) : grande taille, marge fine (la carte blanche sert de bordure)
+  const qrPoster = await QRCode.toDataURL(url, { width: 1080, margin: 1, errorCorrectionLevel: "M" });
+  const policy = invitePolicy(league, members.filter((m) => m.role === "ADMIN" && m.isActive).length);
 
   return (
     <div className="space-y-8">
@@ -62,21 +59,20 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         )}
       </div>
 
-      {/* Image de la ligue à gauche (comme la photo de profil : crayon au survol, choix au clic), puis nom et description */}
-      <section className="card flex flex-col gap-5 sm:flex-row">
-        <LeagueImageEditor key={`img-${league.id}`} leagueId={league.id} name={league.name} at={league.imageUpdatedAt?.getTime() ?? null} />
+      {/* Image de la ligue à gauche (comme la photo de profil : crayon au survol, choix au clic), nom et description à droite,
+          puis les compétitions dessous, sur toute la largeur */}
+      <section className="card">
         {/* key : chaque ligue a son propre formulaire (sinon les valeurs de la ligue précédente restaient affichées) */}
-        <div className="min-w-0 flex-1">
-          <RenameLeagueForm
-            key={league.id}
-            leagueId={league.id}
-            name={league.name}
-            description={league.description}
-            competitions={league.competitions}
-            logos={logos}
-            lockedCompetitions={frozenComps}
-          />
-        </div>
+        <RenameLeagueForm
+          key={league.id}
+          leagueId={league.id}
+          name={league.name}
+          description={league.description}
+          competitions={league.competitions}
+          logos={logos}
+          lockedCompetitions={frozenComps}
+          image={<LeagueImageEditor key={`img-${league.id}`} leagueId={league.id} name={league.name} at={league.imageUpdatedAt?.getTime() ?? null} />}
+        />
       </section>
 
       {/* Les récompenses de la ligue : modifiables jusqu'au premier match, puis visibles par tous les joueurs */}
@@ -98,11 +94,14 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         )}
       </section>
 
-      {/* Mobile : pas de bloc d'invitation ici (le bouton bleu « Inviter » des infos de la ligue s'en charge) */}
-      <section className="card hidden space-y-3 sm:block">
+      <section className="card space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Inviter des joueurs</h2>
-        <p className="text-sm text-neutral-600">Partage le lien ou fais scanner le QR code : le joueur s’inscrit (ou se connecte) et rejoint la ligue directement.</p>
-        <InviteBox key={league.id} leagueId={league.id} url={url} code={league.inviteCode} qrSvg={qrSvg} qrPng={qrPng} />
+        <p className="text-sm text-neutral-600">
+          Partage le lien ou fais scanner le QR code : le joueur s’inscrit (ou se connecte) et rejoint la ligue directement. Chaque invitation
+          ne sert qu’une fois, pour qu’elle ne puisse pas être repartagée.
+        </p>
+        <InvitePermissionForm key={`perm-${league.id}`} leagueId={league.id} membersCanInvite={policy.membersCanInvite} locked={policy.locked} />
+        <InviteBox key={league.id} leagueId={league.id} />
       </section>
 
       {/* Affiche d'invitation à imprimer ou partager (PDF A4 paysage) */}
@@ -110,7 +109,8 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
         <h2 className="font-display text-xl font-bold uppercase tracking-wide">Affiche d’invitation</h2>
         <p className="text-sm text-neutral-600">
           Une affiche A4 paysage à l’effigie de ta ligue : son nom, son image, sa description, les récompenses et un QR code pour la rejoindre.
-          À imprimer ou à partager.
+          À imprimer ou à partager. Son QR code et son code sont permanents (réutilisables par plusieurs joueurs) : garde l’affiche pour des
+          lieux de confiance.
         </p>
         <LeaguePosterButton
           key={league.id}
@@ -121,6 +121,7 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
           inviteCode={league.inviteCode}
           rewards={baseRewards}
         />
+        <PosterCodeReset key={`poster-${league.id}`} leagueId={league.id} code={league.inviteCode} />
       </section>
 
       <section id="joueurs" className="scroll-mt-24 space-y-3">
