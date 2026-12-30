@@ -24,9 +24,17 @@ function Logo({ ad, className }: { ad: AdSlot; className: string }) {
   return <span className="whitespace-nowrap font-display text-base font-bold uppercase tracking-wide text-noir">{ad.name}</span>;
 }
 
-/** Logo, cliquable si l'annonceur a un lien (nouvel onglet, lien sponsorisé) */
-function LogoLink({ ad, className }: { ad: AdSlot; className: string }) {
-  const logo = <Logo ad={ad} className={className} />;
+/** Un logo déposé (image) ne contient pas forcément le nom : on l'écrit alors à côté, en gras */
+const needsName = (ad: AdSlot) => Boolean(ad.logo || ad.logoDark);
+
+/** Logo (et nom en gras si besoin), cliquable si l'annonceur a un lien (nouvel onglet, lien sponsorisé) */
+function LogoLink({ ad, className, withName = true }: { ad: AdSlot; className: string; withName?: boolean }) {
+  const logo = (
+    <>
+      <Logo ad={ad} className={className} />
+      {withName && needsName(ad) && <strong className="ml-1.5 whitespace-nowrap text-sm font-bold text-noir">{ad.name}</strong>}
+    </>
+  );
   return ad.url ? (
     <a href={ad.url} target="_blank" rel="sponsored noopener noreferrer" title={ad.name} className="inline-flex items-center transition-opacity hover:opacity-80">
       {logo}
@@ -61,8 +69,8 @@ export async function SponsorBand({ slot }: { slot: SlotId }) {
       </span>
       {/* Nom du partenaire à côté d'un logo déposé (le logo dessiné ou le nom seul le contiennent déjà) */}
       <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">
-        {(ad.logo || ad.logoDark) && <strong className="font-bold text-noir">{ad.name}</strong>}
-        {(ad.logo || ad.logoDark) && ad.text && <span className="text-neutral-400"> · </span>}
+        {needsName(ad) && <strong className="font-bold text-noir">{ad.name}</strong>}
+        {needsName(ad) && ad.text && <span className="text-neutral-400"> · </span>}
         {ad.text}
       </span>
       <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Partenaire</span>
@@ -93,7 +101,13 @@ export async function FooterPartners() {
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-neutral-700 opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0">
         {/* Logo complet s'il a été déposé, sinon le logo de l'emplacement */}
         {unique.map((ad) => (
-          <LogoLink key={ad.name} ad={ad.fullLogo || ad.fullLogoDark ? { ...ad, logo: ad.fullLogo, logoDark: ad.fullLogoDark } : ad} className="h-7" />
+          // le logo complet contient déjà le nom
+          <LogoLink
+            key={ad.name}
+            ad={ad.fullLogo || ad.fullLogoDark ? { ...ad, logo: ad.fullLogo, logoDark: ad.fullLogoDark } : ad}
+            withName={!(ad.fullLogo || ad.fullLogoDark)}
+            className="h-7"
+          />
         ))}
       </div>
     </div>
