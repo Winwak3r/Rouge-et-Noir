@@ -13,6 +13,7 @@ interface Step {
   target: string; // repère (attribut data-tour) de l'élément à montrer sur ordinateur
   mobileTarget?: string; // … et sur mobile, s'il est différent
   title: string;
+  mobileTitle?: string; // titre sur mobile, s'il est différent
   text: string;
   mobileText?: string;
   /** Barème affiché sous le texte (étape « Les règles ») */
@@ -25,7 +26,9 @@ const STEPS: Step[] = [
     group: 1,
     page: "home",
     target: "calendar",
+    mobileTarget: "calendar-nav", // mobile : le bouton central « Pronos » du menu du bas
     title: "Le calendrier",
+    mobileTitle: "Calendrier des pronos",
     text: "La page d’accueil de Rouge & Noir. Accède au calendrier et aux résultats des matchs du Stade Rennais : Ligue 1, coupe d’Europe (si qualifié) et Coupe de France. Le match en direct et le prochain match du club s’affichent en tête.",
   },
   {
@@ -67,6 +70,7 @@ const STEPS: Step[] = [
 ];
 
 const isMobile = () => typeof window !== "undefined" && !window.matchMedia("(min-width: 640px)").matches;
+const titleOf = (s: Step) => (isMobile() && s.mobileTitle ? s.mobileTitle : s.title);
 const targetOf = (s: Step) => (isMobile() && s.mobileTarget ? s.mobileTarget : s.target);
 // Ordinateur : « Stade Rennais F.C. »
 const textOf = (s: Step) =>
@@ -219,7 +223,7 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
 
   // Rendu directement dans <body> : rendu dans l'en-tête (sticky, z-30), le didacticiel passait sous le menu du bas (z-40)
   return createPortal(
-    <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={`Didacticiel, étape ${step.group} sur ${groups} : ${step.title}`}>
+    <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={`Didacticiel, étape ${step.group} sur ${groups} : ${titleOf(step)}`}>
       {/* Fond grisé avec une « fenêtre » sur l'élément décrit */}
       <div
         aria-hidden
@@ -243,7 +247,7 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
         <p className="text-[11px] font-bold uppercase tracking-wide text-rouge">
           Étape {step.group} sur {groups}
         </p>
-        <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-wide">{step.title}</h2>
+        <h2 className="mt-0.5 font-display text-xl font-bold uppercase tracking-wide">{titleOf(step)}</h2>
         <p className="mt-1.5 text-sm text-neutral-700">{textOf(step)}</p>
         {step.scale && (
           <table className="mt-2 w-full text-sm">

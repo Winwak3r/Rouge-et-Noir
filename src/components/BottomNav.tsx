@@ -87,7 +87,7 @@ export function BottomNav(props: { user: { id: string; pseudo: string; avatarAt:
         <Link
           href="/"
           onClick={() => setNavDirection(path, "/")}
-          data-tour="calendar"
+          data-tour="calendar-nav"
           aria-current={on("/") ? "page" : undefined}
           aria-label="Pronos"
           className="flex flex-col items-center"
