@@ -94,12 +94,30 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
           )}
         </div>
       );
+      // Mes Trésors du Terroir restants : icône et stock (nom au survol), dans la bande d'infos
+      const tresors = stock ? (
+        <span className="flex shrink-0 items-center gap-1" role="group" aria-label="Mes Trésors du Terroir restants" title="Mes Trésors du Terroir restants">
+          {BONUS_KINDS.map((k) => (
+            <span
+              key={k}
+              title={`${BONUS_INFO[k].name} : ${stock[k]}/${quotas[k]}`}
+              className={`inline-flex items-center gap-1 rounded-full bg-surface py-0.5 pl-0.5 pr-1.5 text-xs ${stock[k] > 0 ? "" : "opacity-50"}`}
+            >
+              <BonusIcon kind={k} size={18} />
+              <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
+                {stock[k]}/{quotas[k]}
+              </span>
+            </span>
+          ))}
+        </span>
+      ) : null;
       panels[l.id] = {
         line: (
           <div className="flex flex-wrap items-center gap-2">
             <p className="min-w-0 flex-1 basis-48 truncate text-sm text-neutral-600" title={meta}>
               {meta}
             </p>
+            {tresors}
             {/* Inviter : invitations à usage unique, pour les joueurs autorisés par l'administrateur */}
             {mayInvite && (
               <InvitePopup>
@@ -136,28 +154,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
           </div>
         ),
         // Mes Trésors du Terroir restants, en petites pastilles
-        tresors: stock ? (
-          // Toujours sur une seule ligne : libellé raccourci et pastilles plus petites sur les écrans étroits
-          <div className="flex flex-nowrap items-center gap-1 text-[10px] min-[380px]:gap-1.5 min-[380px]:text-xs" aria-label="Mes Trésors du Terroir restants">
-            <span className="mr-0.5 min-w-0 truncate font-bold uppercase tracking-wide text-neutral-500 min-[380px]:mr-1">
-              <span className="min-[420px]:hidden">Mes trésors restants</span>
-              <span className="hidden min-[420px]:inline">Mes Trésors du Terroir</span>
-            </span>
-            {BONUS_KINDS.map((k) => (
-              <span
-                key={k}
-                title={BONUS_INFO[k].name}
-                className={`inline-flex shrink-0 items-center gap-1 rounded-full border border-neutral-200 bg-surface py-0.5 pl-0.5 pr-1.5 min-[380px]:pr-2 ${stock[k] > 0 ? "" : "opacity-50"}`}
-              >
-                <BonusIcon kind={k} size={20} className="!h-4 !w-4 min-[380px]:!h-5 min-[380px]:!w-5" />
-                <span className="hidden sm:inline">{BONUS_INFO[k].name}</span>
-                <span className={`font-bold tabular-nums ${stock[k] > 0 ? "text-green-700" : "text-neutral-400"}`}>
-                  {stock[k]}/{quotas[k]}
-                </span>
-              </span>
-            ))}
-          </div>
-        ) : null,
+        tresors: null,
       };
     }),
   );

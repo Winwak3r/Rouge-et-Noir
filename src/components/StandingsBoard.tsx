@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RewardPhotoButton } from "./RewardPhoto";
 import { rewardImageSrc } from "@/lib/reward-image";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
@@ -188,6 +188,7 @@ export function StandingsBoard({
   hideSelector = false,
   hideHeading = false,
   prizes = [],
+  toolbarStart,
 }: {
   views: BoardView[];
   initial: string;
@@ -200,7 +201,10 @@ export function StandingsBoard({
   hideHeading?: boolean;
   /** Général R&N : les lots de fin de saison (sous le podium) */
   prizes?: Prize[];
+  /** Début de la barre d'outils (titre « Classement » et partenaire), sur la même ligne que les compétitions */
+  toolbarStart?: ReactNode;
 }) {
+  const [openRow, setOpenRow] = useState<string | null>(null);
   const sheet = usePartnerSheet();
   const [key, setKey] = useState(initial);
   // Compétitions cochées, par vue (toutes celles de la vue au départ)
@@ -340,8 +344,9 @@ export function StandingsBoard({
             </h2>
           )}
           {/* Compétitions jouées (cocher / décocher pour recalculer le classement), et la loupe du Général à droite */}
-          <div className="flex items-center gap-2">
-            <fieldset className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            {toolbarStart}
+            <fieldset className="flex min-w-0 flex-1 flex-wrap items-center justify-end gap-1.5">
               <legend className="sr-only">Compétitions prises en compte</legend>
               {view.competitions.length > 1 &&
                 view.competitions.map((c) => {
@@ -397,51 +402,92 @@ export function StandingsBoard({
           ) : rows.length === 0 ? (
             <p className="card text-sm text-neutral-600">Aucun participant pour le moment.</p>
           ) : !found && podiumShown && rows.length <= 3 ? null : (
-            <div className="overflow-x-auto rounded-xl border border-neutral-200 bg-surface shadow-sm">
-              <table className="w-full text-sm sm:min-w-[640px]">
+            <div className="overflow-hidden rounded-xl border border-neutral-200 bg-surface shadow-sm">
+              {/* Rang, joueur, points en gros ; le détail regroupé (sur téléphone : en touchant la ligne) */}
+              <table className="w-full text-sm">
                 <thead className="whitespace-nowrap bg-neutral-50 text-left text-[10px] uppercase tracking-wide text-neutral-500">
                   <tr>
-                    <th scope="col" className={td}>Rang</th>
-                    <th scope="col" className={td}>Pseudo</th>
+                    <th scope="col" className={`${td} w-12`}>Rang</th>
+                    <th scope="col" className={td}>Joueur</th>
                     <th scope="col" className={`${td} text-right`}>Points</th>
-                    <th scope="col" className={`${td} text-right`}>Exacts</th>
-                    <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Bons écarts">Écarts</th>
-                    <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Bons résultats">Résultats</th>
-                    <th scope="col" className={`${td} hidden text-right sm:table-cell`}>Buteurs</th>
-                    <th scope="col" className={`${td} hidden text-right sm:table-cell`} title="Matchs avec un pronostic saisi">Joués</th>
+                    <th scope="col" className={`${td} hidden pl-5 sm:table-cell`}>Détail</th>
                     {view.rewards && (
-                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell lg:w-2/5`} title="Les récompenses de la ligue">
+                      <th scope="col" className={`${td} hidden pl-4 lg:table-cell lg:w-1/4`} title="Les récompenses de la ligue">
                         Récompense
                       </th>
                     )}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-neutral-100">
-                  {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => (
-                    <tr key={s.userId} data-row={s.userId} className={s.userId === me ? "bg-red-50/60" : undefined}>
-                      <td className={`${td} font-display text-lg font-bold`}>
-                        <RankMark rank={s.rank} />
-                        {s.tied && <span className="ml-1 text-xs font-normal text-neutral-500">ex æquo</span>}
-                      </td>
-                      <td className={`${td} font-medium`}>
-                        <Link href={`/joueur/${s.userId}`} className="flex items-center gap-2 hover:underline" title={`Voir le profil de ${s.pseudo}`}>
-                          <Avatar userId={s.userId} pseudo={s.pseudo} at={s.avatarAt} size={26} />
-                          {s.pseudo}
-                        </Link>
-                      </td>
-                      <td className={`${td} text-right font-display text-lg font-bold`}>{s.totalPoints}</td>
-                      <td className={`${td} text-right`}>{s.exactScores}</td>
-                      <td className={`${td} hidden text-right sm:table-cell`}>{s.goalDiffs}</td>
-                      <td className={`${td} hidden text-right sm:table-cell`}>{s.outcomes}</td>
-                      <td className={`${td} hidden text-right sm:table-cell`}>{s.scorers}</td>
-                      <td className={`${td} hidden text-right sm:table-cell`}>{s.played}</td>
-                      {view.rewards && (
-                        <td className={`${td} hidden max-w-0 pl-4 text-sm lg:table-cell`}>
-                          <RewardCell leagueId={view.key} rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
-                        </td>
-                      )}
-                    </tr>
-                  ))}
+                  {(found ?? (podiumShown ? rows.slice(3) : rows)).map((s) => {
+                    const mine = s.userId === me;
+                    const gap = rows[0] ? rows[0].totalPoints - s.totalPoints : 0;
+                    const detail = (
+                      <span className="flex flex-wrap gap-1 text-[11px] text-neutral-600">
+                        {(
+                          [
+                            [s.exactScores, "exact", "exacts"],
+                            [s.goalDiffs, "écart", "écarts"],
+                            [s.outcomes, "résultat", "résultats"],
+                            [s.scorers, "buteur", "buteurs"],
+                          ] as const
+                        ).map(([n, one, many]) => (
+                          <span key={one} className="rounded bg-neutral-100 px-1.5 py-0.5 tabular-nums">
+                            {n} {n > 1 ? many : one}
+                          </span>
+                        ))}
+                      </span>
+                    );
+                    return (
+                      <Fragment key={s.userId}>
+                        <tr
+                          data-row={s.userId}
+                          onClick={() => setOpenRow((o) => (o === s.userId ? null : s.userId))}
+                          className={`cursor-pointer sm:cursor-default ${mine ? "bg-red-50/60 shadow-[inset_3px_0_0_var(--color-rouge)]" : ""}`}
+                        >
+                          <td className={`${td} font-display text-lg font-bold`}>
+                            <RankMark rank={s.rank} />
+                            {s.tied && <span className="ml-1 text-xs font-normal text-neutral-500">ex æquo</span>}
+                          </td>
+                          <td className={`${td} min-w-0`}>
+                            <Link
+                              href={`/joueur/${s.userId}`}
+                              onClick={(e) => e.stopPropagation()}
+                              className="flex min-w-0 items-center gap-2 hover:underline"
+                              title={`Voir le profil de ${s.pseudo}`}
+                            >
+                              <Avatar userId={s.userId} pseudo={s.pseudo} at={s.avatarAt} size={28} />
+                              <span className="min-w-0">
+                                <span className={`flex items-center gap-1.5 ${mine ? "font-bold" : "font-medium"}`}>
+                                  <span className="truncate">{s.pseudo}</span>
+                                  {mine && <span className="shrink-0 rounded bg-rouge px-1 text-[10px] font-bold leading-4 text-white">toi</span>}
+                                </span>
+                                <span className="block text-[11px] font-normal text-neutral-500">
+                                  {s.played} match{s.played > 1 ? "s" : ""}
+                                  {mine && gap > 0 ? ` · −${gap} pt${gap > 1 ? "s" : ""} du 1er` : ""}
+                                </span>
+                              </span>
+                            </Link>
+                          </td>
+                          <td className={`${td} text-right font-display text-xl font-bold tabular-nums`}>{s.totalPoints}</td>
+                          <td className={`${td} hidden pl-5 sm:table-cell`}>{detail}</td>
+                          {view.rewards && (
+                            <td className={`${td} hidden max-w-0 pl-4 text-sm lg:table-cell`}>
+                              <RewardCell leagueId={view.key} rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
+                            </td>
+                          )}
+                        </tr>
+                        {/* Téléphone : le détail sous la ligne touchée */}
+                        {openRow === s.userId && (
+                          <tr className={`sm:hidden ${mine ? "bg-red-50/60" : "bg-neutral-50"}`}>
+                            <td colSpan={3} className="px-3 pb-2.5 pt-0">
+                              {detail}
+                            </td>
+                          </tr>
+                        )}
+                      </Fragment>
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

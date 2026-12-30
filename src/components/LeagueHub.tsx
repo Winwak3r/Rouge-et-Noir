@@ -98,11 +98,11 @@ export function LeagueHub(props: {
       <LeagueAvatar leagueId={v.key} name={v.name} at={v.imageAt} size={size} radius={0} className="!h-full !w-full !ring-0" />
     );
 
-  /** Pastille d'une ligue : image ronde + nom (+ « admin ») ; contour rouge si choisie */
+  /** Pastille d'une ligue : image ronde + nom (+ couronne si administrateur) ; remplie de rouge si choisie */
   const chip = (v: BoardView, small: boolean) => {
     const on = v.key === sel;
     const admin = props.adminKeys?.includes(v.key);
-    return (
+    const button = (
       <button
         key={v.key}
         ref={small ? undefined : (el) => void (el ? chips.current.set(v.key, el) : chips.current.delete(v.key))}
@@ -111,14 +111,28 @@ export function LeagueHub(props: {
         aria-selected={on}
         title={v.name}
         onClick={() => choose(v.key)}
-        className={`inline-flex shrink-0 items-center gap-2 rounded-full border bg-[var(--color-surface)] text-sm transition-colors ${
-          small ? "p-0.5 sm:pr-3" : "py-1 pl-1 pr-3.5"
-        } ${on ? "border-2 border-rouge font-bold text-noir" : "border-neutral-300 text-neutral-600 hover:border-neutral-500 hover:text-noir"}`}
+        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full border text-[13px] transition-colors ${small ? "h-8 p-0.5 sm:pr-3" : "h-8 py-0.5 pl-0.5 pr-3"} ${
+          on ? "border-rouge bg-rouge font-bold text-white" : "border-neutral-300 bg-[var(--color-surface)] text-neutral-600 hover:border-neutral-500 hover:text-noir"
+        }`}
       >
-        <span className={`block shrink-0 overflow-hidden rounded-full border border-neutral-200 ${small ? "h-7 w-7" : "h-8 w-8"}`}>{image(v, small ? 28 : 32)}</span>
+        <span className={`block h-7 w-7 shrink-0 overflow-hidden rounded-full border ${on ? "border-white/60" : "border-neutral-200"} bg-white`}>{image(v, 28)}</span>
         <span className={`max-w-[11rem] truncate ${small ? "hidden sm:inline" : ""}`}>{v.name}</span>
-        {admin && !small && <span className="rounded bg-rouge px-1 py-px text-[9px] font-bold uppercase tracking-wide text-white">Admin</span>}
+        {admin && !small && (
+          <svg aria-label="Administrateur" role="img" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="shrink-0 opacity-80">
+            <title>Administrateur</title>
+            <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
+          </svg>
+        )}
       </button>
+    );
+    // Séparateur entre le classement général et les ligues perso
+    return v.key === "general" && props.views.length > 1 ? (
+      <span key={v.key} className="flex shrink-0 items-center gap-2">
+        {button}
+        <span aria-hidden className={`w-px shrink-0 bg-neutral-300 ${small ? "h-5" : "mx-1 h-6"}`} />
+      </span>
+    ) : (
+      button
     );
   };
 
@@ -128,25 +142,34 @@ export function LeagueHub(props: {
     <div className="space-y-4">
       {/* 1. Les ligues : une rangée qui défile sur téléphone, qui passe à la ligne sur ordinateur */}
       <div ref={barMark} className="space-y-3">
-        <div role="tablist" aria-label="Ligue affichée" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
+        <div role="tablist" aria-label="Ligue affichée" className="-mx-4 flex items-center gap-1.5 overflow-x-auto px-4 pb-1 pt-0.5 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {props.views.map((v) => chip(v, false))}
         </div>
-        {/* 2. Infos et boutons de la ligue choisie, puis ses Trésors du Terroir */}
-        <div key={sel} className="page-enter space-y-2">
+        {/* 2. Une seule bande grise : infos de la ligue choisie, ses Trésors et ses boutons */}
+        <div key={sel} className="page-enter rounded-xl bg-neutral-100 px-3 py-2">
           {panel.line}
           {panel.tresors}
         </div>
       </div>
 
-      <div className="border-t border-neutral-200" />
-
-      {/* 3. Le classement */}
-      <section className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 className={T}>Classement</h2>
-          {props.rankSponsor}
-        </div>
-        <StandingsBoard views={props.views} initial={sel} forcedKey={sel} hideSelector hideHeading me={props.me} logos={props.logos} prizes={props.prizes} />
+      {/* 3. Le classement : titre, partenaire, compétitions et loupe sur une seule ligne */}
+      <section className="pt-1">
+        <StandingsBoard
+          views={props.views}
+          initial={sel}
+          forcedKey={sel}
+          hideSelector
+          hideHeading
+          me={props.me}
+          logos={props.logos}
+          prizes={props.prizes}
+          toolbarStart={
+            <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+              <h2 className={T}>Classement</h2>
+              {props.rankSponsor}
+            </div>
+          }
+        />
       </section>
 
       {/* Barre fixe au défilement, rendue dans <body> */}
