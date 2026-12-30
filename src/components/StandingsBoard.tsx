@@ -426,9 +426,9 @@ export function StandingsBoard({
                       <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs text-neutral-500">
                         {(
                           [
-                            [s.exactScores, "exact", "exacts"],
-                            [s.goalDiffs, "écart", "écarts"],
-                            [s.outcomes, "résultat", "résultats"],
+                            [s.exactScores, "score exact", "scores exacts"],
+                            [s.goalDiffs, "écart exact", "écarts exacts"],
+                            [s.outcomes, "équipe exacte", "équipes exactes"],
                             [s.scorers, "buteur", "buteurs"],
                           ] as const
                         ).map(([n, one, many], i) => (
