@@ -894,7 +894,7 @@ body::before {
 .splash-slot { animation: splashFadeIn 0.01s linear 1.88s both; }
 .splash-after { animation: splashAppear 0.45s ease-out 3.35s both; }
 .partner-splash-bar { width: 0; animation: splashFill 5s linear 3.6s forwards; }
-/* logo du partenaire : version du thème clair ou du thème sombre */
+/* logo d'un partenaire (écran d'accueil, emplacements) : version du thème clair ou du thème sombre */
 :root[data-theme="dark"] .splash-logo-light, :root:not([data-theme="dark"]) .splash-logo-dark { display: none; }
 /* sans JavaScript : l'écran s'efface seul après 8,6 s */
 .partner-splash { animation: splashOut 0.3s ease-out 8.8s forwards; }

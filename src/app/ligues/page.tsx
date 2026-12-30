@@ -208,7 +208,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
         panels={panels}
         adminKeys={active.filter((m) => m.role === "ADMIN").map((m) => m.leagueId)}
         prizes={prizesOf(await generalRewards())}
-        rankSponsor={<PresentedBy slot="standings" text="Classement présenté par" />}
+        rankSponsor={<PresentedBy slot="standings" />}
       />
     </div>
   );

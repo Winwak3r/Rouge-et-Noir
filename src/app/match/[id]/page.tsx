@@ -45,7 +45,7 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         }
       />
       <div className="mt-6 flex justify-center">
-        <PresentedBy slot="matchPage" text="Ton prono avec" />
+        <PresentedBy slot="matchPage" />
       </div>
     </MatchPageShell>
   );

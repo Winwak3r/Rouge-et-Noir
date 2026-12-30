@@ -727,3 +727,27 @@ export async function savePartnerSplashAction(_: AdminState, form: FormData): Pr
   revalidatePath("/", "layout");
   return { message: value.enabled ? "Écran de chargement partenaire activé." : "Écran de chargement partenaire enregistré (désactivé)." };
 }
+
+/** Un emplacement publicitaire : partenaire, texte, lien, couleur (les logos se déposent à part) */
+export async function saveAdSlotAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { AD_SLOTS_SETTING, adSlots, isSlotId, parseAdSlots } = await import("@/lib/ad-slots");
+  const { safeUrl } = await import("@/lib/general-rewards");
+  const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
+  const slot = get("slot");
+  if (!isSlotId(slot)) return { error: "Emplacement inconnu." };
+  const name = get("name").trim();
+  if (!name) return { error: "Indique le nom du partenaire." };
+  const rawUrl = get("url").trim();
+  const url = rawUrl ? safeUrl(rawUrl) : "";
+  if (url === null) return { error: "Lien invalide (ex. https://www.exemple.fr)." };
+  const all = await adSlots();
+  const next = parseAdSlots({ ...all, [slot]: { ...all[slot], name, text: get("text"), url, color: get("color") } });
+  const value = next as unknown as Prisma.InputJsonValue;
+  await prisma.appSetting.upsert({ where: { key: AD_SLOTS_SETTING }, create: { key: AD_SLOTS_SETTING, value }, update: { value } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: "UPDATE_AD_SLOT", entity: "AppSetting", entityId: `${AD_SLOTS_SETTING}:${slot}`, before: all[slot] as unknown as Prisma.InputJsonValue, after: next[slot] as unknown as Prisma.InputJsonValue },
+  });
+  revalidatePath("/", "layout");
+  return { message: "Emplacement enregistré." };
+}

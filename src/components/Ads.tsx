@@ -1,67 +1,93 @@
 import { SponsorLogo } from "./SponsorLogo";
-import { FOOTER_SPONSORS, SPONSORS, adsEnabled, slotSponsor, type SlotId, type Sponsor } from "@/lib/sponsors";
+import { SPONSORS, adsEnabled, type SlotId } from "@/lib/sponsors";
+import { adSlots, type AdSlot } from "@/lib/ad-slots";
 
 // Emplacements publicitaires. Toujours signalés comme tels (« Partenaire »), sobres, sans animation ni fenêtre
-// surgissante : ils ne gênent ni la lecture ni la saisie des pronostics. Masquables dans Administration › Partenaires.
+// surgissante : ils ne gênent ni la lecture ni la saisie des pronostics. Contenu de chaque emplacement et
+// affichage général réglables dans Administration › Partenaires.
+
+/**
+ * Logo d'un partenaire : logo déposé (version du thème clair et du thème sombre), sinon le logo dessiné du
+ * partenaire fictif d'origine, sinon son nom en toutes lettres.
+ */
+function Logo({ ad, className }: { ad: AdSlot; className: string }) {
+  if (ad.logo || ad.logoDark)
+    return (
+      <>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ad.logo || ad.logoDark} alt={ad.name} className={`splash-logo-light w-auto max-w-[9rem] object-contain ${className}`} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={ad.logoDark || ad.logo} alt={ad.name} className={`splash-logo-dark w-auto max-w-[9rem] object-contain ${className}`} />
+      </>
+    );
+  if (ad.name === SPONSORS[ad.fake].name) return <SponsorLogo id={ad.fake} className={`w-auto ${className}`} />;
+  return <span className="whitespace-nowrap font-display text-base font-bold uppercase tracking-wide text-noir">{ad.name}</span>;
+}
 
 /** Logo, cliquable si l'annonceur a un lien (nouvel onglet, lien sponsorisé) */
-function LogoLink({ s, className }: { s: Sponsor; className?: string }) {
-  const logo = <SponsorLogo id={s.id} className={className} />;
-  return s.url ? (
-    <a href={s.url} target="_blank" rel="sponsored noopener noreferrer" title={s.name} className="transition-opacity hover:opacity-80">
+function LogoLink({ ad, className }: { ad: AdSlot; className: string }) {
+  const logo = <Logo ad={ad} className={className} />;
+  return ad.url ? (
+    <a href={ad.url} target="_blank" rel="sponsored noopener noreferrer" title={ad.name} className="inline-flex items-center transition-opacity hover:opacity-80">
       {logo}
     </a>
   ) : (
-    <span title={s.name}>{logo}</span>
-  );
-}
-
-/** « Présenté par [logo] » : à côté d'un titre de section */
-export async function PresentedBy({ slot, text = "Présenté par", className = "" }: { slot: SlotId; text?: string; className?: string }) {
-  if (!(await adsEnabled())) return null;
-  const s = slotSponsor(slot);
-  return (
-    <span className={`inline-flex items-center gap-2 text-neutral-700 ${className}`}>
-      <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{text}</span>
-      <LogoLink s={s} className="h-6 w-auto sm:h-7" />
+    <span title={ad.name} className="inline-flex items-center">
+      {logo}
     </span>
   );
 }
 
-/** Bandeau fin (une ligne) : logo, accroche, mention « Partenaire » */
+/** « Présenté par [logo] » : à côté d'un titre de section (texte réglable par emplacement) */
+export async function PresentedBy({ slot, className = "" }: { slot: SlotId; text?: string; className?: string }) {
+  if (!(await adsEnabled())) return null;
+  const ad = (await adSlots())[slot];
+  return (
+    <span className={`inline-flex items-center gap-2 text-neutral-700 ${className}`}>
+      {ad.text && <span className="text-[10px] font-semibold uppercase tracking-wider text-neutral-500">{ad.text}</span>}
+      <LogoLink ad={ad} className="h-6 sm:h-7" />
+    </span>
+  );
+}
+
+/** Bandeau fin (une ligne) : logo, accroche, mention « Partenaire », contour de la couleur du logo */
 export async function SponsorBand({ slot }: { slot: SlotId }) {
   if (!(await adsEnabled())) return null;
-  const s = slotSponsor(slot);
+  const ad = (await adSlots())[slot];
   const body = (
     <>
-      <SponsorLogo id={s.id} className="h-7 w-auto shrink-0 sm:h-8" />
-      <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">{s.tagline}</span>
+      <span className="flex shrink-0 items-center">
+        <Logo ad={ad} className="h-7 sm:h-8" />
+      </span>
+      <span className="min-w-0 flex-1 truncate text-sm text-neutral-700">{ad.text}</span>
       <span className="shrink-0 rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-neutral-500">Partenaire</span>
     </>
   );
   // Contour de la couleur principale du logo : le partenaire ressort sans alourdir la page
   const cls = "flex items-center gap-3 rounded-xl border-2 bg-surface px-3 py-2 text-noir";
-  const style = { borderColor: s.color, boxShadow: `0 0 0 3px ${s.color}1f` };
-  return s.url ? (
-    <a href={s.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={`Partenaire : ${s.name}`} className={`${cls} transition-opacity hover:opacity-90`} style={style}>
+  const style = { borderColor: ad.color, boxShadow: `0 0 0 3px ${ad.color}1f` };
+  return ad.url ? (
+    <a href={ad.url} target="_blank" rel="sponsored noopener noreferrer" aria-label={`Partenaire : ${ad.name}`} className={`${cls} transition-opacity hover:opacity-90`} style={style}>
       {body}
     </a>
   ) : (
-    <aside aria-label={`Partenaire : ${s.name}`} className={cls} style={style}>
+    <aside aria-label={`Partenaire : ${ad.name}`} className={cls} style={style}>
       {body}
     </aside>
   );
 }
 
-/** Pied de page : « Nos partenaires », tous les logos en ligne */
+/** Pied de page : « Nos partenaires », les partenaires des emplacements (chacun une fois) */
 export async function FooterPartners() {
   if (!(await adsEnabled())) return null;
+  const all = Object.values(await adSlots());
+  const unique = all.filter((ad, i) => all.findIndex((o) => o.name.toLowerCase() === ad.name.toLowerCase()) === i);
   return (
     <div className="mx-auto mb-4 max-w-5xl px-4">
       <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Nos partenaires</p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-neutral-700 opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0">
-        {FOOTER_SPONSORS.map((id) => (
-          <LogoLink key={id} s={SPONSORS[id]} className="h-7 w-auto" />
+        {unique.map((ad) => (
+          <LogoLink key={ad.name} ad={ad} className="h-7" />
         ))}
       </div>
     </div>
