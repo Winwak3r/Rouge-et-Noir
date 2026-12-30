@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { completeTutorialAction } from "@/app/actions/auth";
 import { onPageScroll } from "@/lib/page-scroll";
 
@@ -208,14 +209,16 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
   const vh = typeof window !== "undefined" ? window.innerHeight : 768;
   const width = Math.min(340, vw - 24);
   const below = box.top + box.height + GAP + bubbleH < vh - 8 || box.top < bubbleH + GAP + 8;
-  const top = below ? box.top + box.height + GAP : box.top - GAP - bubbleH;
+  // la bulle reste toujours entièrement à l'écran (boutons Passer / Suivant accessibles)
+  const top = Math.max(8, Math.min(below ? box.top + box.height + GAP : box.top - GAP - bubbleH, vh - bubbleH - 8));
   const centerX = box.left + box.width / 2;
   const left = Math.min(Math.max(12, centerX - width / 2), vw - width - 12);
   const arrowX = Math.min(Math.max(18, centerX - left), width - 18); // la flèche vise le centre de l'élément
   const last = index === steps.length - 1;
   const groups = Math.min(GROUPS, Math.max(...steps.map((x) => x.group)));
 
-  return (
+  // Rendu directement dans <body> : rendu dans l'en-tête (sticky, z-30), le didacticiel passait sous le menu du bas (z-40)
+  return createPortal(
     <div className="fixed inset-0 z-[120]" role="dialog" aria-modal="true" aria-label={`Didacticiel, étape ${step.group} sur ${groups} : ${step.title}`}>
       {/* Fond grisé avec une « fenêtre » sur l'élément décrit */}
       <div
@@ -285,6 +288,7 @@ export function Tutorial({ waitForEvent, points }: { waitForEvent?: string; poin
           </span>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

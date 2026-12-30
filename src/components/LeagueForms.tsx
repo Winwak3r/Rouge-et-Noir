@@ -1,5 +1,6 @@
 "use client";
 
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { createLeagueAction, deleteLeagueAction, joinLeagueAction, leaveLeagueAction, type LeagueState } from "@/app/actions/leagues";
@@ -207,9 +208,12 @@ export function LeagueOnboarding({
     window.addEventListener(waitForEvent, go);
     return () => window.removeEventListener(waitForEvent, go);
   }, [waitForEvent]);
-  if (!open) return null;
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
+  if (!open || !mounted) return null;
   const close = () => setOpen(false);
-  return (
+  // Rendu dans <body> : depuis l'en-tête (sticky), la fenêtre passait sous le menu du bas sur téléphone
+  return createPortal(
     <div role="dialog" aria-modal="true" aria-label="Rejoindre ou créer une ligue" className="fixed inset-0 z-[90] flex items-start justify-center overflow-y-auto bg-black/60 p-4 sm:items-center">
       <div className="w-full max-w-md space-y-5 rounded-2xl border border-neutral-200 bg-surface p-6 shadow-2xl">
         <div>
@@ -243,7 +247,8 @@ export function LeagueOnboarding({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
 

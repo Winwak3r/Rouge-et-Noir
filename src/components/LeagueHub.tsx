@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -166,20 +165,6 @@ export function LeagueHub(props: {
       <div ref={barMark} className="space-y-3">
         <div role="tablist" aria-label="Ligue affichée" className="-mx-4 flex items-center gap-x-2.5 gap-y-3 overflow-x-auto px-4 pb-1 pt-3 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0">
           {props.views.map((v) => chip(v, false))}
-          {/* Aucune ligue perso : pastille en pointillés verts pour créer ou rejoindre une ligue */}
-          {props.views.length === 1 && (
-            <Link
-              href="/ligues/nouvelle"
-              className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full border-[1.5px] border-dashed border-green-600 bg-transparent py-0.5 pl-0.5 pr-3 text-[13px] font-semibold text-green-600 transition-colors hover:border-green-700 hover:text-green-700"
-            >
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-[1.5px] border-dashed border-current">
-                <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-                  <path d="M12 5v14M5 12h14" />
-                </svg>
-              </span>
-              Créer / rejoindre
-            </Link>
-          )}
         </div>
         {/* 2. Une seule bande grise : infos de la ligue choisie, ses Trésors et ses boutons */}
         <div key={sel} className="page-enter relative z-20 rounded-xl bg-neutral-100 px-3 py-2">

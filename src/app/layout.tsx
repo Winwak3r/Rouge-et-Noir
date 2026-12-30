@@ -83,9 +83,10 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}
         <div aria-hidden className="status-cap" />
-        <div id="app-scroll">
+        {/* Colonne pleine hauteur : le pied de page reste en bas même quand la page est courte */}
+        <div id="app-scroll" className="flex flex-col sm:min-h-screen">
           <Header />
-          <main className="mx-auto w-full max-w-5xl px-4 pb-10 pt-3 sm:pb-16">
+          <main className="mx-auto w-full max-w-5xl flex-[1_0_auto] px-4 pb-10 pt-3 sm:pb-16">
             <ScrollTopOnLoad />
             {children}
           </main>

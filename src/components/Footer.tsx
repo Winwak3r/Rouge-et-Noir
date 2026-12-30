@@ -25,7 +25,7 @@ export async function Footer() {
   return (
     // Téléphone : marge du bas = hauteur du menu du bas (4 rem) + zone de l'iPhone sous l'écran + respiration,
     // pour que le footer ne passe jamais derrière le menu
-    <footer className="border-t border-neutral-200 bg-[var(--header-bg)] pb-[calc(4rem+env(safe-area-inset-bottom)+2.5rem)] pt-5 text-xs text-neutral-500 sm:pb-6">
+    <footer className="shrink-0 border-t border-neutral-200 bg-[var(--header-bg)] pb-[calc(4rem+env(safe-area-inset-bottom)+2.5rem)] pt-5 text-xs text-neutral-500 sm:pb-6">
       <FooterPartners />
       {/* Liens d'information, séparés par une hermine discrète.
           Téléphone : deux lignes centrées (Mentions légales · Données et partenaires / Contact · Suivez-nous).
