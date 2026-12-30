@@ -91,8 +91,9 @@ export async function FooterPartners() {
     <div className="mx-auto mb-4 max-w-5xl px-4">
       <p className="mb-2 text-center text-[10px] font-semibold uppercase tracking-widest text-neutral-500">Nos partenaires</p>
       <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 text-neutral-700 opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0">
+        {/* Logo complet s'il a été déposé, sinon le logo de l'emplacement */}
         {unique.map((ad) => (
-          <LogoLink key={ad.name} ad={ad} className="h-7" />
+          <LogoLink key={ad.name} ad={ad.fullLogo || ad.fullLogoDark ? { ...ad, logo: ad.fullLogo, logoDark: ad.fullLogoDark } : ad} className="h-7" />
         ))}
       </div>
     </div>

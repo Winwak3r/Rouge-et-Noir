@@ -20,6 +20,9 @@ export interface AdSlot {
   /** Logos déposés (adresses) pour le thème clair et le thème sombre */
   logo: string;
   logoDark: string;
+  /** Logo complet (pictogramme et nom), pour « Nos partenaires » du pied de page : thème clair et thème sombre */
+  fullLogo: string;
+  fullLogoDark: string;
   /** Partenaire fictif d'origine : son logo dessiné sert tant que le nom n'a pas changé et qu'aucun logo n'est déposé */
   fake: SponsorId;
 }
@@ -35,7 +38,7 @@ export const SLOT_TEXT: Record<SlotId, string> = {
 
 export const defaultAdSlot = (slot: SlotId): AdSlot => {
   const s = SPONSORS[SLOTS[slot].sponsor];
-  return { name: s.name, text: slot === "homeBand" ? s.tagline : SLOT_TEXT[slot], url: s.url, color: s.color, logo: "", logoDark: "", fake: s.id };
+  return { name: s.name, text: slot === "homeBand" ? s.tagline : SLOT_TEXT[slot], url: s.url, color: s.color, logo: "", logoDark: "", fullLogo: "", fullLogoDark: "", fake: s.id };
 };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
@@ -54,6 +57,8 @@ export function parseAdSlots(v: unknown): Record<SlotId, AdSlot> {
       color: /^#[0-9a-f]{6}$/i.test(color) ? color : d.color,
       logo: str(p.logo, 300),
       logoDark: str(p.logoDark, 300),
+      fullLogo: str(p.fullLogo, 300),
+      fullLogoDark: str(p.fullLogoDark, 300),
       fake: d.fake,
     };
   }
@@ -66,6 +71,11 @@ export const adSlots = cache(async (): Promise<Record<SlotId, AdSlot>> => {
 });
 
 /** Image d'un logo d'emplacement (rangée avec les images des lots, place « ad-<emplacement>-<thème> ») */
-export const adLogoKey = (slot: SlotId, dark: boolean) => `ad-${slot}-${dark ? "dark" : "light"}`;
-export const adLogoSrc = (slot: SlotId, dark: boolean, at: number) => `/api/ad-logo/${slot}?${dark ? "theme=dark&" : ""}v=${at}`;
+// full : logo complet du pied de page (sinon le logo des emplacements)
+export const adLogoKey = (slot: SlotId, dark: boolean, full = false) => `ad-${slot}-${full ? "full-" : ""}${dark ? "dark" : "light"}`;
+export const adLogoSrc = (slot: SlotId, dark: boolean, at: number, full = false) =>
+  `/api/ad-logo/${slot}?${full ? "kind=full&" : ""}${dark ? "theme=dark&" : ""}v=${at}`;
+/** Champ du réglage où ranger l'adresse d'un logo */
+export const adLogoField = (dark: boolean, full: boolean) =>
+  (full ? (dark ? "fullLogoDark" : "fullLogo") : dark ? "logoDark" : "logo") as "logo" | "logoDark" | "fullLogo" | "fullLogoDark";
 export const isSlotId = (v: string): v is SlotId => v in SLOTS;

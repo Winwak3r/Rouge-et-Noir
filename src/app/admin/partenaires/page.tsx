@@ -118,6 +118,15 @@ export default async function PartnersAdminPage() {
                   <GeneralRewardImageUpload endpoint={`/api/ad-logo/${k}?theme=dark`} current={ad.logoDark} />
                   <p className="text-[11px] text-neutral-400">Sans logo pour le thème sombre, celui du thème clair est utilisé.</p>
                 </div>
+                <div className="space-y-1 rounded-lg bg-white p-3 text-neutral-900 ring-1 ring-neutral-200">
+                  <p className="text-xs font-bold uppercase tracking-wide text-neutral-600">Logo complet · pied de page · thème clair</p>
+                  <GeneralRewardImageUpload endpoint={`/api/ad-logo/${k}?kind=full`} current={ad.fullLogo} />
+                </div>
+                <div className="space-y-1 rounded-lg bg-neutral-950 p-3 text-neutral-100 ring-1 ring-neutral-800">
+                  <p className="text-xs font-bold uppercase tracking-wide text-neutral-300">Logo complet · pied de page · thème sombre</p>
+                  <GeneralRewardImageUpload endpoint={`/api/ad-logo/${k}?kind=full&theme=dark`} current={ad.fullLogoDark} />
+                  <p className="text-[11px] text-neutral-400">Logo avec le nom, affiché dans « Nos partenaires ». Sans logo complet, le logo ci-dessus est utilisé.</p>
+                </div>
               </div>
               {!ad.logo && !ad.logoDark && ad.name === SPONSORS[ad.fake].name && (
                 <p className="flex items-center gap-2 text-xs text-neutral-500">
