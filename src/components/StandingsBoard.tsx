@@ -95,7 +95,7 @@ function RewardCell({
     <span className="flex flex-col gap-0.5 leading-tight">
       {top && (
         <span className="flex items-center gap-1.5">
-          <svg aria-hidden viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#C9A24A]">
+          <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0 text-[#C9A24A]">
             <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
             <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
           </svg>
@@ -105,7 +105,7 @@ function RewardCell({
       )}
       {last && (
         <span className="flex items-center gap-1.5 text-rouge">
-          <span className="shrink-0 font-display text-xs font-bold uppercase">Dernier :</span>
+          <span className="shrink-0 font-display text-[11px] font-bold uppercase">Dernier :</span>
           <span className="min-w-0 truncate" title={last}>{last}</span>
           {photo("last", last)}
         </span>
@@ -423,7 +423,8 @@ export function StandingsBoard({
                     const mine = s.userId === me;
                     // Détail compact, sans encarts : chiffre en gras, libellé discret, séparés par des points
                     const detail = (
-                      <span className="flex flex-wrap items-baseline gap-x-2.5 gap-y-0.5 text-xs text-neutral-500">
+                      // Colonnes invisibles de largeur fixe : chaque libellé commence au même endroit d'une ligne à l'autre
+                      <span className="grid grid-cols-2 items-baseline gap-x-3 gap-y-0.5 text-xs text-neutral-500 sm:grid-cols-[8rem_9rem] md:grid-cols-[7rem_7rem_8rem_4.5rem] md:gap-x-0">
                         {(
                           [
                             [s.exactScores, "score exact", "scores exacts"],
@@ -433,11 +434,9 @@ export function StandingsBoard({
                           ] as const
                         ).map(([n, one, many], i) => (
                           <span key={one} className="inline-flex items-baseline gap-1 whitespace-nowrap">
-                            {i > 0 && (
-                              <span aria-hidden className="mr-1 text-neutral-300">
-                                ·
-                              </span>
-                            )}
+                            <span aria-hidden className={`mr-1 hidden w-1.5 text-neutral-300 ${i > 0 ? "md:inline-block" : ""}`}>
+                              ·
+                            </span>
                             <strong className="font-display text-sm font-bold tabular-nums text-noir">{n}</strong>
                             {n > 1 ? many : one}
                           </span>
@@ -475,7 +474,7 @@ export function StandingsBoard({
                           <td className={`${td} text-right font-display text-xl font-bold tabular-nums`}>{s.totalPoints}</td>
                           <td className={`${td} hidden pl-5 sm:table-cell`}>{detail}</td>
                           {view.rewards && (
-                            <td className={`${td} hidden max-w-0 pl-4 text-sm lg:table-cell`}>
+                            <td className={`${td} hidden max-w-0 pl-4 text-xs lg:table-cell`}>
                               <RewardCell leagueId={view.key} rewards={view.rewards} rank={s.rank} lastRank={rows[rows.length - 1]?.rank ?? 0} />
                             </td>
                           )}
