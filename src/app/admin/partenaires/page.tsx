@@ -1,7 +1,8 @@
 import { ActionForm } from "@/components/ActionForm";
 import { PageTitle } from "@/components/PageTitle";
 import { SponsorLogo } from "@/components/SponsorLogo";
-import { saveAdSlotAction, savePartnerSplashAction, setAdsEnabledAction } from "@/app/actions/admin";
+import { saveAdSlotAction, savePartnerSplashAction, saveRecapPartnerAction, setAdsEnabledAction } from "@/app/actions/admin";
+import { recapPartner } from "@/lib/recap-partner";
 import { SLOT_TEXT, adSlots } from "@/lib/ad-slots";
 import { GeneralRewardImageUpload } from "@/components/GeneralRewardImageUpload";
 import { partnerSplash } from "@/lib/partner-splash";
@@ -11,6 +12,7 @@ export default async function PartnersAdminPage() {
   const on = await adsEnabled();
   const splash = await partnerSplash();
   const slots = await adSlots();
+  const recap = await recapPartner();
   return (
     <div className="space-y-6">
       <div>
@@ -71,6 +73,35 @@ export default async function PartnersAdminPage() {
               <p className="text-[11px] text-neutral-400">Sans logo pour le thème sombre, celui du thème clair est utilisé.</p>
             </div>
           </div>
+        </div>
+      </section>
+      <section className="card space-y-3">
+        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Animation de fin de match</h2>
+        <p className="text-sm text-neutral-600">
+          Après « Coup de sifflet final », le logo complet du partenaire apparaît 3 secondes en grand avec une ligne de texte,
+          puis se range en bas de l’écran des résultats. L’animation est sur fond noir : le logo doit être prévu pour le thème
+          sombre. Masqué aussi quand les emplacements sont masqués.
+        </p>
+        <ActionForm action={saveRecapPartnerAction} submits={[{ label: "Enregistrer" }]} className="space-y-3">
+          <label className="flex items-center gap-2 text-sm font-semibold">
+            <input type="checkbox" name="enabled" defaultChecked={recap.enabled} className="h-4 w-4 accent-rouge" />
+            Activer le partenaire de l’animation de fin de match
+          </label>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="block text-sm">
+              <span className="label">Nom du partenaire</span>
+              <input name="name" defaultValue={recap.name} maxLength={60} className="input" />
+            </label>
+            <label className="block text-sm">
+              <span className="label">Texte (une ligne)</span>
+              <input name="text" defaultValue={recap.text} maxLength={90} className="input" placeholder="ex. Le résultat vous est présenté par…" />
+            </label>
+          </div>
+        </ActionForm>
+        <div className="space-y-1 rounded-lg bg-neutral-950 p-3 text-neutral-100 ring-1 ring-neutral-800">
+          <p className="text-xs font-bold uppercase tracking-wide text-neutral-300">Logo complet · thème sombre (obligatoire, fond noir)</p>
+          <GeneralRewardImageUpload endpoint="/api/recap-partner-logo" current={recap.logo} />
+          <p className="text-[11px] text-neutral-400">Sans logo déposé, le nom du partenaire s’affiche en toutes lettres.</p>
         </div>
       </section>
       <section className="space-y-3">

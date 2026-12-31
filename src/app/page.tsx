@@ -33,6 +33,8 @@ import { shortPlayerName } from "@/lib/player-name";
 import { Landing } from "@/components/landing/Landing";
 import { MatchRecap } from "@/components/MatchRecap";
 import { loadRecap } from "@/lib/match-recap";
+import { recapPartner } from "@/lib/recap-partner";
+import { adsEnabled } from "@/lib/sponsors";
 import { LeagueComparison } from "@/components/LeagueComparison";
 import { HomeStickyMatch } from "@/components/HomeStickyMatch";
 import { PastMatches } from "@/components/PastMatches";
@@ -57,6 +59,8 @@ export default async function HomePage() {
   if (!user) return <Landing />;
   // Animation « fin de match » (affichée une seule fois par appareil, côté navigateur)
   const recap = await loadRecap(user.id).catch(() => null);
+  // Partenaire de l'animation de fin de match (si activé et si les emplacements publicitaires sont affichés)
+  const recapAd = recap ? await Promise.all([recapPartner(), adsEnabled()]).then(([p, on]) => (on && p.enabled && (p.logo || p.name) ? p : null)).catch(() => null) : null;
   // Ligue affichée : classement et pronostics des autres limités à ses joueurs (sinon tous les joueurs)
   const scope = user ? await activeLeagueScope(user) : null;
   // Sans ligue : on ne voit que ses propres pronostics (pas ceux des autres joueurs du site)
@@ -675,7 +679,7 @@ export default async function HomePage() {
   const upcomingIds = new Set(upcoming.map((m) => m.id));
   return (
     <AccordionGroup defaultOpenId={null}>
-      {recap && <MatchRecap data={recap} userId={user.id} />}
+      {recap && <MatchRecap data={recap} userId={user.id} partner={recapAd ? { name: recapAd.name, text: recapAd.text, logo: recapAd.logo } : null} />}
       {announcementWindow}
       {live && <LiveRefresh />}
       <div className="space-y-8">

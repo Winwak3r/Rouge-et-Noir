@@ -7,6 +7,7 @@ import { teamAbbr } from "@/lib/team-abbr";
 import { BonusIcon } from "./BonusIcon";
 import { BONUS_INFO, type BonusKind } from "@/lib/scoring/bonus";
 import { LeagueAvatar } from "./LeagueAvatar";
+import { shortPlayerName } from "@/lib/player-name";
 
 /*
  * Animation « fin de match », plein écran (le site n'est plus visible), une fois par appareil et par résultat publié.
@@ -124,7 +125,16 @@ function Particles({ kind }: { kind: "conf" | "rain" | null }) {
   return <canvas ref={ref} aria-hidden className="pointer-events-none fixed inset-0 z-20 h-full w-full" />;
 }
 
-export function MatchRecap({ data, userId }: { data: RecapData; userId: string }) {
+export function MatchRecap({
+  data,
+  userId,
+  partner = null,
+}: {
+  data: RecapData;
+  userId: string;
+  /** Partenaire (Administration › Partenaires) : logo 3 s après le coup de sifflet, puis en bas des résultats */
+  partner?: { name: string; text: string; logo: string } | null;
+}) {
   const storageKey = `rn-recap:${userId}:${data.key}`;
   const [show, setShow] = useState(false);
   const [t, setT] = useState(0); // horloge de l'animation (ms, par paliers)
@@ -141,10 +151,14 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
   // ─── Chronologie (ms) ───
   const T_INTRO = 200;
   const T_INTRO_OUT = 1300;
-  const T_TEAMS = 1550;
-  const T_ROLL = 1900;
+  // Publicité du partenaire : 3 s, puis son logo se range en bas de l'écran
+  const T_AD = 1500;
+  const T_AD_DOCK = T_AD + 3000;
+  const AD = partner ? T_AD_DOCK - 1550 + 250 : 0;
+  const T_TEAMS = 1550 + AD;
+  const T_ROLL = T_TEAMS + 350;
   const goals = [...data.scorers.home.map((g) => ({ side: "home" as const, g })), ...data.scorers.away.map((g) => ({ side: "away" as const, g }))];
-  const T_GOALS = 3150;
+  const T_GOALS = T_TEAMS + 1600;
   const T_VERDICT = T_GOALS + 100 + Math.min(goals.length, 8) * 150;
   const T_CARD = T_VERDICT + 500;
   // décompte des points volontairement lent (on a le temps de le suivre)
@@ -184,6 +198,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
         return;
       }
       const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE]);
+      if (partner) [T_AD, T_AD_DOCK].forEach((x) => marks.add(x));
       goals.forEach((_, i) => marks.add(T_GOALS + i * 150));
       rowMarks.forEach((m) => [m.appear, m.fx, m.rank].forEach((x) => marks.add(x)));
       ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), m));
@@ -252,7 +267,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
     );
 
   // Ligne buteur : nom et statut (aligné avec la ligne du score)
-  const scorerName = my?.noScorer ? "Aucun" : my?.scorer ? my.scorer.name : "Non choisi";
+  const scorerName = my?.noScorer ? "Aucun" : my?.scorer ? shortPlayerName(my.scorer.name) : "Non choisi"; // « Q. Merlin »
   const scorerStatus = my?.scorer ? (my.scorerPoints > 0 ? { label: "Trouvé", color: "text-green-400" } : { label: "Raté", color: "text-red-400" }) : null;
 
   const content = (
@@ -270,7 +285,8 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
       {/* Faisceau rouge */}
       <div aria-hidden className="rr-sweep pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-[rgba(227,6,19,.35)]" />
 
-      {/* Croix « Passer » : ferme l'animation à tout moment */}
+      {/* Croix « Passer » : seulement une fois les résultats affichés */}
+      {at(T_VERDICT) && (
       <button
         type="button"
         onClick={(e) => {
@@ -284,6 +300,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
+      )}
 
       {/* 1. Coup de sifflet final */}
       {at(T_INTRO) && (
@@ -293,9 +310,36 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
         </div>
       )}
 
+      {/* Publicité du partenaire : apparaît en grand (3 s), puis se range en bas de l'écran des résultats */}
+      {partner && at(T_AD) && (
+        <div
+          className={`pointer-events-none absolute left-1/2 z-10 flex w-[min(90vw,40rem)] -translate-x-1/2 flex-col items-center transition-all duration-700 ease-[cubic-bezier(.65,0,.35,1)] ${
+            at(T_AD_DOCK) ? "bottom-[calc(max(1rem,env(safe-area-inset-bottom))+1.75rem)] gap-0" : "bottom-1/2 translate-y-1/2 gap-4"
+          }`}
+        >
+          <div className={`transition-transform duration-700 ease-[cubic-bezier(.65,0,.35,1)] ${at(T_AD_DOCK) ? "scale-[0.4] lg:scale-[0.32]" : ""} origin-bottom`}>
+            {partner.logo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={partner.logo} alt={partner.name} className="rr-ad-in h-28 w-auto max-w-[85vw] object-contain lg:h-40 lg:max-w-[36rem]" />
+            ) : (
+              <span className="rr-ad-in block whitespace-nowrap text-5xl font-black uppercase tracking-wide lg:text-7xl">{partner.name}</span>
+            )}
+          </div>
+          {partner.text && (
+            <p
+              className={`max-w-full truncate text-center text-[clamp(0.8rem,3.8vw,1.5rem)] font-semibold uppercase tracking-wider text-white/80 transition-opacity duration-300 ${
+                at(T_AD_DOCK) ? "h-0 opacity-0" : "rr-ad-text"
+              }`}
+            >
+              {partner.text}
+            </p>
+          )}
+        </div>
+      )}
+
       {/* 2 à 5 : le match (gauche sur PC), le prono et les ligues (droite sur PC) */}
       <div
-        className={`absolute inset-0 mx-auto flex max-w-6xl flex-col gap-3 overflow-y-auto px-3.5 pb-24 pt-[calc(max(0.75rem,env(safe-area-inset-top))+2.75rem)] lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:pb-20 lg:pt-10 ${
+        className={`absolute inset-0 mx-auto flex max-w-6xl flex-col gap-3 overflow-y-auto px-3.5 pt-[calc(max(0.75rem,env(safe-area-inset-top))+2.75rem)] ${partner ? "pb-40 lg:pb-36" : "pb-24 lg:pb-20"} lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:pt-10 ${
           at(T_TEAMS) ? "" : "invisible"
         }`}
       >
@@ -332,11 +376,11 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
             <div className="mt-1 flex items-center gap-3">
               {/* Trois colonnes alignées : intitulé · score / buteur · statut (même taille pour les deux statuts) */}
               <div className="grid min-w-0 grid-cols-[auto_minmax(0,max-content)_auto] items-center gap-x-2 gap-y-1 uppercase lg:gap-x-3">
-                <span className="flex h-7 items-center text-sm font-semibold tracking-wide text-neutral-500 lg:h-10 lg:text-lg">Score :</span>
-                <span className="flex h-7 items-center text-xl font-extrabold lg:h-10 lg:text-3xl">{my?.score ?? "—"}</span>
+                <span className="flex h-7 items-center text-xs tracking-wider text-neutral-500 lg:h-10 lg:text-sm">Score :</span>
+                <span className="flex h-7 items-center whitespace-nowrap text-lg font-extrabold lg:h-10 lg:text-2xl">{my?.score ?? "—"}</span>
                 <span className={`flex h-7 items-center whitespace-nowrap text-sm font-semibold tracking-wide lg:h-10 lg:text-lg ${cat.color}`}>{cat.label}</span>
-                <span className="flex h-7 items-center text-sm font-semibold tracking-wide text-neutral-500 lg:h-10 lg:text-lg">Buteur :</span>
-                <span className="block h-7 truncate text-xl font-extrabold leading-7 lg:h-10 lg:text-3xl lg:leading-10">{scorerName}</span>
+                <span className="flex h-7 items-center text-xs tracking-wider text-neutral-500 lg:h-10 lg:text-sm">Buteur :</span>
+                <span className="flex h-7 items-center whitespace-nowrap text-lg font-extrabold lg:h-10 lg:text-2xl">{scorerName}</span>
                 <span className={`flex h-7 items-center whitespace-nowrap text-sm font-semibold tracking-wide lg:h-10 lg:text-lg ${scorerStatus?.color ?? ""}`}>{scorerStatus?.label ?? ""}</span>
               </div>
               {/* Détail : points du score et points du buteur, en face de chaque ligne */}

@@ -728,6 +728,23 @@ export async function savePartnerSplashAction(_: AdminState, form: FormData): Pr
   return { message: value.enabled ? "Écran de chargement partenaire activé." : "Écran de chargement partenaire enregistré (désactivé)." };
 }
 
+/** Partenaire de l'animation de fin de match : activation, nom, une ligne de texte (le logo se dépose à part) */
+export async function saveRecapPartnerAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const { RECAP_PARTNER_SETTING, recapPartner, parseRecapPartner } = await import("@/lib/recap-partner");
+  const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
+  const before = await recapPartner();
+  const value = parseRecapPartner({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), logo: before.logo });
+  if (value.enabled && !value.logo && !value.name) return { error: "Indique au moins le nom du partenaire ou dépose son logo." };
+  const json = value as unknown as Prisma.InputJsonValue;
+  await prisma.appSetting.upsert({ where: { key: RECAP_PARTNER_SETTING }, create: { key: RECAP_PARTNER_SETTING, value: json }, update: { value: json } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: "UPDATE_RECAP_PARTNER", entity: "AppSetting", entityId: RECAP_PARTNER_SETTING, before: before as unknown as Prisma.InputJsonValue, after: json },
+  });
+  revalidatePath("/", "layout");
+  return { message: value.enabled ? "Partenaire de l’animation de fin de match activé." : "Partenaire de l’animation de fin de match enregistré (désactivé)." };
+}
+
 /** Un emplacement publicitaire : partenaire, texte, lien, couleur (les logos se déposent à part) */
 export async function saveAdSlotAction(_: AdminState, form: FormData): Promise<AdminState> {
   const admin = await requireAdmin();
