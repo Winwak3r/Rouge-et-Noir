@@ -40,6 +40,8 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
       // stockage indisponible
     }
     root.setAttribute("data-splash-on", "");
+    // départ commun du déroulé CSS et des minuteurs ci-dessous (voir globals.css)
+    root.setAttribute("data-splash-go", "");
     let raf = 0;
     // 2. le grand logo rejoint sa place dans le partenariat (mesurée pendant qu'il est encore agrandi)
     const move = window.setTimeout(() => {
@@ -49,6 +51,9 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
       const rb = b.getBoundingClientRect(),
         rs = sl.getBoundingClientRect();
       b.style.transition = `transform ${LOGO_MOVE}ms cubic-bezier(.65,0,.35,1), border-radius ${LOGO_MOVE}ms`;
+      b.style.transformOrigin = "50% 50%";
+      // Safari : forcer un rendu entre la pose de la transition et le déplacement, sinon il saute directement à la fin
+      void b.offsetWidth;
       b.style.transform = `translate(${rs.left + rs.width / 2 - (rb.left + rb.width / 2)}px, ${rs.top + rs.height / 2 - (rb.top + rb.height / 2)}px) scale(${rs.width / rb.width})`;
     }, LOGO_ALONE);
     const timer = window.setTimeout(() => {
@@ -70,6 +75,7 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
       window.clearTimeout(timer);
       cancelAnimationFrame(raf);
       root.removeAttribute("data-splash-on");
+      root.removeAttribute("data-splash-go");
     };
   }, []);
 

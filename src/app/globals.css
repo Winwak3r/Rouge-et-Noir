@@ -894,6 +894,15 @@ body::before {
 .splash-slot { animation: splashFadeIn 0.01s linear 1.88s both; }
 .splash-after { animation: splashAppear 0.45s ease-out 3.35s both; }
 .partner-splash-bar { width: 0; animation: splashFill 5s linear 3.6s forwards; }
+/* Le déroulé démarre quand le script est prêt (data-splash-go) : sur iPhone, la page peut devenir interactive
+   tard ; sans cela le logo restait en place puis disparaissait sans transition (déroulé CSS en avance sur le script). */
+:root:not([data-splash-go]) .splash-partnership,
+:root:not([data-splash-go]) .splash-join,
+:root:not([data-splash-go]) .splash-slot,
+:root:not([data-splash-go]) .splash-after,
+:root:not([data-splash-go]) .partner-splash-bar { animation-play-state: paused; }
+:root:not([data-splash-go]) .splash-big { animation-play-state: running, paused; }
+.splash-big { will-change: transform, opacity; }
 /* logo d'un partenaire (écran d'accueil, emplacements) : version du thème clair ou du thème sombre */
 :root[data-theme="dark"] .splash-logo-light, :root:not([data-theme="dark"]) .splash-logo-dark { display: none; }
 /* sans JavaScript : l'écran s'efface seul après 8,6 s */
@@ -933,4 +942,19 @@ body::before {
   .rr-sweep, .rr-slam, .rr-in-l, .rr-in-r, .rr-up, .rr-shake, .rr-pulse, .rr-glow, .rr-strike { animation: none; }
   .rr-fadeout { animation: none; opacity: 0; }
   .rr-fly { display: none; }
+}
+
+/* Mes Ligues : trésors + Inviter + Gérer + « ⋯ » sur une seule ligne, même sur les écrans étroits */
+@media (max-width: 430px) {
+  .league-tools { gap: 0.3rem; }
+  .league-tools > a, .league-tools > button, .league-tools > .relative > button {
+    height: 1.75rem !important; padding-left: 0.5rem !important; padding-right: 0.5rem !important; font-size: 11px !important;
+  }
+  .league-tools > .relative > button { width: 1.75rem; padding: 0 !important; }
+  .league-tools > span { gap: 0.2rem; }
+  .league-tools > span > span { font-size: 11px; padding-right: 0.3rem; gap: 0.15rem; }
+  .league-tools > span > span > img { width: 15px !important; height: 15px !important; }
+}
+@media (max-width: 360px) {
+  .league-tools > a svg { display: none; }
 }

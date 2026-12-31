@@ -118,6 +118,8 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
             <p className="min-w-0 flex-1 basis-48 truncate text-sm text-neutral-600" title={meta}>
               {meta}
             </p>
+            {/* Trésors et boutons : toujours sur une seule ligne (resserrés sur les petits écrans, voir .league-tools) */}
+            <div className="league-tools flex min-w-0 flex-nowrap items-center gap-2">
             {tresors}
             {/* Inviter : invitations à usage unique, pour les joueurs autorisés par l'administrateur */}
             {mayInvite && (
@@ -152,6 +154,7 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
                 )
               }
             />
+            </div>
           </div>
         ),
         // Mes Trésors du Terroir restants, en petites pastilles

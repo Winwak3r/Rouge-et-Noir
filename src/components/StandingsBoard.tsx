@@ -326,8 +326,11 @@ export function StandingsBoard({
       )}
     </label>
   );
+  // Les lots ne valent que pour le classement complet : affichés seulement quand toutes les compétitions sont cochées
+  const allComps = view.competitions.every((c) => selected.includes(c));
+  const shownPrizes = allComps ? prizes : [];
   // Podium des joueurs : dès qu'il y a des points (sinon, en début de saison, les lots seuls « À gagner »)
-  const podiumShown = view.key === "general" && rows.length > 0 && (rows[0].totalPoints > 0 || prizes.length === 0);
+  const podiumShown = view.key === "general" && rows.length > 0 && (rows[0].totalPoints > 0 || shownPrizes.length === 0);
   const toggle = (c: CompetitionCode) =>
     setPicked((p) => {
       const cur = p[view.key] ?? view.competitions;
@@ -435,9 +438,9 @@ export function StandingsBoard({
           {view.key === "general" &&
             !found &&
             (podiumShown ? (
-              <Podium rows={rows.slice(0, 3)} me={me} prizes={prizes} onPrize={sheet.show} />
-            ) : prizes.length > 0 ? (
-              <PrizesOnly prizes={prizes} onOpen={sheet.show} />
+              <Podium rows={rows.slice(0, 3)} me={me} prizes={shownPrizes} onPrize={sheet.show} />
+            ) : shownPrizes.length > 0 ? (
+              <PrizesOnly prizes={shownPrizes} onOpen={sheet.show} />
             ) : null)}
           {found && found.length === 0 && !pendingRow ? (
             <p className="card text-sm text-neutral-600">Aucun joueur ne correspond à « {query.trim()} ».</p>
