@@ -251,16 +251,9 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
       <span className="rounded-md border-[3px] border-[#E30613] px-4 py-0.5 text-[#E30613]">Défaite</span>
     );
 
-  const scorerLine = my?.noScorer ? (
-    <>Buteur : aucun</>
-  ) : my?.scorer ? (
-    <>
-      Buteur : {my.scorer.name}{" "}
-      <span className={`text-[13px] tracking-wide lg:text-base ${my.scorerPoints > 0 ? "text-green-400" : "text-red-400"}`}>{my.scorerPoints > 0 ? "Trouvé" : "Raté"}</span>
-    </>
-  ) : (
-    <>Buteur : non choisi</>
-  );
+  // Ligne buteur : nom et statut (aligné avec la ligne du score)
+  const scorerName = my?.noScorer ? "Aucun" : my?.scorer ? my.scorer.name : "Non choisi";
+  const scorerStatus = my?.scorer ? (my.scorerPoints > 0 ? { label: "Trouvé", color: "text-green-400" } : { label: "Raté", color: "text-red-400" }) : null;
 
   const content = (
     <div
@@ -337,22 +330,25 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
               <span>Points du match</span>
             </div>
             <div className="mt-1 flex items-center gap-3">
-              <div className="min-w-0 uppercase">
-                <p className="text-xl font-extrabold lg:text-3xl">
-                  {my?.score ?? "—"} <span className={`text-sm font-semibold tracking-wide lg:text-lg ${cat.color}`}>{cat.label}</span>
-                </p>
-                <p className="truncate text-[15px] font-semibold text-neutral-300 lg:text-xl">{scorerLine}</p>
+              {/* Trois colonnes alignées : intitulé · score / buteur · statut (même taille pour les deux statuts) */}
+              <div className="grid min-w-0 grid-cols-[auto_minmax(0,max-content)_auto] items-center gap-x-2 gap-y-1 uppercase lg:gap-x-3">
+                <span className="flex h-7 items-center text-sm font-semibold tracking-wide text-neutral-500 lg:h-10 lg:text-lg">Score :</span>
+                <span className="flex h-7 items-center text-xl font-extrabold lg:h-10 lg:text-3xl">{my?.score ?? "—"}</span>
+                <span className={`flex h-7 items-center whitespace-nowrap text-sm font-semibold tracking-wide lg:h-10 lg:text-lg ${cat.color}`}>{cat.label}</span>
+                <span className="flex h-7 items-center text-sm font-semibold tracking-wide text-neutral-500 lg:h-10 lg:text-lg">Buteur :</span>
+                <span className="block h-7 truncate text-xl font-extrabold leading-7 lg:h-10 lg:text-3xl lg:leading-10">{scorerName}</span>
+                <span className={`flex h-7 items-center whitespace-nowrap text-sm font-semibold tracking-wide lg:h-10 lg:text-lg ${scorerStatus?.color ?? ""}`}>{scorerStatus?.label ?? ""}</span>
               </div>
               {/* Détail : points du score et points du buteur, en face de chaque ligne */}
               <div className="ml-auto flex shrink-0 flex-col items-end gap-1 text-base font-extrabold tabular-nums leading-none lg:text-2xl">
-                <span className={`rounded-md bg-white/10 px-1.5 py-1 ${ptsColor(my?.scorePoints ?? 0)}`}>
+                <span className={`inline-flex h-7 items-center rounded-md bg-white/10 px-1.5 lg:h-10 lg:px-2 ${ptsColor(my?.scorePoints ?? 0)}`}>
                   <Count from={0} to={my?.scorePoints ?? 0} start={at(T_CARD + 300)} step={STEP_BASE} />
                 </span>
-                <span className={`rounded-md bg-white/10 px-1.5 py-1 ${ptsColor(my?.scorerPoints ?? 0)}`}>
+                <span className={`inline-flex h-7 items-center rounded-md bg-white/10 px-1.5 lg:h-10 lg:px-2 ${ptsColor(my?.scorerPoints ?? 0)}`}>
                   <Count from={0} to={my?.scorerPoints ?? 0} start={at(T_CARD + 300)} step={STEP_BASE} />
                 </span>
               </div>
-              <span aria-hidden className="h-12 w-px shrink-0 bg-neutral-700 lg:h-16" />
+              <span aria-hidden className="h-[3.75rem] w-px shrink-0 bg-neutral-700 lg:h-[5.25rem]" />
               <span className={`text-[40px] font-black leading-none tabular-nums lg:text-6xl ${at(T_LEAGUES) ? ptsColor(base) : "text-white"}`}>
                 <Count from={0} to={base} start={at(T_CARD + 300)} step={STEP_BASE} />
               </span>
