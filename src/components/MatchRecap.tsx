@@ -204,7 +204,7 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
   const cat = CAT[data.category];
 
   const team = (s: RecapData["home"], from: "l" | "r") => (
-    <div className={`flex w-[26%] min-w-0 flex-col items-center gap-1 lg:gap-2 ${at(T_TEAMS) ? (from === "l" ? "rr-in-l" : "rr-in-r") : "opacity-0"}`}>
+    <div className={`flex w-[4.75rem] min-w-0 flex-col items-center gap-1 lg:w-[26%] lg:gap-2 ${at(T_TEAMS) ? (from === "l" ? "rr-in-l" : "rr-in-r") : "opacity-0"}`}>
       {s.logo ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={s.logo} alt="" className="h-12 w-12 object-contain lg:h-24 lg:w-24" />
@@ -288,13 +288,14 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
 
       {/* 2 à 5 : le match (gauche sur PC), le prono et les ligues (droite sur PC) */}
       <div
-        className={`absolute inset-0 mx-auto flex max-w-6xl flex-col gap-3 overflow-y-auto px-3.5 pb-24 pt-[max(1.5rem,env(safe-area-inset-top))] lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:pb-20 lg:pt-10 ${
+        className={`absolute inset-0 mx-auto flex max-w-6xl flex-col gap-3 overflow-y-auto px-3.5 pb-24 pt-[calc(max(0.75rem,env(safe-area-inset-top))+2.75rem)] lg:grid lg:grid-cols-2 lg:items-center lg:gap-12 lg:px-10 lg:pb-20 lg:pt-10 ${
           at(T_TEAMS) ? "" : "invisible"
         }`}
       >
         {/* Le match */}
         <section className="flex flex-col gap-3 lg:gap-6">
-          <div className="flex items-center justify-between">
+          {/* Téléphone : logos resserrés vers le centre (la croix « Passer » reste dégagée) */}
+          <div className="flex items-center justify-center gap-2 lg:justify-between lg:gap-0">
             {team(data.home, "l")}
             <div className="flex items-center gap-1.5 text-[62px] font-black leading-none lg:gap-3 lg:text-[140px]" aria-label={`Score final ${data.home.goals} - ${data.away.goals}`}>
               <Reel n={data.home.goals} roll={at(T_ROLL)} />
