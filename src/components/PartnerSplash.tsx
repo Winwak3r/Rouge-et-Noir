@@ -66,6 +66,8 @@ export function PartnerSplash({ partnerLogo, text, url, name }: { partnerLogo: R
           root.setAttribute("data-splash-seen", "");
           root.removeAttribute("data-splash-on"); // la page défile de nouveau
           setOpen(false);
+          // fin du chargement : l'animation de fin de match peut s'afficher
+          window.dispatchEvent(new Event("partner-splash-done"));
         }
       };
       raf = requestAnimationFrame(tick);

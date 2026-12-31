@@ -168,20 +168,34 @@ export function MatchRecap({ data, userId }: { data: RecapData; userId: string }
   useEffect(() => {
     try {
       if (localStorage.getItem(storageKey)) return;
-      localStorage.setItem(storageKey, String(Date.now())); // vue : ne sera plus rejouée sur cet appareil
     } catch {
       return;
     }
-    setShow(true);
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setT(T_DONE);
-      return;
-    }
-    const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE]);
-    goals.forEach((_, i) => marks.add(T_GOALS + i * 150));
-    rowMarks.forEach((m) => [m.appear, m.fx, m.rank].forEach((x) => marks.add(x)));
-    const ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), m));
-    return () => ids.forEach(clearTimeout);
+    let ids: number[] = [];
+    const start = () => {
+      try {
+        localStorage.setItem(storageKey, String(Date.now())); // vue : ne sera plus rejouée sur cet appareil
+      } catch {
+        return;
+      }
+      setShow(true);
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setT(T_DONE);
+        return;
+      }
+      const marks = new Set<number>([T_INTRO, T_INTRO_OUT, T_TEAMS, T_ROLL, T_VERDICT, T_CARD, T_LEAGUES, T_DONE]);
+      goals.forEach((_, i) => marks.add(T_GOALS + i * 150));
+      rowMarks.forEach((m) => [m.appear, m.fx, m.rank].forEach((x) => marks.add(x)));
+      ids = [...marks].map((m) => window.setTimeout(() => setT((c) => Math.max(c, m)), m));
+    };
+    // Écran partenaire en cours : le résultat s'affiche à la fin du chargement
+    const splashPending = !!document.querySelector(".partner-splash") && !document.documentElement.hasAttribute("data-splash-seen");
+    if (splashPending) window.addEventListener("partner-splash-done", start, { once: true });
+    else start();
+    return () => {
+      window.removeEventListener("partner-splash-done", start);
+      ids.forEach(clearTimeout);
+    };
   }, [storageKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
