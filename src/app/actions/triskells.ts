@@ -5,7 +5,8 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin, requireUser } from "@/lib/auth/session";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
-import { SHOP, shopItem } from "@/lib/triskell-shop";
+import { JERSEY_SIZES, SHOP, SHOP_SETTING, SIZED_ITEMS, applyShopOverrides, type ShopOverride } from "@/lib/triskell-shop";
+import { catalogItem } from "@/lib/shop-catalog";
 import { tk, nextDrawYear } from "@/lib/triskell-rules";
 import { triskellLedger } from "@/lib/triskells";
 import type { AdminState } from "./admin";
@@ -24,7 +25,7 @@ class BuyError extends Error {}
 /** Achat dans la boutique : solde, limites et stock vérifiés sous verrou (pas de double achat simultané). */
 export async function buyTriskellItemAction(_: AdminState, form: FormData): Promise<AdminState> {
   const user = await requireUser();
-  const item = shopItem(str(form, "item"));
+  const item = await catalogItem(str(form, "item"));
   if (!item || !item.available) return { error: "Cet article n’est pas disponible." };
   const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } });
   if (!season) return { error: "La boutique ouvre avec la saison." };
@@ -45,6 +46,12 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
   if (item.kind === "gift") {
     details = str(form, "details").slice(0, 400);
     if (details.length < 5) return { error: "Indique où recevoir ton cadeau (point de retrait, adresse ou remise en main propre)." };
+    // Maillot : type et taille choisis à l'échange, notés en tête des précisions
+    if (SIZED_ITEMS.has(item.id)) {
+      const size = str(form, "size");
+      if (!JERSEY_SIZES.includes(size)) return { error: "Choisis le type et la taille du maillot." };
+      details = `Taille : ${size}\n${details}`;
+    }
   }
   if (item.kind === "draw") {
     drawYear = nextDrawYear(new Date());
@@ -228,4 +235,37 @@ export async function grantTriskellsAction(_: AdminState, form: FormData): Promi
   });
   refresh();
   return { message: `${amount > 0 ? "+" : "−"}${tk(Math.abs(amount))} pour ${user.pseudo} (« ${label} »).` };
+}
+
+/** Administration › Boutique : nom, description, prix, stock et disponibilité d'un article */
+export async function saveShopItemAction(_: AdminState, form: FormData): Promise<AdminState> {
+  const admin = await requireAdmin();
+  const id = str(form, "id");
+  const base = SHOP.find((i) => i.id === id);
+  if (!base) return { error: "Article inconnu." };
+  const name = str(form, "name");
+  if (!name) return { error: "Indique le nom de l’article." };
+  const cost = Number(str(form, "cost"));
+  if (!Number.isInteger(cost) || cost < 0 || cost > 1_000_000) return { error: "Prix invalide (nombre entier de Triskells)." };
+  const rawStock = str(form, "stock");
+  const stock = rawStock === "" ? null : Number(rawStock);
+  if (stock !== null && (!Number.isInteger(stock) || stock < 0 || stock > 100_000)) return { error: "Stock invalide (vide : illimité)." };
+  const row = await prisma.appSetting.findUnique({ where: { key: SHOP_SETTING } });
+  const all = (row?.value && typeof row.value === "object" ? row.value : {}) as Record<string, ShopOverride>;
+  const before = applyShopOverrides(all).find((i) => i.id === id);
+  const next: ShopOverride = {
+    name,
+    description: str(form, "description").slice(0, 300),
+    cost,
+    available: form.get("available") === "on",
+    ...(stock === null ? { noStock: true } : { stock }),
+  };
+  const value = { ...all, [id]: next } as unknown as Prisma.InputJsonValue;
+  await prisma.appSetting.upsert({ where: { key: SHOP_SETTING }, create: { key: SHOP_SETTING, value }, update: { value } });
+  await prisma.adminAuditLog.create({
+    data: { adminId: admin.id, action: "UPDATE_SHOP_ITEM", entity: "AppSetting", entityId: `${SHOP_SETTING}:${id}`, before: before ? (before as unknown as Prisma.InputJsonValue) : Prisma.JsonNull, after: next as unknown as Prisma.InputJsonValue },
+  });
+  refresh();
+  revalidatePath("/admin/boutique");
+  return { message: `« ${name} » enregistré.` };
 }

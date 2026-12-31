@@ -13,6 +13,7 @@ export function BuyForm({
   leagues,
   treasures,
   defaultDetails,
+  sizes,
   onDone,
 }: {
   itemId: string;
@@ -22,6 +23,8 @@ export function BuyForm({
   leagues?: { id: string; name: string }[];
   treasures?: { kind: string; name: string }[];
   defaultDetails?: string;
+  /** Maillot : types et tailles (« Junior - 10 ans », « Adulte - M »…) */
+  sizes?: string[];
   /** Appelé une fois l'achat enregistré */
   onDone?: () => void;
 }) {
@@ -77,6 +80,30 @@ export function BuyForm({
             </select>
           </label>
         </>
+      )}
+      {sizes && (
+        <label className="block text-sm">
+          <span className="label">Type et taille du maillot</span>
+          <select name="size" className="input" required defaultValue="">
+            <option value="" disabled>
+              Choisir…
+            </option>
+            <optgroup label="Junior">
+              {sizes.filter((s) => s.startsWith("Junior")).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </optgroup>
+            <optgroup label="Adulte">
+              {sizes.filter((s) => s.startsWith("Adulte")).map((s) => (
+                <option key={s} value={s}>
+                  {s}
+                </option>
+              ))}
+            </optgroup>
+          </select>
+        </label>
       )}
       {kind === "gift" && (
         <label className="block text-sm">

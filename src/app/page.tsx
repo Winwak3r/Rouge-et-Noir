@@ -679,7 +679,7 @@ export default async function HomePage() {
   const upcomingIds = new Set(upcoming.map((m) => m.id));
   return (
     <AccordionGroup defaultOpenId={null}>
-      {recap && <MatchRecap data={recap} userId={user.id} partner={recapAd ? { name: recapAd.name, text: recapAd.text, logo: recapAd.logo } : null} />}
+      {recap && <MatchRecap data={recap} userId={user.id} partner={recapAd ? { name: recapAd.name, text: recapAd.text, logo: recapAd.logo, url: recapAd.url } : null} />}
       {announcementWindow}
       {live && <LiveRefresh />}
       <div className="space-y-8">

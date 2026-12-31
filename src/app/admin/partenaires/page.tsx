@@ -96,6 +96,10 @@ export default async function PartnersAdminPage() {
               <span className="label">Texte (une ligne)</span>
               <input name="text" defaultValue={recap.text} maxLength={90} className="input" placeholder="ex. Le résultat vous est présenté par…" />
             </label>
+            <label className="block text-sm sm:col-span-2">
+              <span className="label">Lien du logo (en bas des résultats)</span>
+              <input name="url" defaultValue={recap.url} maxLength={300} className="input" placeholder="https://… (vide : logo non cliquable)" />
+            </label>
           </div>
         </ActionForm>
         <div className="space-y-1 rounded-lg bg-neutral-950 p-3 text-neutral-100 ring-1 ring-neutral-800">

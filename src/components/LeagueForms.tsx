@@ -131,7 +131,7 @@ export function RewardsField({ defaults }: { defaults?: { ranks: string[]; last:
   return (
     <fieldset className="space-y-2">
       <legend className="label">Les récompenses de la ligue</legend>
-      <p className="-mt-1 text-xs text-neutral-500">Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier).</p>
+      <p className="-mt-1 text-xs text-neutral-500">Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier). Pour des cadeaux, favorise les commerces locaux ;)</p>
       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {places.map(({ key, rank }) => {
           const medal = REWARD_MEDALS[rank];

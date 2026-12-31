@@ -212,3 +212,31 @@ export const themeName = (name: string) => name.replace(/^Thème « (.*) »$/, "
 
 /** Thèmes personnels vendus dans la boutique. */
 export const SHOP_WALLPAPERS = SHOP.filter((i) => i.wallpaper).map((i) => ({ itemId: i.id, key: i.wallpaper as string, name: i.name.replace(/^Thème « (.*) »$/, "$1") }));
+
+/** Tailles du maillot floqué (choisies à l'échange) */
+export const JERSEY_SIZES = [
+  ...["6 ans", "8 ans", "10 ans", "12 ans", "14 ans"].map((t) => `Junior - ${t}`),
+  ...["XS", "S", "M", "L", "XL", "XXL"].map((t) => `Adulte - ${t}`),
+];
+/** Articles qui demandent une taille */
+export const SIZED_ITEMS = new Set(["maillot"]);
+
+// Réglages des articles depuis Administration › Boutique : nom, description, prix, stock, disponibilité
+export const SHOP_SETTING = "shop:items";
+export type ShopOverride = Partial<Pick<ShopItem, "name" | "description" | "cost" | "stock" | "available">> & { noStock?: boolean };
+
+export function applyShopOverrides(v: unknown): ShopItem[] {
+  const o = (v && typeof v === "object" ? v : {}) as Record<string, ShopOverride | undefined>;
+  return SHOP.map((item) => {
+    const p = o[item.id];
+    if (!p || typeof p !== "object") return item;
+    const next: ShopItem = { ...item };
+    if (typeof p.name === "string" && p.name.trim()) next.name = p.name.trim().slice(0, 80);
+    if (typeof p.description === "string") next.description = p.description.trim().slice(0, 300);
+    if (typeof p.cost === "number" && Number.isFinite(p.cost) && p.cost >= 0) next.cost = Math.round(p.cost);
+    if (p.noStock) delete next.stock;
+    else if (typeof p.stock === "number" && Number.isFinite(p.stock) && p.stock >= 0) next.stock = Math.round(p.stock);
+    if (typeof p.available === "boolean") next.available = p.available;
+    return next;
+  });
+}

@@ -14,6 +14,7 @@ const LINKS = [
   ["/admin/bareme", "Barème"],
   ["/admin/bonus", "Trésors du Terroir"],
   ["/admin/triskells", "Triskells"],
+  ["/admin/boutique", "Boutique"],
   ["/admin/recompenses", "Récompenses"],
   ["/admin/partenaires", "Partenaires"],
   ["/admin/logos", "Logos"],

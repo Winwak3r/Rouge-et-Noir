@@ -17,15 +17,17 @@ export interface RecapPartner {
   text: string;
   /** Adresse du logo déposé (thème sombre) */
   logo: string;
+  /** Site du partenaire, ouvert par un clic sur son logo en bas des résultats (vide : pas de lien) */
+  url: string;
 }
 
-export const DEFAULT_RECAP_PARTNER: RecapPartner = { enabled: false, name: "", text: "", logo: "" };
+export const DEFAULT_RECAP_PARTNER: RecapPartner = { enabled: false, name: "", text: "", logo: "", url: "" };
 
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.trim().slice(0, max) : "");
 
 export function parseRecapPartner(v: unknown): RecapPartner {
   const o = (v && typeof v === "object" ? v : {}) as Record<string, unknown>;
-  return { enabled: o.enabled === true, name: str(o.name, 60), text: str(o.text, 90), logo: str(o.logo, 300) };
+  return { enabled: o.enabled === true, name: str(o.name, 60), text: str(o.text, 90), logo: str(o.logo, 300), url: str(o.url, 300) };
 }
 
 export const recapPartner = cache(async (): Promise<RecapPartner> => {

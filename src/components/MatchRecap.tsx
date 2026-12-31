@@ -71,7 +71,11 @@ function Reel({ n, roll }: { n: number; roll: boolean }) {
   );
 }
 
-/** Confettis (victoire) ou crachin (défaite), sur un canevas plein écran. */
+/**
+ * Confettis (victoire) ou crachin breton (défaite), sur un canevas plein écran.
+ * Le crachin tombe sans s'arrêter tant que l'animation est ouverte, et éclabousse le haut des cartes ([data-rr-surf]),
+ * comme le thème « Crachin breton ».
+ */
 function Particles({ kind }: { kind: "conf" | "rain" | null }) {
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -81,19 +85,16 @@ function Particles({ kind }: { kind: "conf" | "rain" | null }) {
     if (!ctx) return;
     const W = (cv.width = window.innerWidth);
     const H = (cv.height = window.innerHeight);
-    type P = { x: number; y: number; vx: number; vy: number; r: number; c: string; w: number };
-    const colors = ["#E30613", "#ffffff", "#111111", "#E30613"];
-    const ps: P[] = Array.from({ length: kind === "conf" ? Math.min(260, Math.round(W / 2.2)) : Math.round(W / 4) }, (_, i) =>
-      kind === "conf"
-        ? { x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * W * 0.035, vy: -Math.random() * 13 - 3, r: Math.random() * 6, c: colors[i % 4], w: 4 + Math.random() * 6 }
-        : { x: Math.random() * W, y: Math.random() * -H, vx: 0, vy: 9 + Math.random() * 6, r: 0, c: "", w: 0 },
-    );
-    const t0 = performance.now();
     let raf = 0;
-    const frame = (t: number) => {
-      ctx.clearRect(0, 0, W, H);
-      for (const p of ps) {
-        if (kind === "conf") {
+    const t0 = performance.now();
+    if (kind === "conf") {
+      const colors = ["#E30613", "#ffffff", "#111111", "#E30613"];
+      const ps = Array.from({ length: Math.min(260, Math.round(W / 2.2)) }, (_, i) => ({
+        x: W / 2, y: H * 0.3, vx: (Math.random() - 0.5) * W * 0.035, vy: -Math.random() * 13 - 3, r: Math.random() * 6, c: colors[i % 4], w: 4 + Math.random() * 6,
+      }));
+      const frame = (t: number) => {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of ps) {
           p.vy += 0.35;
           p.vx *= 0.99;
           p.x += p.vx;
@@ -105,19 +106,65 @@ function Particles({ kind }: { kind: "conf" | "rain" | null }) {
           ctx.fillStyle = p.c;
           ctx.fillRect(-p.w / 2, -2, p.w, 4);
           ctx.restore();
-        } else {
-          p.y += p.vy;
-          if (p.y > H) p.y = -20;
-          ctx.strokeStyle = "rgba(160,170,190,.45)";
-          ctx.lineWidth = 1.2;
-          ctx.beginPath();
-          ctx.moveTo(p.x, p.y);
-          ctx.lineTo(p.x - 2, p.y + 14);
-          ctx.stroke();
         }
+        if (t - t0 < 4000) raf = requestAnimationFrame(frame);
+        else ctx.clearRect(0, 0, W, H);
+      };
+      raf = requestAnimationFrame(frame);
+      return () => cancelAnimationFrame(raf);
+    }
+    // Crachin : gouttes fines en continu + éclaboussures sur le haut des cartes
+    type Drop = { x: number; y: number; v: number; len: number };
+    type Bit = { x: number; y: number; vx: number; vy: number; life: number };
+    const n = Math.round(W / 4);
+    const newDrop = (y = -20 - Math.random() * H): Drop => ({ x: Math.random() * (W + 40) - 20, y, v: 9 + Math.random() * 6, len: 10 + Math.random() * 8 });
+    const drops: Drop[] = Array.from({ length: n }, () => newDrop());
+    const bits: Bit[] = [];
+    let surfs: DOMRect[] = [];
+    let lastScan = 0;
+    const frame = (t: number) => {
+      if (t - lastScan > 400) {
+        // seulement les cartes déjà affichées
+        surfs = [...document.querySelectorAll<HTMLElement>("[data-rr-surf]")]
+          .filter((el) => Number(getComputedStyle(el).opacity) > 0.5)
+          .map((el) => el.getBoundingClientRect())
+          .filter((r) => r.width > 0);
+        lastScan = t;
       }
-      if (t - t0 < 4000) raf = requestAnimationFrame(frame);
-      else ctx.clearRect(0, 0, W, H);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "rgba(160,170,190,.45)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      for (const d of drops) {
+        const y0 = d.y;
+        d.y += d.v;
+        d.x -= d.v * 0.12;
+        // la goutte touche le haut d'une carte : éclaboussure
+        const hit = surfs.find((r) => d.x > r.left + 4 && d.x < r.right - 4 && y0 < r.top && d.y >= r.top);
+        if (hit) {
+          for (let k = 0; k < 3; k++) bits.push({ x: d.x, y: hit.top, vx: (Math.random() - 0.5) * 3, vy: -1.5 - Math.random() * 2, life: 1 });
+          Object.assign(d, newDrop(-20));
+          continue;
+        }
+        if (d.y > H + 20) Object.assign(d, newDrop(-20));
+        ctx.moveTo(d.x, d.y);
+        ctx.lineTo(d.x + d.len * 0.12, d.y - d.len);
+      }
+      ctx.stroke();
+      for (let i = bits.length - 1; i >= 0; i--) {
+        const b = bits[i];
+        b.vy += 0.25;
+        b.x += b.vx;
+        b.y += b.vy;
+        b.life -= 0.05;
+        if (b.life <= 0) {
+          bits.splice(i, 1);
+          continue;
+        }
+        ctx.fillStyle = `rgba(190,200,215,${(0.7 * b.life).toFixed(2)})`;
+        ctx.fillRect(b.x, b.y, 1.6, 1.6);
+      }
+      raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
@@ -133,7 +180,7 @@ export function MatchRecap({
   data: RecapData;
   userId: string;
   /** Partenaire (Administration › Partenaires) : logo 3 s après le coup de sifflet, puis en bas des résultats */
-  partner?: { name: string; text: string; logo: string } | null;
+  partner?: { name: string; text: string; logo: string; url?: string } | null;
 }) {
   const storageKey = `rn-recap:${userId}:${data.key}`;
   const [show, setShow] = useState(false);
@@ -317,7 +364,18 @@ export function MatchRecap({
             at(T_AD_DOCK) ? "bottom-[calc(max(1rem,env(safe-area-inset-bottom))+1.75rem)] gap-0" : "bottom-1/2 translate-y-1/2 gap-4"
           }`}
         >
-          <div className={`transition-transform duration-700 ease-[cubic-bezier(.65,0,.35,1)] ${at(T_AD_DOCK) ? "scale-[0.4] lg:scale-[0.32]" : ""} origin-bottom`}>
+          <div className={`relative transition-transform duration-700 ease-[cubic-bezier(.65,0,.35,1)] ${at(T_AD_DOCK) ? "scale-[0.4] lg:scale-[0.32]" : ""} origin-bottom`}>
+            {/* Une fois rangé en bas : clic → site du partenaire (sans fermer l'animation) */}
+            {partner.url && at(T_AD_DOCK) && (
+              <a
+                href={partner.url}
+                target="_blank"
+                rel="noopener noreferrer sponsored"
+                onClick={(e) => e.stopPropagation()}
+                aria-label={`Découvrir ${partner.name || "le partenaire"}`}
+                className="pointer-events-auto absolute inset-0 z-10 cursor-pointer rounded-lg"
+              />
+            )}
             {partner.logo ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={partner.logo} alt={partner.name} className="rr-ad-in h-28 w-auto max-w-[85vw] object-contain lg:h-40 lg:max-w-[36rem]" />
@@ -368,7 +426,7 @@ export function MatchRecap({
 
         {/* Le prono et les ligues */}
         <section className="flex flex-col gap-3 lg:gap-4">
-          <div className={`rounded-2xl border border-neutral-800 bg-[#151515] px-3 py-2.5 lg:px-5 lg:py-4 ${at(T_CARD) ? "rr-up" : "opacity-0"}`}>
+          <div data-rr-surf className={`rounded-2xl border border-neutral-800 bg-[#151515] px-3 py-2.5 lg:px-5 lg:py-4 ${at(T_CARD) ? "rr-up" : "opacity-0"}`}>
             <div className="flex items-baseline justify-between text-xs uppercase tracking-wider text-neutral-500 lg:text-sm">
               <span>Ton prono</span>
               <span>Points du match</span>
@@ -410,6 +468,7 @@ export function MatchRecap({
               return (
                 <div
                   key={r.key}
+                  data-rr-surf
                   className={`flex h-[52px] items-center gap-2.5 rounded-xl border border-neutral-800 bg-[#151515] px-2.5 lg:h-16 lg:gap-3.5 lg:px-4 ${at(m.appear) ? "rr-up" : "opacity-0"}`}
                 >
                   <span className="block h-8 w-8 shrink-0 overflow-hidden rounded-full bg-white lg:h-11 lg:w-11">

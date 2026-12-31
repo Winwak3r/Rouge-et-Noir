@@ -733,8 +733,12 @@ export async function saveRecapPartnerAction(_: AdminState, form: FormData): Pro
   const admin = await requireAdmin();
   const { RECAP_PARTNER_SETTING, recapPartner, parseRecapPartner } = await import("@/lib/recap-partner");
   const get = (k: string) => (typeof form.get(k) === "string" ? (form.get(k) as string) : "");
+  const { safeUrl } = await import("@/lib/general-rewards");
+  const rawUrl = get("url").trim();
+  const url = rawUrl ? safeUrl(rawUrl) : "";
+  if (url === null) return { error: "Lien invalide (ex. https://www.exemple.fr)." };
   const before = await recapPartner();
-  const value = parseRecapPartner({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), logo: before.logo });
+  const value = parseRecapPartner({ enabled: get("enabled") === "on", name: get("name"), text: get("text"), logo: before.logo, url });
   if (value.enabled && !value.logo && !value.name) return { error: "Indique au moins le nom du partenaire ou dépose son logo." };
   const json = value as unknown as Prisma.InputJsonValue;
   await prisma.appSetting.upsert({ where: { key: RECAP_PARTNER_SETTING }, create: { key: RECAP_PARTNER_SETTING, value: json }, update: { value: json } });

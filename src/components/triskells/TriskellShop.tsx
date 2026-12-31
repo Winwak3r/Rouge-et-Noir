@@ -1,7 +1,8 @@
 import { prisma } from "@/lib/db";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
 import { tk, nextDrawYear } from "@/lib/triskell-rules";
-import { SHOP, SHOP_SECTIONS, themeName, type ShopItem } from "@/lib/triskell-shop";
+import { SHOP, SHOP_SECTIONS, SIZED_ITEMS, JERSEY_SIZES, themeName, type ShopItem } from "@/lib/triskell-shop";
+import { shopCatalog } from "@/lib/shop-catalog";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
 import { UseWallpaperButton } from "./WallpaperPicker";
@@ -16,6 +17,7 @@ const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 /** La Boutique : bonus, tirage de Noël, cadeaux (stock par saison) et personnalisation (bientôt). */
 export async function TriskellShop({ userId, balance }: { userId: string; balance: number }) {
   const drawYear = nextDrawYear(new Date());
+  const catalog = await shopCatalog(); // prix, noms, stocks réglés dans Administration › Boutique
   const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } });
   if (!season) return <p className="card text-sm text-neutral-600">La boutique ouvre avec la saison.</p>;
   const [mine, taken, myTicket, draw, memberships, contact, ownedAll] = await Promise.all([
@@ -101,6 +103,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
         leagues={item.kind === "bonus" ? leagues : undefined}
         treasures={item.kind === "bonus" ? treasures : undefined}
         defaultDetails={item.kind === "gift" ? defaultDetails : undefined}
+        sizes={SIZED_ITEMS.has(item.id) ? JERSEY_SIZES : undefined}
       />
     );
   };
@@ -173,7 +176,7 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
     );
   };
 
-  const itemsOf = (kind: ShopItem["kind"]) => SHOP.filter((i) => i.kind === kind && i.available).sort((a, b) => a.cost - b.cost);
+  const itemsOf = (kind: ShopItem["kind"]) => catalog.filter((i) => i.kind === kind && i.available).sort((a, b) => a.cost - b.cost);
   const head = (sec: (typeof SHOP_SECTIONS)[number]) => (
     <div>
       <h3 className="font-display text-2xl font-bold uppercase tracking-wide text-rouge">{sec.title}</h3>
