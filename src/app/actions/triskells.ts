@@ -17,6 +17,7 @@ function refresh() {
   revalidatePath("/triskells");
   revalidatePath("/compte");
   revalidatePath("/admin/triskells");
+  revalidatePath("/admin", "layout"); // bulle « Commandes » du menu d'administration
   revalidatePath("/", "layout"); // compteur de l'en-tête
 }
 
@@ -172,7 +173,10 @@ export async function handleTriskellOrderAction(_: AdminState, form: FormData): 
     return { message: `Annulé : ${tk(p.cost)} rendus.` };
   }
   if (p.status !== "PENDING") return { error: "Cette commande n’est plus en attente." };
-  await prisma.triskellPurchase.update({ where: { id }, data: { status: "DONE", handledAt: new Date(), details: null } });
+  // l'adresse est effacée ; la taille (maillot) est gardée
+  const first = (p.details ?? "").split("\n")[0] ?? "";
+  const size = first.startsWith("Taille : ") ? first : null;
+  await prisma.triskellPurchase.update({ where: { id }, data: { status: "DONE", handledAt: new Date(), details: size } });
   await audit(admin.id, "SEND_TRISKELL_GIFT", id, { status: "PENDING" }, { status: "DONE" });
   refresh();
   return { message: "Marqué comme envoyé (adresse effacée)." };

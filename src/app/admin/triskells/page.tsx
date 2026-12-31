@@ -90,34 +90,13 @@ export default async function AdminTriskellsPage({ searchParams }: { searchParam
         <p className="text-xs text-neutral-500">Un montant négatif retire des Triskells. Les crédits ne sont pas limités par le plafond de 5 000 Tk.</p>
       </section>
 
-      {/* Cadeaux à envoyer */}
-      <section className="card space-y-3">
-        <h2 className="font-display text-xl font-bold uppercase tracking-wide">Cadeaux à envoyer ({pending.length})</h2>
-        {pending.length === 0 ? (
-          <p className="text-sm text-neutral-600">Aucune commande en attente.</p>
-        ) : (
-          <ul className="divide-y divide-neutral-200">
-            {pending.map((p) => (
-              <li key={p.id} className="space-y-2 py-3 text-sm">
-                <p>
-                  <strong>{p.label}</strong> · {p.user.pseudo} ({p.user.email}) · {tk(p.cost)} · le {formatDateTime(p.createdAt)}
-                </p>
-                <p className="whitespace-pre-line rounded-lg bg-neutral-100 px-3 py-2">{p.details}</p>
-                <ActionForm
-                  action={handleTriskellOrderAction}
-                  className="flex flex-wrap items-center gap-2"
-                  submits={[
-                    { label: "Cadeau envoyé", value: "sent", confirm: "Marquer comme envoyé ? L’adresse sera effacée." },
-                    { label: "Annuler et rembourser", value: "cancel", primary: false, confirm: "Annuler la commande et rendre les Triskells ?" },
-                  ]}
-                >
-                  <input type="hidden" name="id" value={p.id} />
-                </ActionForm>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      {/* Les cadeaux à envoyer ont leur rubrique : Commandes */}
+      <Link href="/admin/commandes" className="card flex items-center justify-between gap-3 !p-4 transition-colors hover:border-rouge">
+        <span className="font-display text-xl font-bold uppercase tracking-wide">Cadeaux à envoyer</span>
+        <span className="text-sm font-semibold text-rouge">
+          {pending.length} commande{pending.length > 1 ? "s" : ""} → Commandes
+        </span>
+      </Link>
 
       {/* Tirage de Noël */}
       <section className="card space-y-3">
