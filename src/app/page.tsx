@@ -34,6 +34,7 @@ import { Landing } from "@/components/landing/Landing";
 import { MatchRecap } from "@/components/MatchRecap";
 import { loadRecap } from "@/lib/match-recap";
 import { recapPartner } from "@/lib/recap-partner";
+import { shareToken } from "@/lib/share-token";
 import { adsEnabled } from "@/lib/sponsors";
 import { LeagueComparison } from "@/components/LeagueComparison";
 import { HomeStickyMatch } from "@/components/HomeStickyMatch";
@@ -679,7 +680,7 @@ export default async function HomePage() {
   const upcomingIds = new Set(upcoming.map((m) => m.id));
   return (
     <AccordionGroup defaultOpenId={null}>
-      {recap && <MatchRecap data={recap} userId={user.id} partner={recapAd ? { name: recapAd.name, text: recapAd.text, logo: recapAd.logo, url: recapAd.url } : null} />}
+      {recap && <MatchRecap data={recap} userId={user.id} sharePath={`/partage/${shareToken(user.id, recap.matchId)}`} partner={recapAd ? { name: recapAd.name, text: recapAd.text, logo: recapAd.logo, url: recapAd.url } : null} />}
       {announcementWindow}
       {live && <LiveRefresh />}
       <div className="space-y-8">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import type { RecapData } from "@/lib/match-recap";
 import { teamAbbr } from "@/lib/team-abbr";
@@ -176,9 +176,15 @@ export function MatchRecap({
   data,
   userId,
   partner = null,
+  sharePath,
+  sharedBy,
 }: {
   data: RecapData;
   userId: string;
+  /** Lien de partage de cet écran (« /partage/<jeton> ») : bouton « Partager » à la fin */
+  sharePath?: string;
+  /** Écran partagé (page publique) : pseudo du joueur ; rejoué à chaque visite, sans fermeture */
+  sharedBy?: string;
   /** Partenaire (Administration › Partenaires) : logo 3 s après le coup de sifflet, puis en bas des résultats */
   partner?: { name: string; text: string; logo: string; url?: string } | null;
 }) {
@@ -227,17 +233,21 @@ export function MatchRecap({
   const T_DONE = (rowMarks.length ? rowMarks[rowMarks.length - 1].rank : T_CARD + 1200) + 400;
 
   useEffect(() => {
-    try {
-      if (localStorage.getItem(storageKey)) return;
-    } catch {
-      return;
+    if (!sharedBy) {
+      try {
+        if (localStorage.getItem(storageKey)) return;
+      } catch {
+        return;
+      }
     }
     let ids: number[] = [];
     const start = () => {
-      try {
-        localStorage.setItem(storageKey, String(Date.now())); // vue : ne sera plus rejouée sur cet appareil
-      } catch {
-        return;
+      if (!sharedBy) {
+        try {
+          localStorage.setItem(storageKey, String(Date.now())); // vue : ne sera plus rejouée sur cet appareil
+        } catch {
+          return;
+        }
       }
       setShow(true);
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -272,7 +282,7 @@ export function MatchRecap({
   if (!show) return null;
   const done = t >= T_DONE;
   function dismiss() {
-    if (closing) return;
+    if (closing || sharedBy) return; // écran partagé : reste affiché
     setClosing(true);
     window.setTimeout(() => setShow(false), 450);
   }
@@ -323,17 +333,28 @@ export function MatchRecap({
       aria-modal="true"
       aria-label="Résultat du match"
       onClick={() => done && dismiss()}
+      data-shared={sharedBy ? "" : undefined}
       onKeyDown={(e) => done && (e.key === "Enter" || e.key === "Escape" || e.key === " ") && dismiss()}
       tabIndex={-1}
       className={`fixed inset-0 z-[200] overflow-hidden bg-[#0a0a0a] font-club text-white transition-opacity duration-500 ${closing ? "opacity-0" : "opacity-100"} ${
-        done ? "cursor-pointer" : ""
+        done && !sharedBy ? "cursor-pointer" : ""
       } ${at(T_VERDICT) && !at(T_VERDICT + 400) ? "rr-shake" : ""}`}
     >
       {/* Faisceau rouge */}
       <div aria-hidden className="rr-sweep pointer-events-none absolute inset-y-0 left-0 w-[45%] bg-[rgba(227,6,19,.35)]" />
 
+      {/* Partager : à la fin (téléphone : en haut à gauche ; ordinateur : en haut à droite, à côté de la croix) */}
+      {sharePath && !sharedBy && done && <ShareButton path={sharePath} title={`${data.home.name} ${data.home.goals} - ${data.away.goals} ${data.away.name}`} />}
+
+      {/* Écran partagé : de qui est ce prono */}
+      {sharedBy && at(T_TEAMS) && (
+        <p className="rr-up fixed left-1/2 top-[max(0.75rem,env(safe-area-inset-top))] z-30 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-wider ring-1 ring-white/20 lg:text-sm">
+          Le prono de {sharedBy}
+        </p>
+      )}
+
       {/* Croix « Passer » : seulement une fois les résultats affichés */}
-      {at(T_VERDICT) && (
+      {at(T_VERDICT) && !sharedBy && (
       <button
         type="button"
         onClick={(e) => {
@@ -428,7 +449,7 @@ export function MatchRecap({
         <section className="flex flex-col gap-3 lg:gap-4">
           <div data-rr-surf className={`rounded-2xl border border-neutral-800 bg-[#151515] px-3 py-2.5 lg:px-5 lg:py-4 ${at(T_CARD) ? "rr-up" : "opacity-0"}`}>
             <div className="flex items-baseline justify-between text-xs uppercase tracking-wider text-neutral-500 lg:text-sm">
-              <span>Ton prono</span>
+              <span>{sharedBy ? `Prono de ${sharedBy}` : "Ton prono"}</span>
               <span>Points du match</span>
             </div>
             <div className="mt-1 flex items-center gap-3">
@@ -458,7 +479,7 @@ export function MatchRecap({
           </div>
 
           {rows.length > 0 && (
-            <p className={`-mb-1 px-0.5 text-xs uppercase tracking-wider text-neutral-500 lg:text-sm ${at(T_LEAGUES) ? "rr-up" : "opacity-0"}`}>Dans tes ligues</p>
+            <p className={`-mb-1 px-0.5 text-xs uppercase tracking-wider text-neutral-500 lg:text-sm ${at(T_LEAGUES) ? "rr-up" : "opacity-0"}`}>{sharedBy ? "Dans ses ligues" : "Dans tes ligues"}</p>
           )}
           <div className="flex flex-col gap-2 lg:gap-2.5">
             {rows.map((r, i) => {
@@ -528,7 +549,13 @@ export function MatchRecap({
 
       {/* 6. Consigne : l'animation reste ouverte jusqu'au toucher */}
       <div className={`absolute inset-x-[18px] bottom-[max(1rem,env(safe-area-inset-bottom))] z-10 mx-auto max-w-md ${done ? "rr-up" : "opacity-0"}`}>
-        <p className="mt-2 text-center text-xs uppercase tracking-wider text-neutral-500">Touche pour continuer</p>
+        {sharedBy ? (
+          <a href="/" className="mx-auto block w-fit rounded-full bg-[#E30613] px-5 py-2 text-center text-sm font-bold uppercase tracking-wider text-white hover:bg-[#c00010]">
+            Joue toi aussi sur Rouge &amp; Noir
+          </a>
+        ) : (
+          <p className="mt-2 text-center text-xs uppercase tracking-wider text-neutral-500">Touche pour continuer</p>
+        )}
       </div>
 
       {at(T_VERDICT) && <Particles kind={res === "win" ? "conf" : res === "loss" ? "rain" : null} />}
@@ -543,5 +570,42 @@ function Ball() {
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7l4 3-1.5 4.5h-5L8 10z" />
     </svg>
+  );
+}
+
+/** Partage de l'écran de résultat : feuille de partage du téléphone, sinon lien copié. */
+function ShareButton({ path, title }: { path: string; title: string }) {
+  const [copied, setCopied] = useState(false);
+  const share = async (e: MouseEvent) => {
+    e.stopPropagation();
+    const url = `${window.location.origin}${path}`;
+    const text = `Mon prono pour ${title} sur Rouge & Noir`;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: text, text, url });
+        return;
+      }
+    } catch (err) {
+      if ((err as Error)?.name === "AbortError") return; // partage annulé
+    }
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      window.prompt("Copie ce lien :", url);
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={share}
+      className="rr-up fixed left-[max(0.75rem,env(safe-area-inset-left))] top-[max(0.75rem,env(safe-area-inset-top))] z-30 inline-flex h-9 items-center gap-1.5 rounded-full bg-white/10 pl-2.5 pr-3.5 text-sm font-semibold uppercase tracking-wider text-white ring-1 ring-white/30 transition-colors hover:bg-white/20 lg:left-auto lg:right-[calc(max(0.75rem,env(safe-area-inset-right))+2.75rem)]"
+    >
+      <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v14" />
+      </svg>
+      {copied ? "Lien copié !" : "Partager"}
+    </button>
   );
 }

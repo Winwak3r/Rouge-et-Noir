@@ -10,6 +10,7 @@ import { COMPETITIONS } from "@/lib/competitions";
 import type { BonusKind } from "@/lib/scoring/bonus";
 
 export interface RecapData {
+  matchId: string;
   key: string; // match + date de publication du résultat : l'animation est rejouée si le résultat est republié
   home: { name: string; logo: string | null; goals: number };
   away: { name: string; logo: string | null; goals: number };
@@ -47,9 +48,10 @@ export interface RecapData {
   leagues: Array<{ leagueId: string; name: string; imageAt: number | null; rank: number | null; points: number }>;
 }
 
-export async function loadRecap(userId: string): Promise<RecapData | null> {
+/** Dernier résultat publié (ou le match donné : écran partagé) */
+export async function loadRecap(userId: string, matchId?: string): Promise<RecapData | null> {
   const match = await prisma.match.findFirst({
-    where: { status: "FINISHED", resultConfirmedAt: { not: null }, regHomeScore: { not: null }, regAwayScore: { not: null } },
+    where: { ...(matchId ? { id: matchId } : {}), status: "FINISHED", resultConfirmedAt: { not: null }, regHomeScore: { not: null }, regAwayScore: { not: null } },
     orderBy: { kickoffAt: "desc" },
     include: { homeTeam: true, awayTeam: true },
   });
@@ -114,6 +116,7 @@ export async function loadRecap(userId: string): Promise<RecapData | null> {
     });
 
   return {
+    matchId: match.id,
     key: `${match.id}:${match.resultConfirmedAt.getTime()}`,
     competition: COMPETITIONS[match.competition].label,
     kickoff: match.kickoffAt.toISOString(),
