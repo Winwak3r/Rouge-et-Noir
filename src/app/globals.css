@@ -417,6 +417,32 @@ body::before {
   --wallpaper: url("/backgrounds/third-v3-points-hd-sombre.svg"), url("/backgrounds/third-v3-points-bg-sombre.svg"), url("/backgrounds/third-v3-hermine-sombre.svg"), radial-gradient(ellipse at 45% 42%, #330a25 0%, #1c0515 45%, #0a0207 100%);
   --color-page: #0a0207;
 }
+/* Maillot third : menus et tuiles aux couleurs du maillot (rose poudré en clair, prune en sombre) */
+:root[data-wp-user="third"]:not([data-theme="dark"]) {
+  --header-bg: #fff3f8;
+  --color-surface: #fff7fb;
+  --color-neutral-50: #fdeaf3;
+  --color-neutral-100: #fbdcea;
+  --color-neutral-200: #f5c6dc;
+  --color-neutral-300: #eeaccb;
+  --hbtn-bg: #f7cfe1;
+  --hbtn-hover: #f0b9d2;
+}
+:root[data-wp-user="third"]:not([data-theme="dark"]) .match-head { background-color: #fde6f0; }
+:root[data-wp-user="third"]:not([data-theme="dark"]) .card { border-color: #f3bfd7; }
+:root[data-wp-user="third"][data-theme="dark"] {
+  --header-bg: #1a0612;
+  --color-surface: #22091a;
+  --color-neutral-50: #2a0c20;
+  --color-neutral-100: #351029;
+  --color-neutral-200: #461636;
+  --color-neutral-300: #5a1e46;
+  --hbtn-bg: #3a1230;
+  --hbtn-hover: #4a183d;
+}
+:root[data-wp-user="third"][data-theme="dark"] .match-head { background-color: #2d0c23; }
+:root[data-wp-user="third"][data-theme="dark"] .bonus-card { background-color: #1a0612; border-color: #1a0612; }
+:root[data-wp-user="third"][data-theme="dark"] .pickers-dialog { background-color: #351029; }
 /* Téléphone en hauteur : on garde le coin à points rouges de la trame plutôt que le centre vide */
 @media (orientation: portrait) {
   :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
