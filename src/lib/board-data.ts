@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
 import { formatDate } from "@/lib/dates";
-import { activeLeagueScope, generalPlayers, readRewards, rewardImageVersions } from "@/lib/leagues";
+import { activeLeagueScope, generalPlayers, readRewards, rewardImageVersions, settleMyLeagueRewards } from "@/lib/leagues";
 import { getLeagueLogos } from "@/lib/league-logos";
 import { withBonuses } from "@/lib/scoring/bonus";
 import type { BoardView } from "@/components/StandingsBoard";
@@ -9,6 +9,8 @@ import type { BoardView } from "@/components/StandingsBoard";
 /** Données des classements de toutes mes ligues + « Général R&N » (page Mes Ligues). */
 export async function loadBoard(vue?: string) {
   const me = await getCurrentUser();
+  // Règle du dernier au verrouillage des récompenses (avant de les lire)
+  if (me) await settleMyLeagueRewards(me.id).catch(() => undefined);
   const [scope, memberships, generalIds] = await Promise.all([
     me ? activeLeagueScope(me) : null,
     me

@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import QRCode from "qrcode";
 import { Avatar } from "@/components/Avatar";
 import { InviteBox, InvitePermissionForm, LeagueImageEditor, MemberActions, PosterCodeReset, RenameLeagueForm, AdminRewardsList, RewardsEditor } from "@/components/LeagueAdminForms";
-import { invitePolicy, lockedCompetitions, readRewards, rewardImageVersions, rewardsLocked } from "@/lib/leagues";
+import { invitePolicy, lockedCompetitions, readRewards, rewardImageVersions, rewardsLocked, settleMyLeagueRewards } from "@/lib/leagues";
 import { DeleteLeagueForm } from "@/components/LeagueForms";
 import { prisma } from "@/lib/db";
 import { requireUser } from "@/lib/auth/session";
@@ -22,6 +22,7 @@ export const dynamic = "force-dynamic";
 export default async function ManageLeaguePage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
   const user = await requireUser();
   const { id } = await searchParams;
+  await settleMyLeagueRewards(user.id).catch(() => undefined); // règle du dernier, avant de lire les récompenses
   const adminOf = await prisma.leagueMember.findMany({
     where: { userId: user.id, role: "ADMIN", isActive: true },
     include: { league: true },
@@ -82,6 +83,11 @@ export default async function ManageLeaguePage({ searchParams }: { searchParams:
           <>
             {rewards ? <AdminRewardsList leagueId={league.id} rewards={rewards} /> : <p className="text-sm text-neutral-600">Aucune récompense n’a été prévue.</p>}
             <p className="text-xs text-neutral-500">Verrouillées depuis le premier match de la ligue.</p>
+            {rewards?.settled?.rank && (
+              <p className="rounded-lg bg-rouge px-3 py-2 text-xs font-medium leading-snug text-white">
+                Ligue de {rewards.settled.players} joueurs au verrouillage : le gage du dernier est devenu la récompense du {rewards.settled.rank}e.
+              </p>
+            )}
           </>
         ) : (
           <>

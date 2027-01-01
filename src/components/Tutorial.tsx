@@ -87,7 +87,7 @@ const STEPS: Step[] = [
     page: "home",
     target: "leagues", // retour sur la tuile Mes Ligues
     title: "Des cadeaux",
-    text: "Tes bons pronostics sont récompensés.",
+    text: "Ta saison est récompensée.",
     visual: "prizes",
     popup: true,
   },

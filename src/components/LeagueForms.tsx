@@ -5,9 +5,19 @@ import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState, useTransition } from "react";
 import { createLeagueAction, deleteLeagueAction, joinLeagueAction, leaveLeagueAction, type LeagueState } from "@/app/actions/leagues";
 import { toSquareJpeg } from "./AvatarEditor";
-import { CompetitionsField, DescriptionField } from "./LeagueFields";
+import { toRewardJpeg } from "./RewardPhoto";
+import { CompetitionsField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
+
+/** Envoie la photo d'une récompense (place « 1 » … « 10 » ou « last »), réduite dans le navigateur. */
+async function uploadRewardImage(leagueId: string, slot: string, file: File): Promise<void> {
+  if (!/^image\/(jpeg|png)$/.test(file.type)) throw new Error("Photo de récompense : JPEG, JPG ou PNG seulement.");
+  const fd = new FormData();
+  fd.append("file", await toRewardJpeg(file), "recompense.jpg");
+  const res = await fetch(`/api/league/${encodeURIComponent(leagueId)}/reward-image/${slot}`, { method: "PUT", body: fd });
+  if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error ?? "Envoi de la photo impossible.");
+}
 
 /** Envoie l'image d'une ligue (recadrée au carré, 256 px). */
 export async function uploadLeagueImage(leagueId: string, file: File): Promise<void> {
@@ -65,6 +75,7 @@ export function CreateLeagueForm({
   const [picked, setPicked] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [imgError, setImgError] = useState<string | null>(null);
+  const [rewardPhotos, setRewardPhotos] = useState<Record<string, File>>({});
 
   // Tout se fait dans une seule fonction : création, PUIS envoi de l'image, PUIS fermeture.
   // (Dans la fenêtre de bienvenue, la création fait disparaître la fenêtre : un envoi déclenché
@@ -75,6 +86,14 @@ export function CreateLeagueForm({
       setState(r);
       if (r.leagueId && picked) {
         await uploadLeagueImage(r.leagueId, picked).catch((e) => setImgError((e as Error).message));
+      }
+      // Photos des récompenses saisies (seulement pour les places remplies)
+      if (r.leagueId) {
+        for (const [slot, file] of Object.entries(rewardPhotos)) {
+          const text = String(fd.get(slot === "last" ? "reward_last" : `reward_${slot}`) ?? "").trim();
+          if (!text) continue;
+          await uploadRewardImage(r.leagueId, slot, file).catch((e) => setImgError((e as Error).message));
+        }
       }
       if (r.leagueId) {
         if (onDone) {
@@ -88,18 +107,26 @@ export function CreateLeagueForm({
     });
 
   return (
-    <form action={submit} className="space-y-3">
-      <label className="block text-sm">
-        <span className="label">Nom de la ligue</span>
-        <input name="name" required minLength={3} maxLength={40} className="input" placeholder="Ex. Bouge ! Ta classe" />
-      </label>
-      <DescriptionField />
-      <CompetitionsField logos={logos} />
-      <div className="flex items-center gap-3">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {preview && <img src={preview} alt="" className="h-12 w-12 rounded-lg object-cover" />}
-        <label className="btn-secondary cursor-pointer px-3 py-1.5 text-sm">
-          {preview ? "Changer la photo" : "Ajouter une photo"}
+    <form action={submit} className="space-y-4">
+      {/* En-tête de la ligue, comme le profil d'un joueur : photo ronde, nom, description */}
+      <div className="flex items-center gap-4 sm:gap-6">
+        <label
+          title={preview ? "Changer la photo" : "Ajouter une photo"}
+          className="group relative grid h-20 w-20 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-full border-2 border-dashed border-neutral-300 bg-neutral-50 text-neutral-500 shadow-sm transition-colors hover:border-rouge hover:text-rouge sm:h-24 sm:w-24"
+        >
+          {preview ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={preview} alt="" className="h-full w-full object-cover" />
+          ) : (
+            <span className="flex flex-col items-center gap-0.5 text-xs font-semibold">
+              <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+              Ajouter
+            </span>
+          )}
+          <span className="sr-only">Photo de la ligue (facultatif)</span>
           <input
             type="file"
             accept="image/*"
@@ -111,15 +138,33 @@ export function CreateLeagueForm({
             }}
           />
         </label>
-        <span className="text-xs text-neutral-500">facultatif</span>
+        <div className="min-w-0 flex-1 space-y-1.5">
+          <input
+            name="name"
+            required
+            minLength={3}
+            maxLength={40}
+            aria-label="Nom de la ligue"
+            placeholder="Nom de la ligue (40 caractères maximum)"
+            className="w-full border-b-2 border-dashed border-neutral-300 bg-transparent py-1 font-display text-2xl font-bold uppercase tracking-wide outline-none placeholder:text-base placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:italic placeholder:tracking-normal placeholder:text-neutral-400 focus:border-rouge sm:text-3xl"
+          />
+          <input
+            name="description"
+            maxLength={50}
+            aria-label="Description de la ligue (facultatif)"
+            placeholder="Description (50 caractères maximum)"
+            className="w-full border-b border-dashed border-neutral-300 bg-transparent py-1 text-sm text-neutral-600 outline-none placeholder:italic placeholder:text-neutral-400 focus:border-rouge sm:text-base"
+          />
+        </div>
       </div>
+      <CompetitionsField logos={logos} tiles />
       {matches && <LeagueDurationField matches={matches} />}
-      {withRewards && <RewardsField />}
+      {withRewards && <RewardsField onPhotos={setRewardPhotos} />}
       <button disabled={pending} className="btn-primary">
         {pending ? "Création…" : "Créer la ligue"}
       </button>
       <Msg state={state} />
-      {imgError && <p className="text-sm text-orange-700">Ligue créée, mais l’image n’a pas pu être envoyée : {imgError}</p>}
+      {imgError && <p className="text-sm text-orange-700">Ligue créée, mais une photo n’a pas pu être envoyée : {imgError}</p>}
     </form>
   );
 }
@@ -127,45 +172,111 @@ export function CreateLeagueForm({
 /** Couleur des places du podium (mêmes teintes que le podium du classement) */
 const REWARD_MEDALS: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 
-/**
- * « Les récompenses de la ligue » : 10 cases (1er → 10e) et une 11e pour le dernier, toutes facultatives.
- * Sur téléphone : une colonne ; tablette : deux ; ordinateur : trois, le dernier en fin de grille.
- */
-export function RewardsField({ defaults }: { defaults?: { ranks: string[]; last: string } | null }) {
-  const places = [...Array.from({ length: 10 }, (_, i) => ({ key: `reward_${i + 1}`, rank: i + 1 })), { key: "reward_last", rank: 0 }];
+/** Texte de la règle « gage du dernier » (ligues de 10 joueurs ou moins), sur fond rouge comme les avertissements du site */
+export function LastRuleNote({ className = "" }: { className?: string }) {
   return (
-    <fieldset className="space-y-2">
-      <legend className="label">Les récompenses de la ligue</legend>
-      <p className="-mt-1 text-xs text-neutral-500">Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier). Pour des cadeaux, favorise les commerces locaux ;)</p>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        {places.map(({ key, rank }) => {
-          const medal = REWARD_MEDALS[rank];
-          return (
-            <label
-              key={key}
-              className={`flex items-center gap-2 rounded-xl border-2 bg-[var(--color-surface)] p-2 ${rank === 0 ? "border-rouge" : "border-neutral-200"}`}
-              style={medal ? { borderColor: medal } : undefined}
-            >
-              <span
-                className={`grid h-9 min-w-[3.25rem] shrink-0 place-items-center rounded-lg px-1.5 font-display text-base font-bold uppercase leading-none ${
-                  rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
-                }`}
-                style={medal ? { backgroundColor: medal } : undefined}
-              >
-                {rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}
-              </span>
-              <input
-                name={key}
-                maxLength={80}
-                defaultValue={(rank === 0 ? defaults?.last : defaults?.ranks[rank - 1]) ?? ""}
-                className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-neutral-400"
-                placeholder={rank === 1 ? "Ex. Le maillot de la saison" : rank === 0 ? "Ex. Paie sa tournée au Roazhon Park" : "Récompense (facultatif)"}
-                aria-label={rank === 0 ? "Récompense du dernier" : `Récompense du ${rank === 1 ? "1er" : `${rank}e`}`}
-              />
-            </label>
-          );
-        })}
+    <p className={`rounded-lg bg-rouge px-3 py-2 text-xs font-medium leading-snug text-white ${className}`}>
+      Ligue de 10 joueurs ou moins : au verrouillage des récompenses (coup d’envoi du premier match de la ligue), le gage du dernier
+      remplace la récompense de sa place au classement (de la 2e à la 10e). Exemple : ligue de 6 joueurs, le gage devient la récompense du 6e.
+    </p>
+  );
+}
+
+const placeName = (rank: number) => (rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`);
+
+/**
+ * « Les récompenses de la ligue » : le podium (1er → 3e) et le dernier, toutes facultatives ; le bouton « + »
+ * ajoute une place, de la 4e à la 10e. `onPhotos` (création d'une ligue) : une photo par récompense, envoyée
+ * après la création ; ailleurs, les photos se gèrent dans « Gérer ».
+ */
+export function RewardsField({
+  defaults,
+  onPhotos,
+}: {
+  defaults?: { ranks: string[]; last: string } | null;
+  onPhotos?: (files: Record<string, File>) => void;
+}) {
+  const highest = defaults ? defaults.ranks.reduce((n, t, i) => (t ? i + 1 : n), 0) : 0;
+  const [count, setCount] = useState(Math.max(3, highest));
+  const [photos, setPhotos] = useState<Record<string, { file: File; url: string }>>({});
+  const pick = (slot: string, file: File | undefined) => {
+    setPhotos((p) => {
+      const next = { ...p };
+      if (file) next[slot] = { file, url: URL.createObjectURL(file) };
+      else delete next[slot];
+      onPhotos?.(Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v.file])));
+      return next;
+    });
+  };
+  const places = [...Array.from({ length: count }, (_, i) => ({ key: `reward_${i + 1}`, slot: String(i + 1), rank: i + 1 }))];
+  const row = ({ key, slot, rank }: { key: string; slot: string; rank: number }) => {
+    const medal = REWARD_MEDALS[rank];
+    const photo = photos[slot];
+    return (
+      <div
+        key={key}
+        className={`flex min-w-0 items-center gap-2 rounded-xl border-2 bg-[var(--color-surface)] p-2 ${rank === 0 ? "border-rouge" : "border-neutral-200"}`}
+        style={medal ? { borderColor: medal } : undefined}
+      >
+        <span
+          className={`grid h-9 min-w-[3.25rem] shrink-0 place-items-center rounded-lg px-1.5 font-display text-base font-bold uppercase leading-none ${
+            rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
+          }`}
+          style={medal ? { backgroundColor: medal } : undefined}
+        >
+          {placeName(rank)}
+        </span>
+        <input
+          name={key}
+          maxLength={80}
+          defaultValue={(rank === 0 ? defaults?.last : defaults?.ranks[rank - 1]) ?? ""}
+          className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-neutral-400"
+          placeholder={rank === 1 ? "Ex. Le maillot de la saison" : rank === 0 ? "Ex. Paie sa tournée au Roazhon Park" : "Récompense"}
+          aria-label={rank === 0 ? "Récompense du dernier" : `Récompense du ${placeName(rank)}`}
+        />
+        {onPhotos && (
+          <label
+            title={photo ? "Changer la photo" : "Ajouter une photo de la récompense"}
+            className="relative grid h-9 w-11 shrink-0 cursor-pointer place-items-center overflow-hidden rounded-lg border border-dashed border-neutral-300 text-neutral-500 hover:border-rouge hover:text-rouge"
+          >
+            {photo ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={photo.url} alt="" className="h-full w-full object-cover" />
+            ) : (
+              <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+                <circle cx="12" cy="13" r="3.5" />
+              </svg>
+            )}
+            <span className="sr-only">{`Photo de la récompense du ${placeName(rank)}`}</span>
+            <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className="hidden" onChange={(e) => pick(slot, e.target.files?.[0])} />
+          </label>
+        )}
       </div>
+    );
+  };
+  return (
+    <fieldset className="min-w-0 space-y-2">
+      <legend className="label">Les récompenses de la ligue</legend>
+      <p className="-mt-1 text-xs text-neutral-500">
+        Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier)
+        {onPhotos ? ", et ajoute une photo si tu veux" : ""}. Pour des cadeaux, favorise les commerces locaux ;)
+      </p>
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {places.map(row)}
+        {count < 10 && (
+          <button
+            type="button"
+            onClick={() => setCount((c) => Math.min(10, c + 1))}
+            className="flex min-h-[3.5rem] items-center justify-center gap-2 rounded-xl border-2 border-dashed border-neutral-300 text-sm font-semibold text-neutral-600 hover:border-green-600 hover:text-green-700"
+          >
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-green-600 text-lg font-bold leading-none text-white">+</span>
+            Ajouter la {count + 1}e place
+          </button>
+        )}
+        {row({ key: "reward_last", slot: "last", rank: 0 })}
+      </div>
+      <LastRuleNote />
     </fieldset>
   );
 }

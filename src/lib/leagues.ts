@@ -1,6 +1,7 @@
 // Ligues : appartenance, ligue active, périmètre des classements.
 import { cookies } from "next/headers";
 import { prisma } from "@/lib/db";
+import { Prisma } from "@prisma/client";
 import { GENERAL_KEY, GENERAL_NAME, MAX_LEAGUES, VIEW_COOKIE, canJoinAnother, generateInviteCode } from "@/lib/league-rules";
 
 export interface LeagueScope {
@@ -107,6 +108,11 @@ export interface LeagueRewards {
   last: string;
   /** Photos des récompenses : place (« 1 » … « 10 », « last ») → date de la photo (pour son adresse) */
   images?: Record<string, number>;
+  /**
+   * Règle du dernier, appliquée au verrouillage : nombre de joueurs à ce moment-là, et place (2e à 10e)
+   * qui a reçu le gage du dernier (null : ligue de plus de 10 joueurs, ou pas de gage).
+   */
+  settled?: { players: number; rank: number | null };
 }
 
 /** Photos des récompenses de plusieurs ligues : ligue → { place → date } */
@@ -139,7 +145,56 @@ export function readRewards(v: unknown): LeagueRewards | null {
   const o = v as { ranks?: unknown; last?: unknown };
   const ranks = Array.from({ length: 10 }, (_, i) => (Array.isArray(o.ranks) && typeof o.ranks[i] === "string" ? (o.ranks[i] as string) : ""));
   const last = typeof o.last === "string" ? o.last : "";
-  return ranks.some(Boolean) || last ? { ranks, last } : null;
+  const st = (o as { settled?: { players?: unknown; rank?: unknown } }).settled;
+  const settled =
+    st && typeof st.players === "number" ? { players: st.players, rank: typeof st.rank === "number" ? st.rank : null } : undefined;
+  return ranks.some(Boolean) || last ? { ranks, last, ...(settled ? { settled } : {}) } : null;
+}
+
+/**
+ * Règle du dernier (ligues de 10 joueurs ou moins), appliquée une fois, au verrouillage des récompenses :
+ * le gage du dernier devient la récompense de sa place au classement (2e à 10e, selon le nombre de joueurs),
+ * avec sa photo. Sans effet au-delà de 10 joueurs. Appelée avant l'affichage des récompenses.
+ */
+export async function settleLeagueRewards(leagueId: string): Promise<void> {
+  const league = await prisma.league.findUnique({ where: { id: leagueId }, select: { id: true, rewards: true, createdAt: true, competitions: true } });
+  const r = league ? readRewards(league.rewards) : null;
+  if (!league || !r || r.settled || !(await rewardsLocked(league))) return;
+  await prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "League" WHERE id = ${leagueId} FOR UPDATE`;
+    const fresh = readRewards((await tx.league.findUnique({ where: { id: leagueId }, select: { rewards: true } }))?.rewards);
+    if (!fresh || fresh.settled) return; // déjà fait entre-temps
+    const players = await tx.leagueMember.count({ where: { leagueId, isActive: true, user: { isActive: true } } });
+    const ranks = [...fresh.ranks];
+    let last = fresh.last;
+    let rank: number | null = null;
+    if (players >= 2 && players <= 10 && last) {
+      rank = players;
+      ranks[rank - 1] = last;
+      last = "";
+      // la photo suit le gage ; l'ancienne photo de cette place disparaît avec sa récompense
+      const photo = await tx.leagueRewardImage.findUnique({ where: { leagueId_slot: { leagueId, slot: "last" } } });
+      await tx.leagueRewardImage.deleteMany({ where: { leagueId, slot: String(rank) } });
+      if (photo) {
+        await tx.leagueRewardImage.create({ data: { leagueId, slot: String(rank), data: photo.data, type: photo.type } });
+        await tx.leagueRewardImage.delete({ where: { leagueId_slot: { leagueId, slot: "last" } } });
+      }
+    }
+    await tx.league.update({ where: { id: leagueId }, data: { rewards: { ranks, last, settled: { players, rank } } } });
+  });
+}
+
+/** Règle du dernier pour toutes les ligues d'un joueur qui ont des récompenses pas encore réglées. */
+export async function settleMyLeagueRewards(userId: string): Promise<void> {
+  const rows = await prisma.league.findMany({
+    where: { rewards: { not: Prisma.DbNull }, members: { some: { userId, isActive: true } } },
+    select: { id: true, rewards: true },
+  });
+  await Promise.all(
+    rows
+      .filter((l) => !readRewards(l.rewards)?.settled)
+      .map((l) => settleLeagueRewards(l.id).catch((e) => console.error("[rewards] règle du dernier impossible", e))),
+  );
 }
 
 /**

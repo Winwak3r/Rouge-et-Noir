@@ -73,9 +73,9 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
   const canPrev = month > today.slice(0, 7);
   const canNext = month < lastMonth;
 
-  const option = (value: "season" | "partial", title: string, hint: string) => (
+  const option = (value: "season" | "partial", title: string, hint: string, order: string) => (
     <label
-      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${
+      className={`flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 transition-colors ${order} ${
         mode === value ? "border-noir bg-neutral-50" : "border-neutral-300"
       }`}
     >
@@ -88,25 +88,35 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
   );
 
   return (
-    <fieldset ref={root} className="space-y-2 text-sm">
+    <fieldset ref={root} className="min-w-0 space-y-2 text-sm">
       <legend className="label">Durée de la ligue</legend>
+      {/* Téléphone : fin de saison puis partie de saison · ordinateur : « Une partie de la saison » à gauche (cochée par défaut : fin de saison) */}
       <div className="grid gap-2 sm:grid-cols-2">
-        {option("season", "Jusqu’à la fin de la saison", "Tous les matchs jusqu’au dernier de la saison")}
-        {option("partial", "Une partie de la saison", "Tu choisis le jour de fin dans le calendrier")}
+        {option("season", "Jusqu’à la fin de la saison", "Tous les matchs jusqu’au dernier de la saison", "sm:order-2")}
+        {option("partial", "Une partie de la saison", "Tu choisis le jour de fin dans le calendrier", "sm:order-1")}
       </div>
 
       {mode === "partial" && (
-        <div className="space-y-3 rounded-xl border border-neutral-200 p-3">
+        // Ordinateur : une même tuile, le calendrier sous « Une partie de la saison » (même largeur),
+        // le résumé sous « Jusqu'à la fin de la saison »
+        <div className="space-y-3 rounded-xl border border-neutral-200 p-3 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0 sm:p-0">
           <input type="hidden" name="endsOn" value={end ?? ""} />
+          <div className="space-y-3 sm:p-3">
           <div className="flex items-center justify-between">
-            <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Mois précédent" className="grid h-8 w-8 place-items-center rounded-full hover:bg-neutral-100 disabled:opacity-30">
-              ‹
+            <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Mois précédent" className="grid h-8 w-8 place-items-center rounded-full hover:bg-neutral-100 disabled:opacity-30 sm:h-9 sm:w-9 sm:border sm:border-neutral-300 sm:bg-[var(--color-surface)] sm:shadow-sm sm:hover:border-rouge sm:hover:text-rouge">
+              <span className="sm:hidden">‹</span>
+              <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="hidden sm:block">
+                <path d="M15 6l-6 6 6 6" />
+              </svg>
             </button>
             <p className="font-display text-lg font-bold uppercase tracking-wide">
               {MONTHS[mo - 1]} {y}
             </p>
-            <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label="Mois suivant" className="grid h-8 w-8 place-items-center rounded-full hover:bg-neutral-100 disabled:opacity-30">
-              ›
+            <button type="button" onClick={() => shift(1)} disabled={!canNext} aria-label="Mois suivant" className="grid h-8 w-8 place-items-center rounded-full hover:bg-neutral-100 disabled:opacity-30 sm:h-9 sm:w-9 sm:border sm:border-neutral-300 sm:bg-[var(--color-surface)] sm:shadow-sm sm:hover:border-rouge sm:hover:text-rouge">
+              <span className="sm:hidden">›</span>
+              <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" className="hidden sm:block">
+                <path d="M9 6l6 6-6 6" />
+              </svg>
             </button>
           </div>
           <div role="grid" aria-label={`Calendrier de ${MONTHS[mo - 1]} ${y}`} className="grid grid-cols-7 gap-1 text-center">
@@ -121,6 +131,7 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
               const games = byDay.get(d);
               const on = d === end;
               const inside = end !== null && d >= today && d < end;
+              const isToday = d === today;
               return (
                 <button
                   key={d}
@@ -129,21 +140,32 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
                   onClick={() => setEnd(d)}
                   aria-pressed={on}
                   title={games ? games.map((g) => g.label).join(" · ") : undefined}
-                  aria-label={`${longDay(d)}${games ? ` : ${games.map((g) => g.label).join(", ")}` : ""}`}
+                  aria-label={`${longDay(d)}${isToday ? " (aujourd’hui, création de la ligue)" : ""}${games ? ` : ${games.map((g) => g.label).join(", ")}` : ""}`}
                   className={`relative grid h-10 place-items-center rounded-lg text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-neutral-300 ${
                     on ? "bg-rouge font-bold text-white" : inside ? "bg-rouge/10" : "hover:bg-neutral-100"
-                  } ${games && !on ? "font-bold" : ""}`}
+                  } ${games && !on ? "font-bold" : ""} ${isToday ? "sm:font-bold sm:ring-2 sm:ring-inset sm:ring-noir" : ""}`}
                 >
+                  {isToday && (
+                    <span aria-hidden className={`absolute left-1/2 top-0.5 hidden -translate-x-1/2 text-[8px] font-bold uppercase leading-none sm:block ${on ? "text-white" : "text-rouge"}`}>
+                      auj.
+                    </span>
+                  )}
                   {Number(d.slice(8))}
                   {games && <span aria-hidden className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${on ? "bg-white" : "bg-rouge"}`} />}
                 </button>
               );
             })}
           </div>
-          <p className="flex items-center gap-1.5 text-xs text-neutral-500">
-            <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rouge" /> jour de match du Stade Rennais
+          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rouge" /> jour de match du Stade Rennais
+            </span>
+            <span className="hidden items-center gap-1.5 sm:inline-flex">
+              <span aria-hidden className="h-3 w-3 rounded ring-2 ring-inset ring-noir" /> aujourd’hui (création de la ligue)
+            </span>
           </p>
-          <div aria-live="polite" className="rounded-lg bg-neutral-50 px-3 py-2">
+          </div>
+          <div aria-live="polite" className="rounded-lg bg-neutral-50 px-3 py-2 sm:m-3 sm:ml-0 sm:self-start">
             {end ? (
               <>
                 <p>

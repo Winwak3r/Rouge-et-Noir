@@ -14,7 +14,9 @@ export function RewardsList({ rewards, leagueId }: { rewards: LeagueRewards; lea
     const at = rewards.images?.[slot];
     return leagueId && at ? <RewardPhotoButton src={rewardImageSrc(leagueId, slot, at)} title={text} /> : null;
   };
+  const moved = rewards.settled?.rank;
   return (
+    <div className="space-y-2">
     <ul className="space-y-1.5">
       {rows.map(({ rank, text }) => {
         const medal = MEDAL[rank];
@@ -34,5 +36,11 @@ export function RewardsList({ rewards, leagueId }: { rewards: LeagueRewards; lea
         );
       })}
     </ul>
+    {moved && (
+      <p className="rounded-lg bg-rouge px-3 py-2 text-xs font-medium leading-snug text-white">
+        Ligue de {rewards.settled!.players} joueurs au verrouillage des récompenses : le gage du dernier est devenu la récompense du {rewardPlace(moved)}.
+      </p>
+    )}
+    </div>
   );
 }

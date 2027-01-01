@@ -16,7 +16,7 @@ import { bonusQuotas, bonusStock } from "@/lib/bonus-data";
 import { loadBoard } from "@/lib/board-data";
 import { prisma } from "@/lib/db";
 import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
-import { invitePolicy, myLeagues, readRewards, rewardImageVersions } from "@/lib/leagues";
+import { invitePolicy, myLeagues, readRewards, rewardImageVersions, settleMyLeagueRewards } from "@/lib/leagues";
 import { RewardsList } from "@/components/RewardsList";
 import { generalRewards, prizesOf } from "@/lib/general-rewards";
 import { PresentedBy } from "@/components/Ads";
@@ -33,6 +33,7 @@ const H = "font-display text-lg font-bold uppercase tracking-wide text-rouge";
 export default async function MyLeaguesPage({ searchParams }: { searchParams: Promise<{ rejoint?: string; invitation?: string; vue?: string }> }) {
   const user = await requireUser();
   const q = await searchParams;
+  await settleMyLeagueRewards(user.id).catch(() => undefined); // règle du dernier, avant de lire les récompenses
   const [leagues, board, season, endNotices] = await Promise.all([
     myLeagues(user.id),
     loadBoard(q.vue),

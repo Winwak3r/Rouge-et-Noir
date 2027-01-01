@@ -31,11 +31,23 @@ export function DescriptionField({ defaultValue = "" }: { defaultValue?: string 
 }
 
 /** Compétitions jouées dans la ligue (au moins une). */
+/** Sigles des tuiles quand le logo est masqué */
+const TILE_SHORT: Partial<Record<string, string>> = {
+  LIGUE_1: "L1",
+  EUROPA_LEAGUE: "EL",
+  CHAMPIONS_LEAGUE: "LDC",
+  CONFERENCE_LEAGUE: "CL",
+  COUPE_DE_FRANCE: "CDF",
+};
+
 export function CompetitionsField({
   defaultValue = CODES,
   logos = {},
   locked = [],
+  tiles = false,
 }: {
+  /** Création d'une ligue : grandes tuiles carrées avec le logo seul (sigle coloré si le logo est masqué) */
+  tiles?: boolean;
   defaultValue?: string[];
   logos?: Partial<Record<CompetitionCode, string>>;
   /** Compétitions commencées depuis la création de la ligue : choix figé (cadenas) jusqu'à la fin de la saison */
@@ -49,6 +61,41 @@ export function CompetitionsField({
         {CODES.map((code) => {
           const on = checked.includes(code);
           const frozen = locked.includes(code);
+          if (tiles)
+            return (
+              <label
+                key={code}
+                title={COMPETITIONS[code].label}
+                className={`relative grid h-24 w-24 cursor-pointer place-items-center rounded-2xl border-2 bg-white p-3 shadow-sm transition-all sm:h-28 sm:w-28 ${
+                  on ? "border-noir ring-2 ring-noir/10" : "border-neutral-300 opacity-45 grayscale hover:opacity-70"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  name="competitions"
+                  value={code}
+                  checked={on}
+                  onChange={(e) => setChecked((c) => (e.target.checked ? [...c, code] : c.filter((x) => x !== code)))}
+                  className="peer sr-only"
+                  aria-label={COMPETITIONS[code].label}
+                />
+                {logos[code] ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={logos[code]} alt="" className="h-full w-full object-contain" />
+                ) : (
+                  <span aria-hidden className={`grid h-full w-full place-items-center rounded-xl font-display text-3xl font-bold text-white ${COMPETITIONS[code].bgClass}`}>
+                    {TILE_SHORT[code] ?? code.slice(0, 3)}
+                  </span>
+                )}
+                <span
+                  aria-hidden
+                  className={`absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full text-sm font-bold text-white shadow ${on ? "bg-rouge" : "hidden"}`}
+                >
+                  ✓
+                </span>
+                <span className="pointer-events-none absolute inset-0 rounded-2xl peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-noir" />
+              </label>
+            );
           return (
             <label
               key={code}
