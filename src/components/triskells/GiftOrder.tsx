@@ -87,12 +87,11 @@ export function GiftOrder({
 
   const done = !!state.message;
   const dialog = (
-    <div className="fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4" onClick={() => !pending && setOpen(false)}>
+    <div className="fixed inset-0 z-[150] flex items-end justify-center bg-black/60 p-0 sm:items-center sm:p-4">
       <div
         role="dialog"
         aria-modal="true"
         aria-label={`Commander : ${itemName}`}
-        onClick={(e) => e.stopPropagation()}
         className="max-h-[92dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-[var(--color-surface)] p-5 shadow-2xl sm:rounded-2xl"
       >
         {done ? (
@@ -218,7 +217,12 @@ export function GiftOrder({
         ) : (
           // 2. Résumé et confirmation
           <form action={action} className="space-y-4">
-            <h2 className="font-display text-2xl font-bold uppercase tracking-wide">Résumé de la commande</h2>
+            <div className="flex items-start justify-between gap-3">
+              <h2 className="font-display text-2xl font-bold uppercase tracking-wide">Résumé de la commande</h2>
+              <button type="button" onClick={() => setOpen(false)} disabled={pending} aria-label="Fermer" className="text-2xl leading-none text-neutral-500">
+                ×
+              </button>
+            </div>
             <dl className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 text-sm">
               {[
                 ["Cadeau", itemName],

@@ -181,7 +181,9 @@ export async function handleTriskellOrderAction(_: AdminState, form: FormData): 
   if (mode === "cancel") {
     if (p.item === "tresor") return { error: "Un trésor déjà ajouté ne s’annule pas ici (Trésors du Terroir › Retirer 1)." };
     if (p.status === "CANCELLED") return { error: "Déjà annulée." };
-    await prisma.triskellPurchase.update({ where: { id }, data: { status: "CANCELLED", handledAt: new Date(), details: null } });
+    // l'adresse est effacée ; taille et flocage restent visibles dans l'historique
+    const keptC = (p.details ?? "").split("\n").filter((l) => l.startsWith("Taille : ") || l.startsWith("Flocage : ")).join("\n");
+    await prisma.triskellPurchase.update({ where: { id }, data: { status: "CANCELLED", handledAt: new Date(), details: keptC || null } });
     await audit(admin.id, "CANCEL_TRISKELL_PURCHASE", id, { status: p.status }, { status: "CANCELLED" });
     refresh();
     return { message: `Annulé : ${tk(p.cost)} rendus.` };

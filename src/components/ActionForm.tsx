@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { useActionState, useRef, type ReactNode } from "react";
 import type { AdminState } from "@/app/actions/admin";
 
 export interface SubmitDef {
@@ -18,23 +18,29 @@ export function ActionForm(props: {
   className?: string;
 }) {
   const [state, action, pending] = useActionState<AdminState, FormData>(props.action, {});
+  // Bouton cliqué : recopié dans un champ caché « mode » (le bouton d'envoi n'est pas toujours transmis,
+  // par ex. après la fenêtre de confirmation) — sinon « Annuler et rembourser » valait « Cadeau envoyé ».
+  const mode = useRef<HTMLInputElement>(null);
   return (
     <form
       action={action}
       onSubmit={(e) => {
-        const value = (e.nativeEvent as SubmitEvent).submitter?.getAttribute("value") ?? undefined;
+        const value = mode.current?.value || undefined;
         const def = props.submits.find((s) => (s.value ?? undefined) === value) ?? props.submits[0];
         if (def?.confirm && !window.confirm(def.confirm)) e.preventDefault();
       }}
       className={props.className ?? "space-y-3"}
     >
+      <input ref={mode} type="hidden" name="mode" defaultValue="" />
       {props.children}
       <div className="flex flex-wrap items-center gap-2">
         {props.submits.map((s) => (
           <button
             key={s.label}
-            name={s.value ? "mode" : undefined}
-            value={s.value}
+            type="submit"
+            onClick={() => {
+              if (mode.current) mode.current.value = s.value ?? "";
+            }}
             disabled={pending}
             className={s.primary === false ? "btn-secondary px-3 py-1.5" : "btn-primary px-3 py-1.5"}
           >

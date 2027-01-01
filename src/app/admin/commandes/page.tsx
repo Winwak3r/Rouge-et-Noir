@@ -136,11 +136,23 @@ export default async function AdminOrdersPage() {
                     </Link>{" "}
                     <span className="text-neutral-500">· commandé le {formatDateTime(o.createdAt)}</span>
                   </span>
-                  <span
-                    className={`rounded px-2 py-0.5 text-xs font-semibold ${o.status === "CANCELLED" ? "bg-neutral-100 text-neutral-500" : "bg-green-100 text-green-800"}`}
-                  >
-                    {o.status === "CANCELLED" ? "Annulé et remboursé" : "Envoyé"}
-                    {o.handledAt && ` le ${formatDateTime(o.handledAt)}`}
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={`rounded px-2 py-0.5 text-xs font-semibold ${o.status === "CANCELLED" ? "bg-neutral-100 text-neutral-500" : "bg-green-100 text-green-800"}`}
+                    >
+                      {o.status === "CANCELLED" ? "Annulé et remboursé" : "Envoyé"}
+                      {o.handledAt && ` le ${formatDateTime(o.handledAt)}`}
+                    </span>
+                    {/* Commande déjà envoyée : annulable (stock +1, Triskells rendus) */}
+                    {o.status === "DONE" && (
+                      <ActionForm
+                        action={handleTriskellOrderAction}
+                        className="flex items-center gap-2"
+                        submits={[{ label: "Annuler et rembourser", value: "cancel", primary: false, confirm: `Annuler « ${o.label} » de ${o.user.pseudo} ? Ses Triskells lui seront rendus et le stock remontera de 1.` }]}
+                      >
+                        <input type="hidden" name="id" value={o.id} />
+                      </ActionForm>
+                    )}
                   </span>
                 </li>
               );
