@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 
 const SOURCES = {
-  pc: { src: "/landing/clip-pc-v3.mp4", poster: "/landing/clip-pc-v3.jpg" },
+  pc: { src: "/landing/clip-pc-v4.mp4", poster: "/landing/clip-pc-v4.jpg" },
   mobile: { src: "/landing/clip-mobile-v16.mp4", poster: "/landing/clip-mobile-v16.jpg" },
 };
 

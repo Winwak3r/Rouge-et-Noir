@@ -104,7 +104,7 @@ const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45"
 /** Écran 2 : « Mes Ligues » (tuiles des ligues, compétitions jouées, classement de la ligue). */
 export function LeaguesPhone() {
   const leagues = [
-    { name: "La team", img: "/landing/ligue-la-team.png", on: true },
+    { name: "Les potes du RP", img: "/landing/ligue-la-team.png", on: true },
     { name: "Bouge ! Ta classe", img: "/landing/ligue-bouge.png", on: false },
     { name: "Général R&N", img: "/landing/ligue-general.png", on: false },
   ];
