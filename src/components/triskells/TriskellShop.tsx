@@ -9,7 +9,8 @@ import { GiftOrder } from "./GiftOrder";
 import { UseWallpaperButton } from "./WallpaperPicker";
 import { ShopNav } from "./ShopNav";
 import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
-import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
+import { isAnimatedWallpaper, isVideoWallpaper } from "@/lib/animated-wallpapers";
+import { VideoSwatch } from "@/components/VideoWallpaper";
 import { clubCrest } from "@/lib/club-crest";
 import { ThemePreviewHost, TryThemeButton } from "./ThemePreview";
 
@@ -136,7 +137,9 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
     return (
       <article key={item.id} className="card flex flex-col gap-3 !p-3">
         <div className="relative">
-          {isAnimatedWallpaper(item.wallpaper) ? (
+          {isVideoWallpaper(item.wallpaper) ? (
+            <VideoSwatch kind={item.wallpaper} className="h-36" />
+          ) : isAnimatedWallpaper(item.wallpaper) ? (
             <AnimatedSwatch kind={item.wallpaper} logo={crest} className="h-36" />
           ) : (
             <div aria-hidden className={`wp-swatch wp-swatch-${item.wallpaper} !h-36`}>

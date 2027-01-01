@@ -9,8 +9,9 @@ import { ScrollTopOnLoad } from "@/components/ScrollTopOnLoad";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { wallpapers } from "@/lib/wallpaper";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
-import { isAnimatedWallpaper } from "@/lib/animated-wallpapers";
-import { clubCrest } from "@/lib/club-crest";
+import { isAnimatedWallpaper, isVideoWallpaper } from "@/lib/animated-wallpapers";
+import { VideoWallpaper } from "@/components/VideoWallpaper";
+import { SHOP_WALLPAPERS } from "@/lib/triskell-shop";
 import { PartnerSplash, SPLASH_SEEN_SCRIPT } from "@/components/PartnerSplash";
 import { SponsorLogo } from "@/components/SponsorLogo";
 import { partnerSplash } from "@/lib/partner-splash";
@@ -61,7 +62,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const myWp = me
     ? await prisma.user
         .findUnique({ where: { id: me.id }, select: { wallpaper: true } })
-        .then((u) => u?.wallpaper ?? undefined)
+        // thème retiré de la boutique : retour au fond du site
+        .then((u) => (u?.wallpaper && SHOP_WALLPAPERS.some((w) => w.key === u.wallpaper) ? u.wallpaper : undefined))
         .catch(() => undefined)
     : undefined;
   return (
@@ -92,7 +94,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           />
         )}
         {/* Thème animé acheté dans la boutique des Triskells (neige, crachin, confettis, fumigènes, soir de match) */}
-        {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} logo={myWp === "anim-soir" ? await clubCrest() : null} className="anim-wp-user" />}
+        {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} className="anim-wp-user" />}
+        {isVideoWallpaper(myWp) && <VideoWallpaper kind={myWp} className="anim-wp-user" />}
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}
         <div aria-hidden className="status-cap" />

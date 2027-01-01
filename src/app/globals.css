@@ -347,44 +347,12 @@ body::before {
 
 /* Fonds d'écran achetés dans la boutique des Triskells (Mon compte › Fond d'écran) : remplacent le fond du site
    pour ce joueur, dans les deux thèmes. Les mêmes images servent d'aperçu dans la boutique (.wp-swatch). */
-:root {
-  --wp-tactique-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' fill='none' stroke='%23c3ddc8' stroke-width='2.2' stroke-linecap='round'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3Cg transform='translate(320 0)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(0 240)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(320 240)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3C/svg%3E");
-  --wp-tactique-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='480' fill='none' stroke='%234a5f52' stroke-width='2.2' stroke-linecap='round'%3E%3Cg transform='translate(0 0)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3Cg transform='translate(320 0)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(0 240)'%3E%3Ccircle cx='196' cy='70' r='8'/%3E%3Cpath d='M206 62Q236 26 268 52' stroke-dasharray='5 6'/%3E%3Cpath d='M261 46l8 6-7 5'/%3E%3Cpath d='M274 56l12 12M286 56l-12 12'/%3E%3Cpath d='M70 176l12 12M82 176l-12 12'/%3E%3C/g%3E%3Cg transform='translate(320 240)'%3E%3Cpath d='M44 52l12 12M56 52l-12 12'/%3E%3Cpath d='M62 66Q96 100 132 70' stroke-dasharray='5 6'/%3E%3Cpath d='M125 66l8 3-4 7'/%3E%3Ccircle cx='146' cy='62' r='8'/%3E%3Ccircle cx='244' cy='176' r='8'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(#18231c, #18231c);
-}
-:root[data-wp-user]:not([data-wp-user="anim-soir"]):not([data-theme="dark"]),
+:root[data-wp-user]:not([data-theme="dark"]),
 :root[data-wp-user][data-theme="dark"] {
   --wp-repeat: repeat;
   --wp-size: auto;
   --wp-pos: top center;
 }
-:root[data-wp-user="tactique"]:not([data-theme="dark"]) { --wallpaper: var(--wp-tactique-light); }
-:root[data-wp-user="tactique"][data-theme="dark"] {
-  --wallpaper: var(--wp-tactique-dark);
-  /* Tout le site prend les teintes du tableau vert : page, en-tête, tuiles et gris */
-  --color-page: #18231c;
-  --header-bg: #142019;
-  --color-surface: #1e2b23;
-  --color-neutral-50: #213028;
-  --color-neutral-100: #27382e;
-  --color-neutral-200: #31443a;
-  --color-neutral-300: #3d5246;
-  --hbtn-bg: #2a3b31;
-  --hbtn-hover: #36493e;
-}
-/* Tuiles et accordéons de matchs, cartes de trésors et fenêtres : mêmes teintes vertes */
-:root[data-wp-user="tactique"][data-theme="dark"] .match-head { background-color: #213028; }
-:root[data-wp-user="tactique"][data-theme="dark"] .bonus-card { background-color: #142019; border-color: #142019; }
-:root[data-wp-user="tactique"][data-theme="dark"] .pickers-dialog { background-color: #27382e; }
-/* Le Kop : trame de points rouges qui grossit vers deux coins (bas gauche, haut droite), image fixe, centre dégagé */
-:root[data-wp-user="kop"]:not([data-theme="dark"]),
-:root[data-wp-user="kop"][data-theme="dark"] {
-  --wp-repeat: no-repeat;
-  --wp-size: min(60vmax, 900px) auto, min(42vmax, 620px) auto;
-  --wp-pos: left bottom, right top;
-}
-:root[data-wp-user="kop"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
-:root[data-wp-user="kop"][data-theme="dark"] { --wallpaper: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
-
 /* Le Terrain : la pelouse en perspective en plein écran (image fixe), et tout le site aux couleurs du gazon */
 :root[data-wp-user="terrain"]:not([data-theme="dark"]),
 :root[data-wp-user="terrain"][data-theme="dark"] {
@@ -422,40 +390,35 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
-/* Thèmes photo (Coup d'envoi, Rouge & Noir) : une image par thème, plein écran et fixe */
-:root[data-wp-user="envoi"]:not([data-theme="dark"]), :root[data-wp-user="envoi"][data-theme="dark"],
-:root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] {
+/* Thèmes photo (Rouge & Noir, Onde rouge) : une image par thème, plein écran et fixe */
+:root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
+:root[data-wp-user="onde"]:not([data-theme="dark"]), :root[data-wp-user="onde"][data-theme="dark"],
+:root[data-wp-user="third"]:not([data-theme="dark"]), :root[data-wp-user="third"][data-theme="dark"] {
   --wp-repeat: no-repeat;
   --wp-size: cover;
   --wp-pos: center;
 }
-:root[data-wp-user="envoi"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/envoi-clair.jpg"); --color-page: #e4f0dc; }
-:root[data-wp-user="envoi"][data-theme="dark"] {
-  --wallpaper: url("/backgrounds/envoi-sombre.jpg");
-  --color-page: #0b120b;
-  --header-bg: #0d150e;
-  --color-surface: #141f16;
-  --color-neutral-50: #17241a;
-  --color-neutral-100: #1d2d20;
-  --color-neutral-200: #273b2b;
-  --color-neutral-300: #344b38;
-  --hbtn-bg: #1c2c20;
-  --hbtn-hover: #26392a;
-}
-:root[data-wp-user="envoi"][data-theme="dark"] .match-head { background-color: #182a1c; }
-:root[data-wp-user="envoi"][data-theme="dark"] .bonus-card { background-color: #0d150e; border-color: #0d150e; }
 :root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-clair.jpg"); }
 :root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-sombre.jpg"); --color-page: #08080a; }
+:root[data-wp-user="onde"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/onde-clair.jpg"); --color-page: #ffffff; }
+:root[data-wp-user="onde"][data-theme="dark"] { --wallpaper: url("/backgrounds/onde-sombre.jpg"); --color-page: #000000; }
+/* Maillot third : rose et noir en clair, prune et rose en sombre */
+:root[data-wp-user="third"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/third-clair.jpg"); --color-page: #fda5cf; }
+:root[data-wp-user="third"][data-theme="dark"] { --wallpaper: url("/backgrounds/third-sombre.jpg"); --color-page: #14060e; }
 /* Téléphone en hauteur : on garde le coin à points rouges de la trame plutôt que le centre vide */
 @media (orientation: portrait) {
-  :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] { --wp-pos: left bottom; }
+  :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
+  :root[data-wp-user="onde"]:not([data-theme="dark"]), :root[data-wp-user="onde"][data-theme="dark"] { --wp-pos: left bottom; }
+  /* Maillot third : on garde l'hermine, en bas à droite */
+  :root[data-wp-user="third"]:not([data-theme="dark"]), :root[data-wp-user="third"][data-theme="dark"] { --wp-pos: right bottom; }
 }
 
-/* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) se place derrière le contenu */
-:root[data-wp-user^="anim-"]:not([data-wp-user="anim-soir"]):not([data-theme="dark"]),
+/* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) ou la vidéo (VideoWallpaper) se place derrière le contenu */
+:root[data-wp-user^="anim-"]:not([data-theme="dark"]),
 :root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
-/* « Soir de match » : thème sombre uniquement (en clair, le fond habituel du site reste affiché) ; nuit plus noire */
-:root[data-wp-user="anim-soir"][data-theme="dark"] { --color-page: #050505; }
+/* « Lumières du stade » : fond de page aux teintes de la vidéo (pendant son chargement) */
+:root[data-wp-user="anim-lumieres"]:not([data-theme="dark"]) { --color-page: #e9e9ec; }
+:root[data-wp-user="anim-lumieres"][data-theme="dark"] { --color-page: #050507; }
 /* Aperçu d'un thème dans la boutique : le thème animé du joueur s'efface le temps de l'essai */
 :root[data-wp-preview] .anim-wp-user { display: none; }
 /* Barre d'aperçu : au-dessus du menu du bas sur téléphone */
@@ -467,22 +430,18 @@ body::before {
 .wp-swatch > span { background-repeat: repeat; background-position: top left; }
 .wp-swatch > span:first-child { background-color: #ffffff; }
 .wp-swatch > span:last-child { background-color: #0a0a0a; }
-.wp-swatch-tactique > span:last-child { background-color: #18231c; }
-.wp-swatch-kop > span { background-repeat: no-repeat; background-size: 190% auto, 0 0; background-position: left bottom, right top; }
-.wp-swatch-kop > span:first-child { background-image: url("/backgrounds/kop-clair-bas.svg"), url("/backgrounds/kop-clair-haut.svg"); }
-.wp-swatch-kop > span:last-child { background-image: url("/backgrounds/kop-sombre-bas.svg"), url("/backgrounds/kop-sombre-haut.svg"); }
 .wp-swatch-terrain > span { background-repeat: no-repeat; background-size: auto 115%; background-position: 40% 45%; }
 .wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/terrain-clair.svg"); }
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
-.wp-swatch-tactique > span:first-child { background-image: var(--wp-tactique-light); }
-.wp-swatch-envoi > span, .wp-swatch-trame > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
-.wp-swatch-envoi > span:first-child { background-image: url("/backgrounds/envoi-clair-mini.jpg"); }
-.wp-swatch-envoi > span:last-child { background-image: url("/backgrounds/envoi-sombre-mini.jpg"); }
+.wp-swatch-trame > span, .wp-swatch-onde > span, .wp-swatch-third > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
 .wp-swatch-trame > span { background-position: left bottom; }
 .wp-swatch-trame > span:first-child { background-image: url("/backgrounds/trame-clair-mini.jpg"); }
 .wp-swatch-trame > span:last-child { background-image: url("/backgrounds/trame-sombre-mini.jpg"); }
+.wp-swatch-onde > span:first-child { background-image: url("/backgrounds/onde-clair-mini.jpg"); }
+.wp-swatch-onde > span:last-child { background-image: url("/backgrounds/onde-sombre-mini.jpg"); }
+.wp-swatch-third > span:first-child { background-image: url("/backgrounds/third-clair-mini.jpg"); }
+.wp-swatch-third > span:last-child { background-image: url("/backgrounds/third-sombre-mini.jpg"); }
 
-.wp-swatch-tactique > span:last-child { background-image: var(--wp-tactique-dark); }
 
 /* Thème clair : en-têtes des matchs (fermés) grisés ; au survol, teinte légère de la couleur de la compétition */
 :root:not([data-theme="dark"]) .match-head { background-color: #f3f3f3; }
@@ -869,8 +828,6 @@ body::before {
 .warn-box a { color: inherit; }
 :root[data-theme="dark"] .warn-box { border-color: #f59e0b; background-color: #3a2a06; color: #fde68a; }
 
-/* Aperçus des fonds d'écran : gros plan sur le motif (croix, flèche et rond du tableau tactique) */
-.wp-swatch-tactique > span { background-size: 480px auto, auto; background-position: -10px -14px, 0 0; }
 
 /* Écran de chargement partenaire avant l'accès au site */
 @keyframes splashFill { from { width: 0; } to { width: 100%; } }
@@ -1032,3 +989,16 @@ html[data-vv-kb] .glass-bar.fixed:not(.bottom-nav) { transform: translate3d(0, v
 .qr-scan-line { animation: qr-scan 2s ease-in-out infinite alternate; }
 @keyframes qr-scan { from { top: 10%; } to { top: 90%; } }
 @media (prefers-reduced-motion: reduce) { .qr-scan-line { animation: none; top: 50%; } }
+
+/* Thème vidéo sur téléphone en hauteur : la scène entière en haut de l'écran (toit et projecteurs visibles),
+   fondue vers la couleur de la page en bas, au lieu d'un gros plan sur le centre vide */
+@media (orientation: portrait) {
+  .vw-video {
+    object-fit: contain;
+    object-position: center top;
+    height: auto !important;
+    margin-top: calc(env(safe-area-inset-top) + 3rem); /* sous la barre des menus */
+    -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent);
+    mask-image: linear-gradient(to bottom, #000 70%, transparent);
+  }
+}

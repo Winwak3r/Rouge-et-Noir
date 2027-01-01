@@ -72,16 +72,35 @@ export const SHOP: ShopItem[] = [
   },
 
   {
-    id: "fond-kop",
+    id: "fond-onde",
     kind: "cosmetic",
-    name: "Thème « Le Kop »",
-    description: "Une trame de points rouges qui gronde depuis les coins de l’écran, comme une tribune en fusion. Blanc en thème clair, noir en thème sombre.",
+    name: "Thème « Onde rouge »",
+    description: "Une trame de points rouges qui ondule depuis deux coins de l’écran, centre dégagé. Blanc en thème clair, noir en thème sombre.",
     cost: 50,
     emoji: "🔴",
     available: true,
-    wallpaper: "kop",
+    wallpaper: "onde",
   },
-
+  {
+    id: "fond-third",
+    kind: "cosmetic",
+    name: "Thème « Maillot third »",
+    description: "Aux couleurs du maillot third : trame de points dans deux coins et hermine bretonne. Rose et noir en thème clair, nuit prune et rose en thème sombre.",
+    cost: 50,
+    emoji: "🩷",
+    available: true,
+    wallpaper: "third",
+  },
+  {
+    id: "fond-anim-lumieres",
+    kind: "cosmetic",
+    name: "Thème « Lumières du stade »",
+    description: "Animé. Le toit du stade en arc, ses projecteurs qui s’allument dans la brume et ses panneaux rouges, avec une trame rouge dans les coins. Ciel blanc en clair, nuit noire en sombre.",
+    cost: 75,
+    emoji: "🏟️",
+    available: true,
+    wallpaper: "anim-lumieres",
+  },
   {
     id: "fond-terrain",
     kind: "cosmetic",
@@ -133,26 +152,6 @@ export const SHOP: ShopItem[] = [
     wallpaper: "anim-fumis",
   },
   {
-    id: "fond-tactique",
-    kind: "cosmetic",
-    name: "Thème « Tableau tactique »",
-    description: "Croix, ronds et flèches du tableau du coach : en vert sur fond clair, à la craie sur fond vert très foncé en thème sombre.",
-    cost: 50,
-    emoji: "📋",
-    available: true,
-    wallpaper: "tactique",
-  },
-  {
-    id: "fond-envoi",
-    kind: "cosmetic",
-    name: "Thème « Coup d’envoi »",
-    description: "Le rond central vu au ras de la pelouse : sous les projecteurs en thème sombre, en plein soleil en thème clair, encadré de bandes et de points rouges.",
-    cost: 50,
-    emoji: "⚽",
-    available: true,
-    wallpaper: "envoi",
-  },
-  {
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « Rouge & Noir »",
@@ -161,16 +160,6 @@ export const SHOP: ShopItem[] = [
     emoji: "🔴",
     available: true,
     wallpaper: "trame",
-  },
-  {
-    id: "fond-anim-fete",
-    kind: "cosmetic",
-    name: "Thème « Fête Rouge & Noir »",
-    description: "Animé. Pluie de confettis rouges et noirs entre bandes obliques et trames de points ; en thème sombre, fumigènes rouge et gris et projecteur allumé.",
-    cost: 75,
-    emoji: "🎊",
-    available: true,
-    wallpaper: "anim-fete",
   },
   {
     id: "fond-anim-projecteurs",
@@ -182,19 +171,6 @@ export const SHOP: ShopItem[] = [
     available: true,
     wallpaper: "anim-projecteurs",
   },
-  {
-    id: "fond-anim-soir",
-    kind: "cosmetic",
-    name: "Thème « Soir de match »",
-    description: "Animé, thème sombre uniquement. Projecteurs du stade, faisceaux qui balayent la pelouse et drapeaux bretons au vent autour de la bannière du club.",
-    cost: 75,
-    emoji: "🏟️",
-    available: true,
-    wallpaper: "anim-soir",
-  },
-
-
-
 ];
 
 // Ordre d'affichage de la boutique

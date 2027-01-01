@@ -4,7 +4,8 @@ import { useActionState } from "react";
 import { setMyWallpaperAction } from "@/app/actions/triskells";
 import type { AdminState } from "@/app/actions/admin";
 import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
-import { isAnimatedWallpaper, isDarkOnly } from "@/lib/animated-wallpapers";
+import { isAnimatedWallpaper, isDarkOnly, isVideoWallpaper } from "@/lib/animated-wallpapers";
+import { VideoSwatch } from "@/components/VideoWallpaper";
 
 /** Choix du thème : celui du site, ou un thème acheté dans la boutique. */
 export function WallpaperPicker({ current, owned, logo }: { current: string | null; owned: { key: string; name: string }[]; logo?: string | null }) {
@@ -22,7 +23,9 @@ export function WallpaperPicker({ current, owned, logo }: { current: string | nu
             onChange={(e) => e.currentTarget.form?.requestSubmit()}
           />
           {o.key &&
-            (isAnimatedWallpaper(o.key) ? (
+            (isVideoWallpaper(o.key) ? (
+              <VideoSwatch kind={o.key} className="h-10 w-20 shrink-0 !rounded-md" />
+            ) : isAnimatedWallpaper(o.key) ? (
               <AnimatedSwatch kind={o.key} logo={logo} className="h-10 w-20 shrink-0 !rounded-md" />
             ) : (
               <span aria-hidden className={`wp-swatch wp-swatch-${o.key} !h-10 w-20 shrink-0 !rounded-md`}>

@@ -23,7 +23,6 @@ import { ReferralSection } from "@/components/triskells/ReferralSection";
 import { tk } from "@/lib/triskell-rules";
 import { SHOP_WALLPAPERS } from "@/lib/triskell-shop";
 import { WallpaperPicker } from "@/components/triskells/WallpaperPicker";
-import { clubCrest } from "@/lib/club-crest";
 import { myTriskells } from "@/lib/triskells";
 
 export const metadata: Metadata = { title: "Mon compte" };
@@ -170,7 +169,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
             title: "Thème",
             content: (
               <div className="space-y-3">
-                <WallpaperPicker current={contact?.wallpaper ?? null} owned={ownedWp.map((w) => ({ key: w.key, name: w.name }))} logo={ownedWp.some((w) => w.key === "anim-soir") ? await clubCrest() : null} />
+                <WallpaperPicker current={contact?.wallpaper ?? null} owned={ownedWp.map((w) => ({ key: w.key, name: w.name }))} logo={null} />
                 <p className="text-xs text-neutral-500">
                   D’autres thèmes t’attendent dans{" "}
                   <Link href="/triskells?onglet=boutique" className="font-semibold text-rouge underline-offset-2 hover:underline">

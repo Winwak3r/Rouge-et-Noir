@@ -2,8 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import type { AnimKey } from "@/lib/animated-wallpapers";
-import { soirDeMatch } from "./soir-de-match";
-import { fete } from "./fete";
 import { projecteurs } from "./projecteurs";
 import { drawHat, skyStars } from "./noel";
 
@@ -588,25 +586,18 @@ function fumis(): Scene {
   };
 }
 
-/** « Soir de match » : la scène a besoin du haut libre (sous l'en-tête) et de la densité de pixels */
-function soir(logo?: string | null): Scene {
-  const s = soirDeMatch(logo ?? undefined);
-  return { reset: s.reset, step: (c: Ctx) => s.step({ ...c, top: c.top ?? 0, dpr: c.dpr ?? 1 }) };
-}
-
 const SCENES: Record<AnimKey, () => Scene> = {
   "anim-neige": neige,
   "anim-crachin": crachin,
   "anim-confettis": confettis,
   "anim-fumis": fumis,
-  "anim-soir": () => soir(),
-  "anim-fete": fete,
   "anim-projecteurs": projecteurs,
 };
 
 /** Scène d'un thème animé ; « Soir de match » reçoit l'écusson du club pour la bannière centrale. */
 function makeScene(kind: AnimKey, logo?: string | null): Scene {
-  return kind === "anim-soir" ? soir(logo) : SCENES[kind]();
+  void logo;
+  return SCENES[kind]();
 }
 
 
@@ -652,7 +643,7 @@ export function AnimatedWallpaper({ kind, logo, className = "" }: { kind: AnimKe
       return out;
     };
     const resize = () => {
-      dpr = Math.min(kind === "anim-soir" ? 1.5 : 2, window.devicePixelRatio || 1);
+      dpr = Math.min(2, window.devicePixelRatio || 1);
       w = window.innerWidth;
       h = window.innerHeight;
       canvas.width = Math.round(w * dpr);
@@ -767,13 +758,6 @@ function MiniScene({ kind, dark, logo }: { kind: AnimKey; dark: boolean; logo?: 
 }
 
 export function AnimatedSwatch({ kind, className = "", logo }: { kind: AnimKey; className?: string; logo?: string | null }) {
-  // « Soir de match » n'existe qu'en thème sombre : un seul grand aperçu
-  if (kind === "anim-soir")
-    return (
-      <span aria-hidden className={`block overflow-hidden rounded-xl border border-neutral-200 ${className}`}>
-        <MiniScene kind={kind} dark logo={logo} />
-      </span>
-    );
   return (
     <span aria-hidden className={`grid grid-cols-2 overflow-hidden rounded-xl border border-neutral-200 ${className}`}>
       <MiniScene kind={kind} dark={false} />

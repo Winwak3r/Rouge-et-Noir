@@ -3,7 +3,8 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
-import { isAnimatedWallpaper, isDarkOnly } from "@/lib/animated-wallpapers";
+import { isAnimatedWallpaper, isDarkOnly, isVideoWallpaper } from "@/lib/animated-wallpapers";
+import { VideoWallpaper } from "@/components/VideoWallpaper";
 import { BuyForm } from "./BuyForm";
 
 export type ThemeTrial = {
@@ -66,6 +67,7 @@ export function ThemePreviewHost({ children }: { children: ReactNode }) {
         createPortal(
           <>
             {isAnimatedWallpaper(trial.wallpaper) && <AnimatedWallpaper kind={trial.wallpaper} logo={trial.logo} />}
+            {isVideoWallpaper(trial.wallpaper) && <VideoWallpaper kind={trial.wallpaper} />}
             <div
               role="dialog"
               aria-label={`Aperçu du thème ${trial.name}`}
