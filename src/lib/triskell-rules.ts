@@ -53,6 +53,8 @@ export interface TkPurchase {
   cost: number;
   status: "PENDING" | "DONE" | "CANCELLED";
   createdAt: Date;
+  /** Envoi ou annulation par l'équipe (date du remboursement d'une commande annulée) */
+  handledAt?: Date | null;
 }
 
 export interface TkInput {
@@ -76,7 +78,7 @@ export interface TkEntry {
   title: string;
   detail?: string;
   seasonLabel: string | null;
-  kind: "match" | "streak" | "season" | "referral" | "visit" | "grant" | "purchase";
+  kind: "match" | "streak" | "season" | "referral" | "visit" | "grant" | "purchase" | "refund";
   capped?: boolean;
   pending?: boolean; // cadeau en attente d'envoi
   balance: number; // solde après l'opération
@@ -247,16 +249,28 @@ export function buildLedger(input: TkInput): TkLedger {
   }
 
   for (const p of input.purchases) {
-    if (p.status === "CANCELLED") continue;
+    // La commande reste dans l'historique ; annulée, elle est suivie de son remboursement
+    const cancelled = p.status === "CANCELLED";
     raw.push({
       at: p.createdAt,
       amount: -p.cost,
       title: `Boutique : ${p.label}`,
-      detail: p.status === "PENDING" ? "Cadeau en cours de préparation" : undefined,
+      detail: p.status === "PENDING" ? "Cadeau en cours de préparation" : cancelled ? "Commande annulée" : undefined,
       seasonLabel: seasonOf(p.createdAt),
       kind: "purchase",
       pending: p.status === "PENDING",
     });
+    if (cancelled) {
+      const at = p.handledAt && p.handledAt >= p.createdAt ? p.handledAt : p.createdAt;
+      raw.push({
+        at,
+        amount: p.cost,
+        title: `Remboursement : ${p.label}`,
+        detail: "Commande annulée par l’équipe Rouge & Noir",
+        seasonLabel: seasonOf(at),
+        kind: "refund",
+      });
+    }
   }
 
   // Ordre chronologique ; à la même date, les gains avant les dépenses
@@ -269,6 +283,13 @@ export function buildLedger(input: TkInput): TkLedger {
   for (const e of raw) {
     let amount = e.amount;
     let capped = false;
+    // Remboursement : rend la dépense (ni plafond, ni gain de la saison)
+    if (e.kind === "refund") {
+      balance += amount;
+      spent -= amount;
+      entries.push({ ...e, amount, balance });
+      continue;
+    }
     if (amount > 0 && e.kind !== "grant" && balance + amount > TK.cap) {
       amount = Math.max(0, TK.cap - balance);
       capped = true;

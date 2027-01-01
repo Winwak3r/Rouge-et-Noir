@@ -16,6 +16,7 @@ import { clubLogo } from "@/lib/club-logo";
 import { clubLogosMode } from "@/lib/club-logo-mode";
 import { LeagueWelcome } from "./LeagueWelcome";
 import { Tutorial } from "./Tutorial";
+import { DEFAULT_GENERAL_REWARDS, generalRewards, prizesOf } from "@/lib/general-rewards";
 import { NotifPrompt } from "./NotifPrompt";
 import { getActiveRules } from "@/lib/scoring/active-rules";
 import { cookies } from "next/headers";
@@ -123,6 +124,7 @@ export async function Header() {
             membershipCount === 0 ? undefined : !user.notifPromptAt ? "notif-prompt-closed" : welcomeLeague ? "league-welcome-closed" : undefined
           }
           points={(await getActiveRules()).points}
+          prizes={prizesOf(await generalRewards().catch(() => null) ?? DEFAULT_GENERAL_REWARDS)}
         />
       )}
       {promoted.length > 0 && (

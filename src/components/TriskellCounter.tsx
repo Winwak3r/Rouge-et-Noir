@@ -9,6 +9,7 @@ export function TriskellCounter({ balance, className = "" }: { balance: number; 
   return (
     <Link
       href="/triskells"
+      data-tour="triskells"
       aria-label={`Mes Triskells : ${formatTk(balance)}. Historique et boutique`}
       title="Mes Triskells : historique et boutique"
       className={`inline-flex items-center rounded-full border border-neutral-300 bg-surface py-0.5 pl-0.5 font-bold tabular-nums text-neutral-900 shadow-sm transition-colors hover:border-rouge hover:text-rouge focus-visible:outline-2 focus-visible:outline-noir ${

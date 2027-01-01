@@ -15,17 +15,21 @@ export interface LeagueScope {
   general: boolean;
   /** Compétitions jouées dans la ligue (null : toutes). */
   competitions: string[] | null;
+  /** Fin de la ligue : les matchs suivants ne comptent plus (null : fin de saison). */
+  until?: Date | null;
 }
 
 /**
  * Filtre Prisma des résultats comptant dans la vue : matchs joués après la création de la ligue,
  * dans les compétitions qu'elle a choisies (aucun filtre pour « Général R&N »).
  */
-export function scopeResultFilter(scope: { since: Date | null; competitions: string[] | null } | null | undefined) {
-  if (!scope || (!scope.since && !scope.competitions)) return {};
+export function scopeResultFilter(scope: { since: Date | null; competitions: string[] | null; until?: Date | null } | null | undefined) {
+  if (!scope || (!scope.since && !scope.competitions && !scope.until)) return {};
   return {
     match: {
-      ...(scope.since ? { kickoffAt: { gte: scope.since } } : {}),
+      ...(scope.since || scope.until
+        ? { kickoffAt: { ...(scope.since ? { gte: scope.since } : {}), ...(scope.until ? { lte: scope.until } : {}) } }
+        : {}),
       ...(scope.competitions ? { competition: { in: scope.competitions as ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[] } } : {}),
     },
   };
@@ -92,6 +96,7 @@ export async function activeLeagueScope(user: { id: string; activeLeagueId: stri
     since: league.createdAt,
     general: false,
     competitions: league.competitions,
+    until: league.endsAt,
   };
 }
 
@@ -191,6 +196,7 @@ export async function createLeague(
     description?: string | null;
     competitions?: ("LIGUE_1" | "EUROPA_LEAGUE" | "COUPE_DE_FRANCE")[];
     rewards?: LeagueRewards | null;
+    endsAt?: Date | null;
   } = {},
 ) {
   if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId } }))) {
@@ -204,6 +210,7 @@ export async function createLeague(
           description: extra.description ?? null,
           ...(extra.competitions ? { competitions: extra.competitions } : {}),
           ...(extra.rewards ? { rewards: { ranks: extra.rewards.ranks, last: extra.rewards.last } } : {}),
+          endsAt: extra.endsAt ?? null,
           inviteCode: generateInviteCode(),
           createdById: userId,
           members: { create: { userId, role: "ADMIN" } },

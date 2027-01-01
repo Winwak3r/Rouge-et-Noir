@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { getCurrentUser } from "@/lib/auth/session";
+import { formatDate } from "@/lib/dates";
 import { activeLeagueScope, generalPlayers, readRewards, rewardImageVersions } from "@/lib/leagues";
 import { getLeagueLogos } from "@/lib/league-logos";
 import { withBonuses } from "@/lib/scoring/bonus";
@@ -43,11 +44,13 @@ export async function loadBoard(vue?: string) {
     where: { leagueId: { in: memberships.map((m) => m.leagueId) }, points: { not: null } },
     select: { leagueId: true, userId: true, matchId: true, points: true },
   });
-  const viewData = (ids: Set<string>, since: Date | null, competitions: Code[], leagueId?: string) => ({
+  const viewData = (ids: Set<string>, since: Date | null, competitions: Code[], leagueId?: string, until?: Date | null) => ({
     competitions,
     players: users.filter((u) => ids.has(u.id)).map((u) => ({ userId: u.id, pseudo: u.pseudo, avatarAt: avatarOf.get(u.id) ?? null })),
     results: withBonuses(
-      results.filter((r) => ids.has(r.userId) && (!since || r.match.kickoffAt >= since) && competitions.includes(r.match.competition)),
+      results.filter(
+        (r) => ids.has(r.userId) && (!since || r.match.kickoffAt >= since) && (!until || r.match.kickoffAt <= until) && competitions.includes(r.match.competition),
+      ),
       leagueId ? bonusRows.filter((b) => b.leagueId === leagueId) : [], // le Général R&N reste sans bonus
     )
       .map((r) => ({ userId: r.userId, matchId: r.matchId, category: r.category, totalPoints: r.totalPoints, correctScorer: r.correctScorer, competition: r.match.competition })),
@@ -79,8 +82,10 @@ export async function loadBoard(vue?: string) {
       key: m.leagueId,
       name: m.league.name,
       imageAt: m.league.imageUpdatedAt?.getTime() ?? null,
-      note: "Classement de la ligue depuis sa création : tous ses joueurs sont partis de 0 point.",
-      ...viewData(new Set(m.league.members.map((x) => x.userId)), m.league.createdAt, m.league.competitions, m.leagueId),
+      note: m.league.endsAt
+        ? `Classement de la ligue depuis sa création jusqu’au ${formatDate(m.league.endsAt)} : tous ses joueurs sont partis de 0 point.`
+        : "Classement de la ligue depuis sa création : tous ses joueurs sont partis de 0 point.",
+      ...viewData(new Set(m.league.members.map((x) => x.userId)), m.league.createdAt, m.league.competitions, m.leagueId, m.league.endsAt),
     })),
   ];
   const initial = vue === "general" || !scope ? "general" : scope.leagueId;

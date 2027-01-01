@@ -92,7 +92,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       <section aria-label="Les classements" className="space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les classements</h2>
         {leagueRows.length > 0 ? (
-          <ProfileLeagues rows={leagueRows} />
+          <ProfileLeagues rows={leagueRows} self />
         ) : (
           <p className="card text-sm text-neutral-600">Tu ne fais partie d’aucune ligue pour l’instant.</p>
         )}

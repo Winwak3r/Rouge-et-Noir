@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
  * identité · ligues (position et évolution) · statistiques · Trésors du Terroir restants par ligue.
  */
 export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
-  await requireUser();
+  const viewer = await requireUser();
   const { id } = await params;
   const u = await prisma.user.findUnique({
     where: { id },
@@ -35,7 +35,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
   const stats = await playerStats(u.id);
 
   // Ligues : Général R&N d'abord, puis les ligues du joueur dans l'ordre où il les a rejointes
-  const leagueRows: ProfileLeagueRow[] = await playerLeagueRows(u.id);
+  const leagueRows: ProfileLeagueRow[] = await playerLeagueRows(u.id, viewer.id);
 
 
   return (
@@ -59,7 +59,7 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
       <section aria-label="Les classements" className="space-y-3">
         <h2 className="font-display text-xl font-bold uppercase tracking-wide text-rouge">Les classements</h2>
         {leagueRows.length > 0 ? (
-          <ProfileLeagues rows={leagueRows} />
+          <ProfileLeagues rows={leagueRows} self={viewer.id === u.id} />
         ) : (
           <p className="card text-sm text-neutral-600">{u.pseudo} ne fait partie d’aucune ligue pour l’instant.</p>
         )}

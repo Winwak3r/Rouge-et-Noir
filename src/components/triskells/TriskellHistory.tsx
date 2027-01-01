@@ -17,7 +17,7 @@ export function TriskellHistory({ entries, empty }: { entries: TkEntry[]; empty?
   return (
     <div className="space-y-5">
       {groups.map((g) => {
-        const won = g.rows.reduce((n, e) => n + (e.amount > 0 ? e.amount : 0), 0);
+        const won = g.rows.reduce((n, e) => n + (e.amount > 0 && e.kind !== "refund" ? e.amount : 0), 0);
         return (
           <section key={g.season} aria-label={`Saison ${g.season}`} className="space-y-2">
             <div className="flex items-baseline justify-between gap-3">
@@ -31,9 +31,15 @@ export function TriskellHistory({ entries, empty }: { entries: TkEntry[]; empty?
                 <li key={i} className="grid grid-cols-[3.75rem_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 text-sm">
                   <span className="text-xs tabular-nums text-neutral-500">{formatShortNumeric(e.at)}</span>
                   <span className="min-w-0">
-                    <span className={`block truncate ${e.kind === "match" ? "" : "font-semibold"}`}>{e.title}</span>
+                    <span className={`block ${e.kind === "purchase" || e.kind === "refund" ? "line-clamp-2" : "truncate"} ${e.kind === "match" ? "" : "font-semibold"}`}>
+                      {e.title}
+                    </span>
                     {(e.detail || e.capped) && (
                       <span className="block truncate text-xs text-neutral-500">
+                        {e.kind === "refund" && (
+                          <span className="mr-1.5 rounded-full bg-green-100 px-1.5 text-[10px] font-bold uppercase text-green-800">Remboursé</span>
+                        )}
+                        {e.pending && <span className="mr-1.5 rounded-full bg-amber-100 px-1.5 text-[10px] font-bold uppercase text-amber-800">En cours</span>}
                         {e.detail}
                         {e.capped && " · plafond de 5 000 atteint"}
                       </span>

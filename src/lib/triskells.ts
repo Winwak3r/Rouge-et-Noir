@@ -85,7 +85,7 @@ async function referralThirds(db: Db, filleulIds: string[]) {
   return out;
 }
 
-const purchaseSelect = { id: true, userId: true, label: true, cost: true, status: true, createdAt: true } as const;
+const purchaseSelect = { id: true, userId: true, label: true, cost: true, status: true, createdAt: true, handledAt: true } as const;
 
 /** Relevé complet d'un joueur. `db` : à passer dans une transaction (achat). */
 export async function triskellLedger(userId: string, db: Db = prisma): Promise<TkLedger> {

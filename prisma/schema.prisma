@@ -132,6 +132,9 @@ model League {
   rewards        Json?
   // Les joueurs (non administrateurs) peuvent-ils inviter ? Forcé à « non » dès qu'il y a 2 administrateurs ou plus.
   membersCanInvite Boolean @default(true)
+  // Fin de la ligue : vide = jusqu'à la fin de la saison ; sinon fin du jour choisi (heure de Paris).
+  // Seuls les matchs dont le coup d'envoi précède cette date comptent dans son classement.
+  endsAt DateTime?
 
   createdBy User?          @relation("LeagueCreator", fields: [createdById], references: [id], onDelete: SetNull)
   members   LeagueMember[]

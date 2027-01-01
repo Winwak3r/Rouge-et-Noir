@@ -19,6 +19,7 @@ import {
 } from "@/lib/league-rules";
 import { createLeague, isLeagueAdmin, joinLeague, lockedCompetitions, parseRewards, rewardsLocked } from "@/lib/leagues";
 import { Prisma } from "@prisma/client";
+import { countMatchesUntil, endOfParisDay } from "@/lib/league-duration";
 
 export interface LeagueState {
   error?: string;
@@ -44,7 +45,18 @@ export async function createLeagueAction(_: LeagueState, form: FormData): Promis
   if (!canJoinAnother(await prisma.leagueMember.count({ where: { userId: user.id } }))) {
     return { error: `Tu participes déjà à ${MAX_LEAGUES} ligues (le maximum) : quittes-en une pour en créer une nouvelle.` };
   }
+  // Durée : fin de saison (par défaut) ou une partie de la saison jusqu'au jour choisi
+  let endsAt: Date | null = null;
+  if (str(form, "duration") === "partial") {
+    endsAt = endOfParisDay(str(form, "endsOn"));
+    if (!endsAt) return { error: "Choisis dans le calendrier le jour de fin de ta ligue." };
+    if (endsAt.getTime() <= Date.now()) return { error: "Le jour de fin doit être aujourd’hui ou plus tard." };
+    if ((await countMatchesUntil(endsAt, c.competitions)) === 0) {
+      return { error: "Aucun match n’est prévu d’ici là : choisis un jour de fin après au moins un match." };
+    }
+  }
   const league = await createLeague(user.id, v.name, {
+    endsAt,
     description: d.description,
     competitions: c.competitions,
     rewards: parseRewards((k) => str(form, k)),
@@ -287,4 +299,13 @@ export async function setMembersCanInviteAction(_: LeagueState, form: FormData):
   await prisma.league.update({ where: { id: ctx.leagueId }, data: { membersCanInvite: allow } });
   refresh();
   return { success: allow ? "Tous les joueurs de la ligue peuvent inviter." : "Seuls les administrateurs peuvent inviter." };
+}
+
+/** Prolonger une ligue jusqu'à la fin de la saison (administrateurs de la ligue). */
+export async function extendLeagueAction(form: FormData): Promise<void> {
+  const user = await requireUser();
+  const leagueId = str(form, "leagueId");
+  if (!(await isLeagueAdmin(user.id, leagueId))) return;
+  await prisma.league.update({ where: { id: leagueId }, data: { endsAt: null } });
+  refresh();
 }

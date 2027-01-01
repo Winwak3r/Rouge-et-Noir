@@ -68,6 +68,24 @@ describe("Triskells", () => {
     expect(l.spent).toBe(15);
   });
 
+  it("commande annulée : la commande et son remboursement figurent dans l'historique", () => {
+    const l = buildLedger({
+      createdAt: new Date("2026-08-01"),
+      referredById: null,
+      results: [],
+      seasons: [],
+      referrals: [],
+      purchases: [{ id: "c", label: "Écharpe", cost: 300, status: "CANCELLED", createdAt: new Date("2026-09-02"), handledAt: new Date("2026-09-05") }],
+    });
+    const order = l.entries.find((e) => e.kind === "purchase");
+    const refund = l.entries.find((e) => e.kind === "refund");
+    expect(order?.amount).toBe(-300);
+    expect(refund?.amount).toBe(300);
+    expect(refund?.at).toEqual(new Date("2026-09-05"));
+    expect(l.spent).toBe(0);
+    expect(l.balance).toBe(0); // dépense rendue : solde inchangé
+  });
+
   it("bonus de visite : 1 par jour, 3 au plus par semaine", () => {
     // Semaine du lundi 21/12 : 4 visites → 3 Tk ; lundi 28/12 : 1 visite (en double) → 1 Tk
     const l = buildLedger({ ...base, results: [], visits: ["2026-12-21", "2026-12-22", "2026-12-23", "2026-12-27", "2026-12-28", "2026-12-28"] });

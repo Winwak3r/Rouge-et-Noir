@@ -8,6 +8,7 @@ import { MAX_LEAGUES, canJoinAnother } from "@/lib/league-rules";
 import { myLeagues } from "@/lib/leagues";
 import { LeagueUnsubscribeList, type UnsubscribeRow } from "@/components/LeagueUnsubscribeList";
 import { unsubscribeRows } from "@/lib/league-unsubscribe";
+import { upcomingSeasonMatches } from "@/lib/league-duration";
 
 export const metadata: Metadata = { title: "Créer / Rejoindre une ligue" };
 
@@ -16,7 +17,7 @@ const H = "font-display text-lg font-bold uppercase tracking-wide text-rouge";
 /** Créer une ligue, ou en rejoindre une avec son code (3 ligues au maximum). */
 export default async function NewLeaguePage() {
   const user = await requireUser();
-  const [leagues, logos] = await Promise.all([myLeagues(user.id), getLeagueLogos()]);
+  const [leagues, logos, matches] = await Promise.all([myLeagues(user.id), getLeagueLogos(), upcomingSeasonMatches().catch(() => [])]);
   const canAdd = canJoinAnother(leagues.length);
 
   // 3 ligues atteintes : la liste des ligues, avec le classement du joueur, pour se désinscrire de l'une d'elles
@@ -71,7 +72,7 @@ export default async function NewLeaguePage() {
               <>
                 <h2 className={H}>{t.inline("title")}</h2>
                 {t.rich("body", "text-sm text-neutral-600")}
-                <CreateLeagueForm logos={logos} withRewards />
+                <CreateLeagueForm logos={logos} withRewards matches={matches} />
               </>
             )}
           </EditableTile>

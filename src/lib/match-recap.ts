@@ -76,6 +76,8 @@ export async function loadRecap(userId: string, matchId?: string): Promise<Recap
       id: { in: board.views.filter((v) => v.key !== "general").map((v) => v.key) },
       competitions: { has: match.competition },
       createdAt: { lte: match.kickoffAt },
+      // ligue terminée avant ce match : il ne compte plus
+      OR: [{ endsAt: null }, { endsAt: { gte: match.kickoffAt } }],
     },
     select: { id: true },
   });

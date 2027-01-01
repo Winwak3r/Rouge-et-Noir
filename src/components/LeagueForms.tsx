@@ -7,6 +7,7 @@ import { createLeagueAction, deleteLeagueAction, joinLeagueAction, leaveLeagueAc
 import { toSquareJpeg } from "./AvatarEditor";
 import { CompetitionsField, DescriptionField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
+import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
 
 /** Envoie l'image d'une ligue (recadrée au carré, 256 px). */
 export async function uploadLeagueImage(leagueId: string, file: File): Promise<void> {
@@ -49,11 +50,14 @@ export function CreateLeagueForm({
   onDone,
   logos,
   withRewards = false,
+  matches,
 }: {
   onDone?: () => void;
   logos?: Partial<Record<CompetitionCode, string>>;
   /** Page « Créer / Rejoindre » : cases « Les récompenses de la ligue » (pas dans la fenêtre de première connexion) */
   withRewards?: boolean;
+  /** Matchs à venir de la saison : « Durée de la ligue » (fin de saison ou date de fin), page « Créer / Rejoindre » */
+  matches?: DurationMatch[];
 }) {
   const router = useRouter();
   const [state, setState] = useState<LeagueState>({});
@@ -109,6 +113,7 @@ export function CreateLeagueForm({
         </label>
         <span className="text-xs text-neutral-500">facultatif</span>
       </div>
+      {matches && <LeagueDurationField matches={matches} />}
       {withRewards && <RewardsField />}
       <button disabled={pending} className="btn-primary">
         {pending ? "Création…" : "Créer la ligue"}

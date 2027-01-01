@@ -21,6 +21,9 @@ import { RewardsList } from "@/components/RewardsList";
 import { generalRewards, prizesOf } from "@/lib/general-rewards";
 import { PresentedBy } from "@/components/Ads";
 import { BONUS_INFO, BONUS_KINDS } from "@/lib/scoring/bonus";
+import { LeagueEndNotice } from "@/components/LeagueEndNotice";
+import { leagueEndNotices } from "@/lib/league-duration";
+import { formatDate } from "@/lib/dates";
 
 export const metadata: Metadata = { title: "Mes Ligues" };
 
@@ -30,10 +33,11 @@ const H = "font-display text-lg font-bold uppercase tracking-wide text-rouge";
 export default async function MyLeaguesPage({ searchParams }: { searchParams: Promise<{ rejoint?: string; invitation?: string; vue?: string }> }) {
   const user = await requireUser();
   const q = await searchParams;
-  const [leagues, board, season] = await Promise.all([
+  const [leagues, board, season, endNotices] = await Promise.all([
     myLeagues(user.id),
     loadBoard(q.vue),
     prisma.season.findFirst({ where: { isCurrent: true }, select: { id: true } }),
+    leagueEndNotices(user.id).catch(() => []),
   ]);
   const active = leagues.filter((m) => m.isActive);
   const canAdd = canJoinAnother(leagues.length);
@@ -78,6 +82,14 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
             </div>
           </div>
           {l.description && <p className="text-sm text-neutral-700">{l.description}</p>}
+          <p className="text-xs text-neutral-600">
+            <span className="font-bold uppercase tracking-wide text-neutral-500">Durée</span>{" "}
+            {l.endsAt
+              ? l.endsAt.getTime() < Date.now()
+                ? `terminée le ${formatDate(l.endsAt)}`
+                : `jusqu’au ${formatDate(l.endsAt)}`
+              : "jusqu’à la fin de la saison"}
+          </p>
           <div className="flex flex-wrap items-center gap-2 text-xs text-neutral-600">
             <span className="font-bold uppercase tracking-wide text-neutral-500">Compétitions</span>
             {l.competitions.map((c) => (
@@ -189,6 +201,8 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       >
         Mes Ligues
       </PageTitle>
+      {/* Administrateurs : ligue qui se termine dans 2 matchs ou moins (bandeau fixe) */}
+      <LeagueEndNotice notices={endNotices} />
       {q.rejoint && <p className="rounded-lg bg-green-100 px-3 py-2 text-sm text-green-800">Bienvenue dans la ligue « {q.rejoint} » !</p>}
       {q.invitation === "invalide" && (
         <p className="rounded-lg bg-amber-100 px-3 py-2 text-sm text-amber-800">Ce lien d’invitation n’est plus valable. Demande une nouvelle invitation à la personne qui te l’a envoyée.</p>
