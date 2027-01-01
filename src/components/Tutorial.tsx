@@ -143,7 +143,7 @@ function PrizesVisual({ prizes }: { prizes: Prize[] }) {
                     <span className="text-2xl">{pic}</span>
                   )}
                 </span>
-                <span className="block truncate border-t border-[#e5e5e5] px-1 py-0.5 text-center text-[10px] font-bold text-[#171717]">
+                <span className="block truncate border-t border-[#e5e5e5] px-1 py-0.5 text-center text-[10px] font-bold text-[#404040]">
                   {prize?.partner || "Un partenaire"}
                 </span>
               </span>

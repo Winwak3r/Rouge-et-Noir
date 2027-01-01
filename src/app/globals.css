@@ -1005,3 +1005,25 @@ body::before {
 
 /* Pas de zoom au double toucher : les barres fixes restent calées sur l'écran */
 html { touch-action: manipulation; }
+
+/*
+ * Barres de menu calées sur la zone visible, même zoomée (voir ViewportPin) : l'en-tête et le bandeau de la page
+ * visiteur restent en haut de l'écran, le menu du bas en bas, à leur taille normale.
+ */
+html[data-vv] header.site-header,
+html[data-vv] .landing-bar,
+html[data-vv] .status-cap {
+  transform: translate3d(var(--vv-x, 0px), var(--vv-y, 0px), 0) scale(var(--vv-s, 1));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+html[data-vv] .bottom-nav {
+  transform: translate3d(var(--vv-x, 0px), var(--vv-b, 0px), 0) scale(var(--vv-s, 1));
+  transform-origin: 0 100%;
+  will-change: transform;
+}
+/* Clavier ouvert : le menu du bas s'efface (il ne flotte pas au-dessus du clavier) */
+html[data-vv-kb] .bottom-nav { visibility: hidden; }
+/* Barres secondaires qui apparaissent au défilement : masquées pendant un zoom, recalées avec le clavier */
+html[data-vv-zoom] .glass-bar.fixed:not(.bottom-nav) { visibility: hidden; }
+html[data-vv-kb] .glass-bar.fixed:not(.bottom-nav) { transform: translate3d(0, var(--vv-y, 0px), 0); }

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { setDefaultLeagueAction } from "@/app/actions/leagues";
 import { BonusIcon } from "@/components/BonusIcon";
 import { CompetitionBadge } from "@/components/CompetitionBadge";
 import { InviteBox } from "@/components/LeagueAdminForms";
@@ -66,9 +65,8 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
       // Récompenses visibles par tous les joueurs de la ligue dès qu'elles sont saisies (avec leurs photos)
       const base = readRewards(l.rewards);
       const rewards = base ? { ...base, images: photos.get(l.id) ?? {} } : null;
-      const isDefault = user.activeLeagueId === l.id;
       const members = `${l._count.members} joueur${l._count.members > 1 ? "s" : ""}`;
-      const meta = [l.description, members, isDefault ? "ligue par défaut" : ""].filter(Boolean).join(" · ");
+      const meta = [l.description, members].filter(Boolean).join(" · ");
       // Fenêtre « Infos et récompenses » (menu « ⋯ »)
       const about = (
         <div className="space-y-3">
@@ -78,7 +76,6 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
               <p className="truncate font-display text-2xl font-bold uppercase leading-tight tracking-wide">{l.name}</p>
               <p className="text-xs text-neutral-500">
                 {members} · {admin ? "Administrateur" : "Membre"}
-                {isDefault ? " · Ligue par défaut" : ""}
               </p>
             </div>
           </div>
@@ -153,19 +150,6 @@ export default async function MyLeaguesPage({ searchParams }: { searchParams: Pr
               name={l.name}
               about={about}
               quitHref={`/ligues/quitter?id=${l.id}`}
-              setDefault={
-                isDefault ? null : (
-                  <form action={setDefaultLeagueAction}>
-                    <input type="hidden" name="leagueId" value={l.id} />
-                    <button>
-                      <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
-                        <path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z" />
-                      </svg>
-                      Définir par défaut
-                    </button>
-                  </form>
-                )
-              }
             />
             </div>
           </div>

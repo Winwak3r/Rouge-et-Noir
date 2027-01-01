@@ -69,3 +69,5 @@ export function validateCompetitions(values: string[]): { ok: true; competitions
 
 /** Cookie (lisible par la page) qui déclenche la fenêtre « Bienvenue dans la ligue » après l'avoir rejointe. */
 export const WELCOME_COOKIE = "league_welcome";
+
+export { MIN_LEAGUE_MATCHES } from "@/lib/league-limits";

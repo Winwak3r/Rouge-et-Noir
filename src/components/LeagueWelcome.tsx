@@ -1,5 +1,6 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { dismissWelcomeAction } from "@/app/actions/leagues";
 import { COMPETITIONS, type CompetitionCode } from "@/lib/competitions";
@@ -12,11 +13,14 @@ export function LeagueWelcome(props: {
   logos: Partial<Record<CompetitionCode, string>>;
 }) {
   const [open, setOpen] = useState(true);
+  const router = useRouter();
   if (!open) return null;
+  // « C'est parti ! » : direction Mes Ligues, sur la ligue rejointe (elle est la ligue affichée de la session)
   const close = () => {
     setOpen(false);
     void dismissWelcomeAction();
     window.dispatchEvent(new Event("league-welcome-closed")); // le didacticiel peut commencer
+    router.push("/ligues");
   };
   const l = props.league;
   return (

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { ViewportPin } from "@/components/ViewportPin";
 import type { ReactNode } from "react";
 import { Barlow_Condensed, Inter } from "next/font/google";
 import { cookies } from "next/headers";
@@ -95,6 +96,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}
         <div aria-hidden className="status-cap" />
+        {/* En-tête et menu du bas calés sur l’écran visible, quel que soit le zoom (iPhone) */}
+        <ViewportPin />
         {/* Colonne pleine hauteur : le pied de page reste en bas même quand la page est courte */}
         <div id="app-scroll" className="flex flex-col sm:min-h-screen">
           <Header />

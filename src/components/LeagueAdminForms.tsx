@@ -500,7 +500,8 @@ export function AdminRewardsList({ leagueId, rewards }: { leagueId: string; rewa
           const at = rewards.images?.[slot];
           const src = at ? rewardImageSrc(leagueId, slot, at) : null;
           return (
-            <li key={slot} className="flex flex-wrap items-center gap-2 text-sm">
+            // Téléphone : place et récompense sur une ligne, la photo et ses boutons dessous (plus de chevauchement)
+            <li key={slot} className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-2 gap-y-1.5 border-b border-neutral-100 pb-2 text-sm last:border-0 sm:flex sm:border-0 sm:pb-0">
               <span
                 className={`grid h-7 min-w-[3.25rem] shrink-0 place-items-center rounded-md px-1.5 font-display text-sm font-bold uppercase leading-none ${
                   rank === 0 ? "bg-rouge text-white" : medal ? "text-white" : "bg-neutral-100 text-neutral-700"
@@ -509,9 +510,9 @@ export function AdminRewardsList({ leagueId, rewards }: { leagueId: string; rewa
               >
                 {rank === 0 ? "Dernier" : rank === 1 ? "1er" : `${rank}e`}
               </span>
-              <span className="min-w-0 flex-1">{text}</span>
+              <span className="min-w-0 flex-1 break-words">{text}</span>
               {/* Bout de ligne : photo de la récompense */}
-              <span className="ml-auto flex shrink-0 items-center gap-2">
+              <span className="col-start-2 flex shrink-0 flex-wrap items-center gap-2 sm:ml-auto">
                 {src && (
                   <button type="button" onClick={() => setView({ src, title: text })} className="overflow-hidden rounded-md ring-1 ring-neutral-200" title="Voir la photo">
                     {/* eslint-disable-next-line @next/next/no-img-element */}

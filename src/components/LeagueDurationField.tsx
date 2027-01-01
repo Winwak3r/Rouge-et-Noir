@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { MIN_LEAGUE_MATCHES } from "@/lib/league-limits";
 
 export interface DurationMatch {
   id: string;
@@ -174,10 +175,11 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
                   </strong>{" "}
                   joué{until.length > 1 ? "s" : ""}.
                 </p>
-                {lastOne ? (
-                  <p className="text-xs text-neutral-500">Dernier match de la ligue : {lastOne.label}. Des matchs de coupe peuvent s’ajouter.</p>
-                ) : (
-                  <p className="text-xs text-red-700">Aucun match d’ici là : choisis un jour plus lointain.</p>
+                {lastOne && <p className="text-xs text-neutral-500">Dernier match de la ligue : {lastOne.label}. Des matchs de coupe peuvent s’ajouter.</p>}
+                {until.length < MIN_LEAGUE_MATCHES && (
+                  <p role="alert" className="mt-1.5 rounded-md bg-rouge px-2 py-1 text-xs font-semibold text-white">
+                    Minimum {MIN_LEAGUE_MATCHES} matchs : choisis un jour de fin plus lointain.
+                  </p>
                 )}
               </>
             ) : (

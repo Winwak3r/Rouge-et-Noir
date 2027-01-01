@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import {
   GENERAL_KEY,
   MAX_LEAGUES,
+  MIN_LEAGUE_MATCHES,
   VIEW_COOKIE,
   WELCOME_COOKIE,
   canJoinAnother,
@@ -51,8 +52,8 @@ export async function createLeagueAction(_: LeagueState, form: FormData): Promis
     endsAt = endOfParisDay(str(form, "endsOn"));
     if (!endsAt) return { error: "Choisis dans le calendrier le jour de fin de ta ligue." };
     if (endsAt.getTime() <= Date.now()) return { error: "Le jour de fin doit être aujourd’hui ou plus tard." };
-    if ((await countMatchesUntil(endsAt, c.competitions)) === 0) {
-      return { error: "Aucun match n’est prévu d’ici là : choisis un jour de fin après au moins un match." };
+    if ((await countMatchesUntil(endsAt, c.competitions)) < MIN_LEAGUE_MATCHES) {
+      return { error: `Une ligue sur une partie de la saison doit compter au moins ${MIN_LEAGUE_MATCHES} matchs : choisis un jour de fin plus lointain.` };
     }
   }
   const league = await createLeague(user.id, v.name, {

@@ -11,6 +11,7 @@ import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
 import { LeagueRecap } from "./LeagueRecap";
 import { LeaveGuard } from "./LeaveGuard";
+import { MIN_LEAGUE_MATCHES } from "@/lib/league-limits";
 
 /** Envoie la photo d'une récompense (place « 1 » … « 10 » ou « last »), réduite dans le navigateur. */
 async function uploadRewardImage(leagueId: string, slot: string, file: File): Promise<void> {
@@ -93,8 +94,8 @@ export function CreateLeagueForm({
           ? "Choisis au moins une compétition."
           : fd.get("duration") === "partial" && !fd.get("endsOn")
             ? "Choisis dans le calendrier le jour de fin de ta ligue."
-            : fd.get("duration") === "partial" && Number(fd.get("endsMatches") ?? 0) === 0
-              ? "Aucun match n’est prévu d’ici là : choisis un jour de fin plus lointain."
+            : fd.get("duration") === "partial" && Number(fd.get("endsMatches") ?? 0) < MIN_LEAGUE_MATCHES
+              ? `Une ligue sur une partie de la saison doit compter au moins ${MIN_LEAGUE_MATCHES} matchs : choisis un jour de fin plus lointain.`
               : null;
     setState(error ? { error } : {});
     if (!error) setRecap(fd);
@@ -178,7 +179,7 @@ export function CreateLeagueForm({
             maxLength={40}
             aria-label="Nom de la ligue"
             placeholder="Nom de la ligue (40 caractères maximum)"
-            className="w-full border-b-2 border-dashed border-neutral-300 bg-transparent py-1 font-display text-2xl font-bold uppercase tracking-wide outline-none placeholder:text-base placeholder:font-sans placeholder:font-normal placeholder:normal-case placeholder:italic placeholder:tracking-normal placeholder:text-neutral-400 focus:border-rouge sm:text-3xl"
+            className="w-full border-b-2 border-dashed border-neutral-300 bg-transparent py-1 font-display text-2xl font-bold tracking-wide outline-none placeholder:text-base placeholder:font-sans placeholder:font-normal placeholder:italic placeholder:tracking-normal placeholder:text-neutral-400 focus:border-rouge sm:text-3xl"
           />
           <input
             name="description"

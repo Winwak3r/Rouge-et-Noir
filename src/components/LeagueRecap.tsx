@@ -84,7 +84,7 @@ export function LeagueRecap({
               </span>
             )}
             <div className="min-w-0">
-              <p className="break-words font-display text-3xl font-bold uppercase leading-none tracking-wide">{name}</p>
+              <p className="break-words font-display text-3xl font-bold leading-none tracking-wide">{name}</p>
               {description ? (
                 <p className="mt-1.5 text-sm italic text-neutral-600">{description}</p>
               ) : (

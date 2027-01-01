@@ -61,14 +61,16 @@ export async function myLeagues(userId: string) {
 }
 
 /**
- * Ligue affichée : celle choisie pendant la session (cookie), sinon la ligue « par défaut » du compte
- * (activeLeagueId), sinon la première rejointe. Avec ses membres actifs.
+ * Ligue affichée : celle choisie pendant la session (cookie), sinon le Général R&N. Avec ses membres actifs.
  */
 export async function activeLeagueScope(user: { id: string; activeLeagueId: string | null }): Promise<LeagueScope | null> {
   const memberships = await prisma.leagueMember.findMany({ where: { userId: user.id, isActive: true }, orderBy: { joinedAt: "asc" } });
   if (memberships.length === 0) return null;
   const viewed = (await cookies()).get(VIEW_COOKIE)?.value;
-  if (viewed === GENERAL_KEY) {
+  // Ligue affichée par défaut : toujours le Général R&N (une autre ligue seulement si le joueur l'a choisie
+  // pendant la session, ou vient de la rejoindre)
+  const current = memberships.find((m) => m.leagueId === viewed);
+  if (!current) {
     return {
       leagueId: GENERAL_KEY,
       name: GENERAL_NAME,
@@ -80,10 +82,6 @@ export async function activeLeagueScope(user: { id: string; activeLeagueId: stri
       competitions: null,
     };
   }
-  const current =
-    memberships.find((m) => m.leagueId === viewed) ??
-    memberships.find((m) => m.leagueId === user.activeLeagueId) ??
-    memberships[0];
   const league = await prisma.league.findUniqueOrThrow({
     where: { id: current.leagueId },
     include: { members: { where: { isActive: true, user: { isActive: true } }, select: { userId: true } } },

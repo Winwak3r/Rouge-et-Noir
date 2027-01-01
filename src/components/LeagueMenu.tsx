@@ -5,22 +5,44 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * Menu « ⋯ » d'une ligue (Mes Ligues) : « Infos et récompenses » (fenêtre), « Définir par défaut », « Quitter la ligue ».
+ * Menu « ⋯ » d'une ligue (Mes Ligues) : « Infos et récompenses » (fenêtre) et « Quitter la ligue ».
+ * Le menu est placé dans <body>, sous le bouton, et reste toujours entièrement à l'écran (téléphone compris).
  */
-export function LeagueMenu({ name, about, setDefault, quitHref }: { name: string; about: ReactNode; setDefault: ReactNode | null; quitHref: string }) {
+export function LeagueMenu({ name, about, quitHref }: { name: string; about: ReactNode; quitHref: string }) {
   const [open, setOpen] = useState(false);
   const [info, setInfo] = useState(false);
   const box = useRef<HTMLDivElement>(null);
+  const menu = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ top: number; left: number } | null>(null);
+  const W = 240;
 
   useEffect(() => {
     if (!open) return;
-    const away = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
+    const place = () => {
+      const r = box.current?.getBoundingClientRect();
+      if (!r) return;
+      const vw = document.documentElement.clientWidth;
+      // aligné à droite du bouton, mais jamais hors de l'écran
+      setPos({ top: r.bottom + 6, left: Math.min(Math.max(8, r.right - W), vw - W - 8) });
+    };
+    place();
+    const away = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as Node;
+      if (!box.current?.contains(t) && !menu.current?.contains(t)) setOpen(false);
+    };
     const key = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    const close = () => setOpen(false);
     document.addEventListener("mousedown", away);
+    document.addEventListener("touchstart", away);
     window.addEventListener("keydown", key);
+    window.addEventListener("resize", place);
+    window.addEventListener("scroll", close, true);
     return () => {
       document.removeEventListener("mousedown", away);
+      document.removeEventListener("touchstart", away);
       window.removeEventListener("keydown", key);
+      window.removeEventListener("resize", place);
+      window.removeEventListener("scroll", close, true);
     };
   }, [open]);
   useEffect(() => {
@@ -48,8 +70,10 @@ export function LeagueMenu({ name, about, setDefault, quitHref }: { name: string
           <circle cx="19" cy="12" r="1.8" />
         </svg>
       </button>
-      {open && (
-        <div role="menu" className="absolute right-0 top-10 z-30 w-60 rounded-xl border border-neutral-200 bg-surface p-1 shadow-xl">
+      {open &&
+        pos &&
+        createPortal(
+        <div ref={menu} role="menu" style={{ top: pos.top, left: pos.left, width: W }} className="fixed z-[60] rounded-xl border border-neutral-200 bg-surface p-1 shadow-xl">
           <button
             type="button"
             role="menuitem"
@@ -65,11 +89,6 @@ export function LeagueMenu({ name, about, setDefault, quitHref }: { name: string
             </svg>
             Infos et récompenses
           </button>
-          {setDefault && (
-            <div role="menuitem" className="[&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:gap-2 [&_button]:rounded-md [&_button]:px-3 [&_button]:py-2 [&_button]:text-left [&_button]:text-sm [&_button:hover]:bg-neutral-100">
-              {setDefault}
-            </div>
-          )}
           <div className="my-1 border-t border-neutral-200" />
           <Link href={quitHref} role="menuitem" className={`${item} text-red-700`}>
             <svg aria-hidden viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -77,8 +96,9 @@ export function LeagueMenu({ name, about, setDefault, quitHref }: { name: string
             </svg>
             Quitter la ligue
           </Link>
-        </div>
-      )}
+        </div>,
+          document.body,
+        )}
       {info &&
         createPortal(
           <div className="fixed inset-0 z-[90] grid place-items-center bg-black/45 p-4 backdrop-blur-sm" onClick={() => setInfo(false)}>
