@@ -176,8 +176,6 @@ function InstagramIcon({ className = "" }: { className?: string }) {
   );
 }
 
-// Bande sombre derrière une phrase (police Berthold Block), qui suit les retours à la ligne
-const strip = "box-decoration-clone bg-black/30 px-3 py-0.5 [-webkit-box-decoration-break:clone]";
 // Chaque diapo : plein écran, contenu centré sous le bandeau blanc fixe
 const slide = "relative flex min-h-[100svh] items-center px-5 pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.75rem)] sm:px-8 lg:px-16 lg:pb-16 xl:px-24";
 
@@ -228,7 +226,7 @@ export async function Landing() {
       {/* Pleine largeur, au-delà de la colonne centrale du site */}
       <div className="recap-bg relative left-1/2 w-screen -translate-x-1/2 text-white" style={{ marginTop: "calc(-1 * var(--main-pt, 1.5rem))" }}>
         {/* Page visiteur : en-tête du site remplacé par le bandeau blanc, pas de marge en bas, barre d'état blanche */}
-        <style>{"body > header, header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #ffffff !important; }"}</style>
+        <style>{"header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #ffffff !important; }"}</style>
 
         {/* ─── Diapo 1 : le jeu ─── */}
         <section className={slide}>
@@ -242,8 +240,8 @@ export async function Landing() {
                   </span>
                 </span>
               </h1>
-              <p className={`${text} mt-8 text-[5.4vw] leading-[1.7] sm:text-3xl lg:text-[2.15rem]`}>
-                <span className={strip}>La passion nous rassemble, les pronos nous départagent&nbsp;!</span>
+              <p className={`${text} mt-8 text-balance text-[5.4vw] leading-[1.3] sm:text-3xl lg:text-[2.15rem]`}>
+                La passion nous rassemble, les pronos nous départagent&nbsp;!
               </p>
               {instagram && (
                 <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-[15px] font-semibold text-white/90 sm:text-lg lg:justify-start lg:text-xl">
@@ -252,7 +250,7 @@ export async function Landing() {
                     href={instagram}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex items-center gap-2 font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
+                    className="group inline-flex items-center gap-2 font-bold text-white no-underline hover:text-white/80"
                   >
                     <InstagramIcon className="h-6 w-6 transition-transform group-hover:scale-110 lg:h-7 lg:w-7" />
                     {instagramHandle(instagram)}
@@ -270,21 +268,21 @@ export async function Landing() {
 
         {/* ─── Diapo 2 : les compétitions et le buteur ─── */}
         <section id="competitions" className={slide}>
-          <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+          <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
             <div className="space-y-5 text-center lg:space-y-7 lg:text-left">
-              <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
-                <span className={strip}>Retrouve toutes les compétitions de la saison.</span>
+              <p className={`${text} text-balance text-[6.4vw] leading-[1.25] sm:text-4xl lg:text-[2.9rem]`}>
+                Retrouve toutes les compétitions de la saison.
               </p>
-              <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
-                <span className={strip}>Prédis les scores… et un buteur rennais&nbsp;!</span>
+              <p className={`${text} text-balance text-[6.4vw] leading-[1.25] sm:text-4xl lg:text-[2.9rem]`}>
+                Prédis les scores… et un buteur rennais&nbsp;!
               </p>
             </div>
             {/* Deux téléphones droits, côte à côte, qui se chevauchent légèrement : la page du match et le choix du buteur */}
             <div className="flex justify-center lg:justify-end">
-              <Scaled className="relative z-10">
+              <Scaled className="relative z-10 -translate-y-4 sm:-translate-y-6 lg:-translate-y-8">
                 <MatchPhone home={preview.home} away={preview.away} />
               </Scaled>
-              <Scaled className="-ml-3 sm:-ml-5 lg:-ml-6">
+              <Scaled className="-ml-3 translate-y-4 sm:-ml-5 sm:translate-y-6 lg:-ml-6 lg:translate-y-8">
                 <ScorerPhone home={preview.home} away={preview.away} photo={preview.photo} />
               </Scaled>
             </div>

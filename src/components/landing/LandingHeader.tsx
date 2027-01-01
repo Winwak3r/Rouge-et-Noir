@@ -35,7 +35,7 @@ export function LandingHeader() {
           <img src="/brand/logo-clair.png" alt="Rouge & Noir" width={860} height={160} className="h-8 w-auto min-[400px]:h-9 sm:h-11 lg:h-14" />
         </Link>
         <nav aria-label="Compte" className="flex items-center gap-2 sm:gap-3">
-          <Link href="/inscription" className={`${btn} hidden bg-rouge px-5 py-2.5 text-sm text-white shadow-md shadow-rouge/30 hover:bg-rouge-fonce sm:inline-flex lg:px-7 lg:py-3 lg:text-base`}>
+          <Link href="/inscription" className={`${btn} max-sm:hidden bg-rouge px-5 py-2.5 text-sm text-white shadow-md shadow-rouge/30 hover:bg-rouge-fonce lg:px-7 lg:py-3 lg:text-base`}>
             Je m’inscris
           </Link>
           <Link href="/connexion" className={`${btn} bg-[#111111] px-3.5 py-2 text-[13px] text-white sm:px-5 sm:py-2.5 sm:text-sm lg:px-7 lg:py-3 lg:text-base`}>
@@ -45,7 +45,7 @@ export function LandingHeader() {
           <Hermine className="mx-1 hidden h-9 w-auto text-noir lg:mx-3 lg:block" />
           {/* Téléphone : icône seule · ordinateur : « Télécharger » */}
           <InstallButton compact className={`${btn} h-9 w-9 bg-[#8f0010] text-white sm:hidden`} />
-          <InstallButton className={`${btn} hidden bg-[#8f0010] px-5 py-2.5 text-sm text-white hover:bg-[#6e000c] sm:inline-flex lg:px-9 lg:py-3 lg:text-lg`} />
+          <InstallButton className={`${btn} max-sm:hidden bg-[#8f0010] px-5 py-2.5 text-sm text-white hover:bg-[#6e000c] lg:px-9 lg:py-3 lg:text-lg`} />
         </nav>
       </div>
     </header>
