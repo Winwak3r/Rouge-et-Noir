@@ -3,6 +3,7 @@ import type { MetadataRoute } from "next";
 // Installation sur l'écran d'accueil (indispensable aux notifications sur iPhone).
 export default function manifest(): MetadataRoute.Manifest {
   return {
+    id: "/",
     name: "Rouge & Noir — Les Pronostics",
     short_name: "Rouge & Noir",
     description: "Pronostics des matchs du Stade Rennais FC.",

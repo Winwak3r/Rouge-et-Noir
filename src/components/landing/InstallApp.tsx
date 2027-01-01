@@ -114,7 +114,7 @@ const STEPS: Record<Platform | "installed", { title: string; steps: ReactNode[] 
 
 /**
  * Bouton « Télécharger » : installe le site comme une application avec le navigateur de l'appareil.
- * Chrome, Edge, Android : fenêtre d'installation du navigateur. iPhone, Safari, Firefox : pas d'installation
+ * Chrome, Edge, Android : la fenêtre « Installer l'appli » du navigateur s'ouvre directement. iPhone, Safari, Firefox : pas d'installation
  * automatique possible, une petite fenêtre explique les étapes. Toujours affiché (déjà installé : un message le dit).
  */
 export function InstallButton({ className = "", compact = false }: { className?: string; compact?: boolean }) {
@@ -125,6 +125,8 @@ export function InstallButton({ className = "", compact = false }: { className?:
   useEffect(() => {
     setReady(true);
     if (isStandalone()) setInstalled(true);
+    // Service worker enregistré dès la page visiteur : le navigateur peut alors proposer sa fenêtre d'installation
+    if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     const onInstalled = () => {
       window.__rnInstall = null;
       setInstalled(true);
@@ -172,12 +174,12 @@ export function InstallButton({ className = "", compact = false }: { className?:
             className="fixed inset-0 z-[80] flex items-end justify-center bg-black/60 p-4 backdrop-blur-sm sm:items-center"
             onClick={() => setHelp(null)}
           >
-            <div className="relative w-full max-w-md rounded-3xl bg-white p-6 pt-7 text-neutral-900 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="relative w-full max-w-md rounded-3xl bg-[#ffffff] p-6 pt-7 text-[#111111] shadow-2xl" onClick={(e) => e.stopPropagation()}>
               <button
                 type="button"
                 onClick={() => setHelp(null)}
                 aria-label="Fermer"
-                className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900"
+                className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full text-[#737373] hover:bg-[#f1f1f1] hover:text-[#111111]"
               >
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
                   <path d="M6 6l12 12M18 6L6 18" />
@@ -186,21 +188,23 @@ export function InstallButton({ className = "", compact = false }: { className?:
               <div className="mb-4 flex items-center gap-3">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src="/icon-192.png" alt="" className="h-12 w-12 rounded-xl shadow ring-1 ring-black/5" />
-                <h2 id="install-title" className="pr-8 font-display text-2xl font-bold uppercase leading-none tracking-wide">
+                <h2 id="install-title" className="pr-8 font-display text-2xl font-bold uppercase leading-none tracking-wide text-[#111111]">
                   {info.title}
                 </h2>
               </div>
               <ol className="space-y-3">
                 {info.steps.map((s, i) => (
-                  <li key={i} className="flex gap-3 text-[15px] leading-snug">
+                  <li key={i} className="flex gap-3 text-[15px] leading-snug text-[#262626]">
                     <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-rouge font-display text-base font-bold text-white">{i + 1}</span>
                     <span className="pt-0.5">{s}</span>
                   </li>
                 ))}
               </ol>
-              <p className="mt-5 rounded-xl bg-neutral-100 px-3 py-2 text-xs text-neutral-600">
+              {help !== "installed" && (
+              <p className="mt-5 rounded-xl bg-[#f1f1f1] px-3 py-2 text-xs text-[#525252]">
                 Une fois installé, Rouge &amp; Noir s’ouvre en plein écran depuis son icône et peut t’envoyer les rappels de pronos.
               </p>
+              )}
             </div>
           </div>,
           document.body,

@@ -178,11 +178,11 @@ function InstagramIcon({ className = "" }: { className?: string }) {
 
 // Chaque diapo : plein écran, contenu centré sous le bandeau blanc fixe
 const side = "relative flex items-center px-5 sm:px-8 lg:px-16 xl:px-24";
-// 1re diapo : sous le bandeau fixe ; diapos 2 et 3 : resserrées ; la 4e (actus) garde un grand espace au-dessus
+// 1re diapo : sous le bandeau fixe ; les suivantes : même écart entre toutes
 const slide1 = `${side} pb-12 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.5rem)] lg:min-h-[calc(100svh-4rem)]`;
 const slide = `${side} pb-12 pt-4 lg:pt-2`;
-const slide3 = `${side} pb-16 pt-4 lg:pb-20 lg:pt-2`;
-const slide4 = `${side} min-h-[100svh] pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+2rem)]`;
+const slide3 = slide;
+const slide4 = `${side} pb-16 pt-4 lg:pt-2`;
 
 /**
  * Téléphone (dessiné à 300 px de large) réduit selon l'écran, en gardant sa place exacte dans la mise en page :
@@ -316,7 +316,7 @@ export async function Landing() {
         </section>
 
         {/* ─── Diapo 4 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
-        <section id="actu" className={slide4}>
+        <section id="actu" className={`${slide4} scroll-mt-[var(--landing-bar)]`}>
           <div className="landing-zoom mx-auto w-full max-w-5xl">
             {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
             <h2 className={`${display} mb-8 text-center`}>

@@ -23,7 +23,7 @@ const btn =
 /**
  * Bandeau blanc de la page visiteur : fixé en haut de l'écran sur toute sa largeur, il reste visible pendant le défilement.
  * Ordinateur : logo, « Je m'inscris », « Je me connecte », hermine, « Télécharger ».
- * Téléphone : logo, « Connexion » et « Télécharger ».
+ * Téléphone : logo et « Télécharger » (les boutons du compte sont dans les diapos).
  */
 export function LandingHeader() {
   return (
@@ -38,9 +38,8 @@ export function LandingHeader() {
             <Link href="/inscription" className={`${btn} bg-rouge px-4 py-2 text-sm text-white hover:bg-rouge-fonce max-sm:hidden lg:px-5`}>
               Je m’inscris
             </Link>
-            <Link href="/connexion" className={`${btn} px-2.5 py-1.5 text-xs text-white ring-1 ring-white/40 hover:bg-white/10 hover:ring-white/70 sm:px-4 sm:py-2 sm:text-sm lg:px-5`}>
-              <span className="sm:hidden">Connexion</span>
-              <span className="max-sm:hidden">Je me connecte</span>
+            <Link href="/connexion" className={`${btn} bg-black px-4 py-2 text-sm text-white ring-1 ring-white/15 hover:bg-[#1c1c1c] max-sm:hidden lg:px-5`}>
+              Je me connecte
             </Link>
             <Hermine className="mx-1 h-6 w-auto text-white/80 max-lg:hidden lg:mx-2" />
             {/* « Télécharger » : icône et texte (le texte seul disparaît sur les petits téléphones) */}
