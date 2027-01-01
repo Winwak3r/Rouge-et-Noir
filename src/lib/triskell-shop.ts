@@ -72,16 +72,6 @@ export const SHOP: ShopItem[] = [
   },
 
   {
-    id: "fond-onde",
-    kind: "cosmetic",
-    name: "Thème « Onde rouge »",
-    description: "Une trame de points rouges qui ondule depuis deux coins de l’écran, centre dégagé. Blanc en thème clair, noir en thème sombre.",
-    cost: 50,
-    emoji: "🔴",
-    available: true,
-    wallpaper: "onde",
-  },
-  {
     id: "fond-third",
     kind: "cosmetic",
     name: "Thème « Maillot third »",

@@ -390,17 +390,15 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
-/* Thèmes photo (Rouge & Noir, Onde rouge) : une image par thème, plein écran et fixe */
-:root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
-:root[data-wp-user="onde"]:not([data-theme="dark"]), :root[data-wp-user="onde"][data-theme="dark"] {
+/* Rouge & Noir : dessiné en vectoriel (net sur tous les écrans) : petits points rouges serrés qui descendent le long
+   du bord droit depuis le coin haut et remontent le long du bord gauche depuis le coin bas. Blanc en clair, noir en sombre. */
+:root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] {
   --wp-repeat: no-repeat;
-  --wp-size: cover;
-  --wp-pos: center;
+  --wp-size: auto min(30vh, 270px), auto min(34vh, 300px);
+  --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem;
 }
-:root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-v2-clair.jpg"); --color-page: #ffffff; }
-:root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-v2-sombre.jpg"); --color-page: #000000; }
-:root[data-wp-user="onde"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/onde-clair.jpg"); --color-page: #ffffff; }
-:root[data-wp-user="onde"][data-theme="dark"] { --wallpaper: url("/backgrounds/onde-sombre.jpg"); --color-page: #000000; }
+:root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"); --color-page: #ffffff; }
+:root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-v3-points-hd-sombre.svg"), url("/backgrounds/trame-v3-points-bg-sombre.svg"); --color-page: #000000; }
 /* Maillot third : dessiné en vectoriel (net sur tous les écrans), chaque élément calé sur son coin :
    points en haut à droite, petits points serrés qui remontent le long du bord gauche, grande hermine en bas à droite.
    Rose et points noirs en clair ; nuit prune (dégradé) et points roses en sombre. */
@@ -443,11 +441,6 @@ body::before {
 :root[data-wp-user="third"][data-theme="dark"] .match-head { background-color: #2d0c23; }
 :root[data-wp-user="third"][data-theme="dark"] .bonus-card { background-color: #1a0612; border-color: #1a0612; }
 :root[data-wp-user="third"][data-theme="dark"] .pickers-dialog { background-color: #351029; }
-/* Téléphone en hauteur : on garde le coin à points rouges de la trame plutôt que le centre vide */
-@media (orientation: portrait) {
-  :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
-  :root[data-wp-user="onde"]:not([data-theme="dark"]), :root[data-wp-user="onde"][data-theme="dark"] { --wp-pos: left bottom; }
-}
 
 /* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) ou la vidéo (VideoWallpaper) se place derrière le contenu */
 :root[data-wp-user^="anim-"]:not([data-theme="dark"]),
@@ -469,12 +462,9 @@ body::before {
 .wp-swatch-terrain > span { background-repeat: no-repeat; background-size: auto 115%; background-position: 40% 45%; }
 .wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/terrain-clair.svg"); }
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
-.wp-swatch-trame > span, .wp-swatch-onde > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
-.wp-swatch-trame > span { background-position: left bottom; }
-.wp-swatch-trame > span:first-child { background-image: url("/backgrounds/trame-v2-clair-mini.jpg"); }
-.wp-swatch-trame > span:last-child { background-image: url("/backgrounds/trame-v2-sombre-mini.jpg"); }
-.wp-swatch-onde > span:first-child { background-image: url("/backgrounds/onde-clair-mini.jpg"); }
-.wp-swatch-onde > span:last-child { background-image: url("/backgrounds/onde-sombre-mini.jpg"); }
+.wp-swatch-trame > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%; background-position: right 3px top 3px, left 3px bottom 3px; }
+.wp-swatch-trame > span:first-child { background-color: #ffffff; background-image: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"); }
+.wp-swatch-trame > span:last-child { background-color: #000000; background-image: url("/backgrounds/trame-v3-points-hd-sombre.svg"), url("/backgrounds/trame-v3-points-bg-sombre.svg"); }
 .wp-swatch-third > span { background-repeat: no-repeat; background-size: auto 20%, auto 58%, auto 62%, 100% 100%; background-position: right 4px top 4px, left 3px bottom 3px, right 8% bottom 6%, center; }
 .wp-swatch-third > span:first-child { background-image: url("/backgrounds/third-v3-points-hd-clair.svg"), url("/backgrounds/third-v3-points-bg-clair.svg"), url("/backgrounds/third-v3-hermine-clair.svg"), linear-gradient(#fda0cf, #fda0cf); }
 .wp-swatch-third > span:last-child { background-image: url("/backgrounds/third-v3-points-hd-sombre.svg"), url("/backgrounds/third-v3-points-bg-sombre.svg"), url("/backgrounds/third-v3-hermine-sombre.svg"), radial-gradient(ellipse at 45% 42%, #330a25 0%, #1c0515 45%, #0a0207 100%); }
