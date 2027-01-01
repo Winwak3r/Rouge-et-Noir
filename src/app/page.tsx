@@ -177,6 +177,15 @@ export default async function HomePage() {
       })
     : [];
   const countBy = new Map(predCounts.map((c) => [c.matchId, c._count._all]));
+  // Matchs déjà joués : tous les joueurs du site qui ont pronostiqué le match (pas seulement ceux de la ligue)
+  const finishedIds = matches.filter((x) => x.status === "FINISHED").map((x) => x.id);
+  const countAll = new Map(
+    finishedIds.length && scope
+      ? (
+          await prisma.prediction.groupBy({ by: ["matchId"], where: { matchId: { in: finishedIds } }, _count: { _all: true } })
+        ).map((c) => [c.matchId, c._count._all])
+      : [],
+  );
   // Joueurs inscrits sur le site (comptes actifs) : « 5/12 joueurs » sur les cartes
   const siteTotal = await prisma.user.count({ where: { isActive: true } });
   const myBy = new Map(mine.map((p) => [p.matchId, p]));
@@ -282,7 +291,7 @@ export default async function HomePage() {
       live: m.status === "LIVE" ? `En direct${m.liveMinute ? ` · ${m.liveMinute}’` : ""}` : null,
       isNext: next?.id === m.id,
       cancelled: m.status === "CANCELLED",
-      playersCount: countBy.get(m.id) ?? 0,
+      playersCount: (m.status === "FINISHED" ? countAll.get(m.id) : undefined) ?? countBy.get(m.id) ?? 0,
       playersTotal: siteTotal,
       mine:
         user && editable

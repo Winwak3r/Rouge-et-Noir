@@ -28,7 +28,7 @@ export default async function NewLeaguePage({ searchParams }: { searchParams: Pr
 
   return (
     <div className="space-y-6">
-      <PageTitle className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl">Créer / Rejoindre</PageTitle>
+      <PageTitle backHref="/ligues" className="font-display text-4xl font-bold uppercase tracking-wide text-rouge sm:text-5xl">Créer / Rejoindre</PageTitle>
 
       {/* Avertissement : 3 ligues au maximum */}
       <p
@@ -68,7 +68,7 @@ export default async function NewLeaguePage({ searchParams }: { searchParams: Pr
           </div>
           {!mode && <p className="text-center text-sm text-neutral-600">Choisis : lancer ta propre ligue, ou rejoindre celle de tes potes.</p>}
           {mode === "rejoindre" && (
-            <EditableTile id="ligues.rejoindre" className="card page-enter space-y-2 border-t-4 border-t-rouge">
+            <EditableTile id="ligues.rejoindre" className="card page-enter space-y-2 border-t-4 border-t-[#1D4ED8] sm:border-t-rouge">
               {(t) => (
                 <>
                   <h2 className={H}>{t.inline("title")}</h2>
@@ -97,8 +97,15 @@ export default async function NewLeaguePage({ searchParams }: { searchParams: Pr
 
 /** Grand bouton du choix : vert pour créer, rouge pour rejoindre ; plein quand il est choisi */
 function ModeButton(props: { href: string; on: boolean; tone: "green" | "red"; title: string; text: string; kind: "creer" | "rejoindre" }) {
-  const full = props.tone === "green" ? "bg-green-600 border-green-600 text-white" : "bg-rouge border-rouge text-white";
-  const idle = props.tone === "green" ? "border-green-600 text-green-700 hover:bg-green-600/10" : "border-rouge text-rouge hover:bg-rouge/10";
+  // Rejoindre : bleu sur téléphone, rouge sur ordinateur
+  const full =
+    props.tone === "green"
+      ? "bg-green-600 border-green-600 text-white"
+      : "bg-[#1D4ED8] border-[#1D4ED8] sm:bg-rouge sm:border-rouge text-white";
+  const idle =
+    props.tone === "green"
+      ? "border-green-600 text-green-700 hover:bg-green-600/10"
+      : "border-[#1D4ED8] text-[#1D4ED8] hover:bg-[#1D4ED8]/10 sm:border-rouge sm:text-rouge sm:hover:bg-rouge/10";
   return (
     <Link
       href={props.href}
@@ -107,7 +114,7 @@ function ModeButton(props: { href: string; on: boolean; tone: "green" | "red"; t
       scroll={false}
       className={`flex items-center gap-3 rounded-2xl border-2 p-3 transition-colors sm:gap-4 sm:p-4 ${props.on ? `${full} shadow-lg` : `bg-[var(--color-surface)] ${idle}`}`}
     >
-      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 ${props.on ? "bg-white/20" : props.tone === "green" ? "bg-green-600 text-white" : "bg-rouge text-white"}`}>
+      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl sm:h-12 sm:w-12 ${props.on ? "bg-white/20" : props.tone === "green" ? "bg-green-600 text-white" : "bg-[#1D4ED8] text-white sm:bg-rouge"}`}>
         <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
           {props.kind === "creer" ? (
             <path d="M12 5v14M5 12h14" />

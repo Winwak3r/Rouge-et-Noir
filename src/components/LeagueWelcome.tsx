@@ -15,12 +15,12 @@ export function LeagueWelcome(props: {
   const [open, setOpen] = useState(true);
   const router = useRouter();
   if (!open) return null;
-  // « C'est parti ! » : direction Mes Ligues, sur la ligue rejointe (elle est la ligue affichée de la session)
+  // « C'est parti ! » : direction Mes Ligues, ouverte sur la ligue rejointe (cette fois seulement)
   const close = () => {
     setOpen(false);
     void dismissWelcomeAction();
     window.dispatchEvent(new Event("league-welcome-closed")); // le didacticiel peut commencer
-    router.push("/ligues");
+    router.push(`/ligues?vue=${encodeURIComponent(l.id)}`);
   };
   const l = props.league;
   return (

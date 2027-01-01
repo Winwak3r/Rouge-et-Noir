@@ -80,16 +80,11 @@ export function MoreLeagues({ icon = false, tabIndex }: { icon?: boolean; tabInd
                   shown={shown}
                   title="Créer"
                   text="Ta ligue, tes compétitions, tes récompenses"
-                  icon={
-                    <>
-                      <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z" />
-                      <path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3" />
-                    </>
-                  }
+                  icon={<path d="M12 5v14M5 12h14" />}
                 />
                 <Choice
                   href="/ligues/nouvelle?mode=rejoindre"
-                  color="bg-rouge"
+                  color="bg-[#1D4ED8]"
                   delay="delay-150"
                   shown={shown}
                   title="Rejoindre"

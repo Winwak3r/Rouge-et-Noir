@@ -32,7 +32,7 @@ export function LandingHeader() {
         <div className="flex h-[var(--landing-bar)] w-full items-center gap-2 px-3 sm:gap-3 sm:px-6 lg:px-12 xl:px-20">
           <Link href="/" aria-label="Rouge & Noir — accueil" className="mr-auto shrink-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-sombre.png" alt="Rouge & Noir" width={1296} height={240} className="h-6 w-auto min-[400px]:h-7 sm:h-9 lg:h-10" />
+            <img src="/brand/logo-sombre-transparent.png" alt="Rouge & Noir" width={1296} height={240} className="h-6 w-auto min-[400px]:h-7 sm:h-9 lg:h-10" />
           </Link>
           <nav aria-label="Compte" className="flex items-center gap-1.5 sm:gap-2">
             <Link href="/inscription" className={`${btn} bg-rouge px-4 py-2 text-sm text-white hover:bg-rouge-fonce max-sm:hidden lg:px-5`}>

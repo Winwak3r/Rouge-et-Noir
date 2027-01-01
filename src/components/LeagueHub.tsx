@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminKey } from "./AdminKey";
 import { MoreLeagues } from "./MoreLeagues";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -110,7 +111,7 @@ export function LeagueHub(props: {
     return out;
   }, [props.views, props.me]);
 
-  /** Pastille d'une ligue : image ronde + nom (+ couronne si administrateur) ; remplie de rouge si choisie */
+  /** Pastille d'une ligue : image ronde + nom (+ clé dorée si administrateur) ; remplie de rouge si choisie */
   const chip = (v: BoardView, small: boolean) => {
     const on = v.key === sel;
     const admin = props.adminKeys?.includes(v.key);
@@ -131,10 +132,7 @@ export function LeagueHub(props: {
         <span className={`block h-7 w-7 shrink-0 overflow-hidden rounded-full border ${on ? "border-white/60" : "border-neutral-200"} bg-white`}>{image(v, 28)}</span>
         <span className={`max-w-[11rem] truncate ${small ? "hidden sm:inline" : ""}`}>{v.name}</span>
         {admin && !small && (
-          <svg aria-label="Administrateur" role="img" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="shrink-0 opacity-80">
-            <title>Administrateur</title>
-            <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" />
-          </svg>
+          <AdminKey size={14} />
         )}
         {/* Mon rang : en haut à droite, à cheval sur le bord de la pastille */}
         {rank && !small && (

@@ -390,8 +390,8 @@ export function RewardsField({
     <fieldset className="min-w-0 space-y-2">
       <legend className="label">Les récompenses de la ligue</legend>
       <p className="-mt-1 text-xs text-neutral-500">
-        Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier)
-        {onPhotos ? ", et ajoute une photo si tu veux" : ""}. Pour des cadeaux, favorise les commerces locaux ;)
+        Facultatif : remplis seulement les places que tu veux récompenser (ou le gage du dernier). Pour des cadeaux, favorise les commerces
+        locaux et la boutique officielle du Stade Rennais.
       </p>
       <div className="grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2 lg:grid-cols-3">
         {places.map(row)}

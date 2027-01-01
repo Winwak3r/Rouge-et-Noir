@@ -17,7 +17,10 @@ export function PageTitle({
   className = "page-title",
   compactBar = true,
   aside,
+  backHref,
 }: {
+  /** Retour vers cette page (au lieu de la page précédente) */
+  backHref?: string;
   children: ReactNode;
   className?: string;
   compactBar?: boolean;
@@ -37,6 +40,7 @@ export function PageTitle({
   // La page peut demander confirmation avant de partir (formulaire commencé, voir LeaveGuard)
   const back = () =>
     requestLeave(() => {
+      if (backHref) return router.push(backHref);
       const fromSite = document.referrer.startsWith(window.location.origin);
       if (fromSite && window.history.length > 1) router.back();
       else router.push("/");

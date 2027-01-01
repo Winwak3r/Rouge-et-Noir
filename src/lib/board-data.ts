@@ -19,7 +19,7 @@ export async function loadBoard(vue?: string) {
           orderBy: { joinedAt: "asc" },
           include: {
             league: {
-              include: { members: { where: { isActive: true, user: { isActive: true } }, select: { userId: true } } },
+              include: { members: { where: { isActive: true, user: { isActive: true } }, select: { userId: true, role: true } } },
             },
           },
         })
@@ -88,9 +88,12 @@ export async function loadBoard(vue?: string) {
         ? `Classement de la ligue depuis sa création jusqu’au ${formatDate(m.league.endsAt)} : tous ses joueurs sont partis de 0 point.`
         : "Classement de la ligue depuis sa création : tous ses joueurs sont partis de 0 point.",
       ...viewData(new Set(m.league.members.map((x) => x.userId)), m.league.createdAt, m.league.competitions, m.leagueId, m.league.endsAt),
+      adminIds: m.league.members.filter((x) => x.role === "ADMIN").map((x) => x.userId),
     })),
   ];
-  const initial = vue === "general" || !scope ? "general" : scope.leagueId;
+  // Mes Ligues s'ouvre toujours sur le Général R&N ; une autre ligue seulement si l'adresse la demande
+  // (?vue=<ligue>, une seule fois, juste après avoir rejoint une ligue par invitation)
+  const initial = vue && views.some((v) => v.key === vue) ? vue : "general";
   const logos = await getLeagueLogos();
 
   return { views, initial, me, logos, scope };

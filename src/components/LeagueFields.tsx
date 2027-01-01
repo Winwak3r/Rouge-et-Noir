@@ -65,9 +65,9 @@ export function CompetitionsField({
             return (
               <label
                 key={code}
-                title={COMPETITIONS[code].label}
-                className={`relative block h-[4.5rem] w-[4.5rem] shrink-0 cursor-pointer rounded-2xl border-2 bg-white shadow-sm transition-all sm:h-20 sm:w-20 ${
-                  on ? "border-noir ring-2 ring-noir/10" : "border-neutral-300 opacity-45 grayscale hover:opacity-70"
+                title={frozen ? `${COMPETITIONS[code].label} : compétition commencée, choix figé jusqu’à la fin de la saison` : COMPETITIONS[code].label}
+                className={`relative block h-[4.5rem] w-[4.5rem] shrink-0 rounded-2xl border-2 bg-white shadow-sm transition-all sm:h-20 sm:w-20 ${frozen ? "cursor-not-allowed" : "cursor-pointer"} ${
+                  on ? "border-noir ring-2 ring-noir/10" : `border-neutral-300 opacity-45 grayscale ${frozen ? "" : "hover:opacity-70"}`
                 }`}
               >
                 <input
@@ -75,10 +75,21 @@ export function CompetitionsField({
                   name="competitions"
                   value={code}
                   checked={on}
+                  disabled={frozen}
                   onChange={(e) => setChecked((c) => (e.target.checked ? [...c, code] : c.filter((x) => x !== code)))}
                   className="peer sr-only"
                   aria-label={COMPETITIONS[code].label}
                 />
+                {/* une case désactivée n'est pas envoyée : on renvoie son état figé */}
+                {frozen && on && <input type="hidden" name="competitions" value={code} />}
+                {frozen && (
+                  <span aria-label="verrouillée" className="absolute -bottom-2 -left-2 z-10 grid h-6 w-6 place-items-center rounded-full bg-neutral-700 text-white shadow">
+                    <svg aria-hidden viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round">
+                      <rect x="5" y="11" width="14" height="10" rx="2" />
+                      <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+                    </svg>
+                  </span>
+                )}
                 {logos[code] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={logos[code]} alt="" className="absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] object-contain" />

@@ -52,7 +52,7 @@ export function RenameLeagueForm(props: {
         <DescriptionField defaultValue={props.description ?? ""} />
       </div>
       <div className="space-y-3 sm:col-span-2">
-        <CompetitionsField defaultValue={props.competitions} logos={props.logos} locked={props.lockedCompetitions} />
+        <CompetitionsField defaultValue={props.competitions} logos={props.logos} locked={props.lockedCompetitions} tiles />
         <div className="flex flex-wrap items-center gap-2">
           <button disabled={pending} className="btn-primary">Enregistrer</button>
           <Msg state={state} />

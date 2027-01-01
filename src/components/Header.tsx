@@ -165,9 +165,9 @@ export async function Header() {
           </div>
           <Link href="/" aria-label="Rouge & Noir — accueil" className="col-start-2 row-start-1 flex flex-col items-center justify-center justify-self-center rounded focus-visible:outline-2 focus-visible:outline-noir sm:order-1 sm:mr-auto sm:py-1.5">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-clair-detoure.png" alt="Rouge & Noir" width={860} height={160} className="logo-clair h-[22px] w-auto min-[400px]:h-7 sm:h-10" />
+            <img src="/brand/logo-clair-transparent.png" alt="Rouge & Noir" width={860} height={160} className="logo-clair h-[22px] w-auto min-[400px]:h-7 sm:h-10" />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-sombre.png" alt="Rouge & Noir" width={1296} height={240} className="logo-sombre h-[22px] w-auto min-[400px]:h-7 sm:h-10" />
+            <img src="/brand/logo-sombre-transparent.png" alt="Rouge & Noir" width={1296} height={240} className="logo-sombre h-[22px] w-auto min-[400px]:h-7 sm:h-10" />
           </Link>
           <div className="col-start-3 row-span-2 row-start-1 flex min-w-0 flex-col items-end gap-1 justify-self-end sm:contents">
             <div className="flex items-center gap-2 sm:contents">

@@ -1,5 +1,6 @@
 "use client";
 
+import { AdminKey } from "./AdminKey";
 import Link from "next/link";
 import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { RewardPhotoButton } from "./RewardPhoto";
@@ -46,6 +47,8 @@ export interface BoardView {
   results: BoardResult[]; // résultats comptant dans la vue (déjà limités à sa période)
   /** « Les récompenses de la ligue », dès qu'elles sont saisies */
   rewards?: { ranks: string[]; last: string; images?: Record<string, number> } | null;
+  /** Administrateurs de la ligue : clé dorée à droite de leur nom */
+  adminIds?: string[];
   /** Général R&N : moi, pas encore classé (aucun match pronostiqué au résultat définitif) → en fin de tableau, « – » */
   pending?: { userId: string; pseudo: string; avatarAt: number | null } | null;
 }
@@ -510,6 +513,7 @@ export function StandingsBoard({
                               <span className="min-w-0">
                                 <span className={`flex items-center gap-1.5 ${mine ? "font-bold" : "font-medium"}`}>
                                   <span className="truncate">{s.pseudo}</span>
+                                  {view.adminIds?.includes(s.userId) && <AdminKey size={17} />}
                                 </span>
                                 <span className="block text-[11px] font-normal text-neutral-500">
                                   {s.played} match{s.played > 1 ? "s" : ""}
