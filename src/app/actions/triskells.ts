@@ -51,7 +51,21 @@ export async function buyTriskellItemAction(_: AdminState, form: FormData): Prom
     if (SIZED_ITEMS.has(item.id)) {
       const size = str(form, "size");
       if (!JERSEY_SIZES.includes(size)) return { error: "Choisis le type et la taille du maillot." };
-      details = `Taille : ${size}\n${details}`;
+      // Flocage : un nom (et un numéro) au choix, ou un joueur de l'effectif
+      let flock = "";
+      if (str(form, "flockType") === "player") {
+        const p = await prisma.player.findFirst({ where: { id: str(form, "flockPlayer"), isActive: true, season: { isCurrent: true } }, select: { name: true, shirtNumber: true } });
+        if (!p) return { error: "Choisis un joueur du Stade Rennais pour le flocage." };
+        const last = p.name.trim().split(/\s+/).slice(-1)[0] ?? p.name;
+        flock = `${last.toUpperCase()}${p.shirtNumber != null ? ` ${p.shirtNumber}` : ""} (${p.name})`;
+      } else {
+        const name = str(form, "flockName").trim().toUpperCase();
+        if (!/^[A-ZÀ-ÖØ-Þ' .-]{1,12}$/.test(name)) return { error: "Nom de flocage : 12 lettres au maximum." };
+        const num = str(form, "flockNumber").trim();
+        if (num && !/^\d{1,2}$/.test(num)) return { error: "Numéro de flocage : de 0 à 99." };
+        flock = `${name}${num ? ` ${num}` : ""}`;
+      }
+      details = `Taille : ${size}\nFlocage : ${flock}\n${details}`;
     }
   }
   if (item.kind === "draw") {
@@ -174,9 +188,8 @@ export async function handleTriskellOrderAction(_: AdminState, form: FormData): 
   }
   if (p.status !== "PENDING") return { error: "Cette commande n’est plus en attente." };
   // l'adresse est effacée ; la taille (maillot) est gardée
-  const first = (p.details ?? "").split("\n")[0] ?? "";
-  const size = first.startsWith("Taille : ") ? first : null;
-  await prisma.triskellPurchase.update({ where: { id }, data: { status: "DONE", handledAt: new Date(), details: size } });
+  const kept = (p.details ?? "").split("\n").filter((l) => l.startsWith("Taille : ") || l.startsWith("Flocage : ")).join("\n");
+  await prisma.triskellPurchase.update({ where: { id }, data: { status: "DONE", handledAt: new Date(), details: kept || null } });
   await audit(admin.id, "SEND_TRISKELL_GIFT", id, { status: "PENDING" }, { status: "DONE" });
   refresh();
   return { message: "Marqué comme envoyé (adresse effacée)." };

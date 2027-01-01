@@ -5,6 +5,7 @@ import { SHOP, SHOP_SECTIONS, SIZED_ITEMS, JERSEY_SIZES, themeName, type ShopIte
 import { shopCatalog } from "@/lib/shop-catalog";
 import { TriskellIcon } from "@/components/TriskellIcon";
 import { BuyForm } from "./BuyForm";
+import { GiftOrder } from "./GiftOrder";
 import { UseWallpaperButton } from "./WallpaperPicker";
 import { ShopNav } from "./ShopNav";
 import { AnimatedSwatch } from "@/components/AnimatedWallpaper";
@@ -18,6 +19,11 @@ const GIFTS = new Set(SHOP.filter((i) => i.kind === "gift").map((i) => i.id));
 export async function TriskellShop({ userId, balance }: { userId: string; balance: number }) {
   const drawYear = nextDrawYear(new Date());
   const catalog = await shopCatalog(); // prix, noms, stocks réglés dans Administration › Boutique
+  // Flocage du maillot : joueurs de l'effectif actuel
+  const squad = await prisma.player
+    .findMany({ where: { isActive: true, season: { isCurrent: true } }, select: { id: true, name: true, shirtNumber: true }, orderBy: [{ shirtNumber: "asc" }, { name: "asc" }] })
+    .then((ps) => ps.map((p) => ({ id: p.id, name: p.name, number: p.shirtNumber })))
+    .catch(() => []);
   const season = await prisma.season.findFirst({ where: { isCurrent: true }, select: { label: true } });
   if (!season) return <p className="card text-sm text-neutral-600">La boutique ouvre avec la saison.</p>;
   const [mine, taken, myTicket, draw, memberships, contact, ownedAll] = await Promise.all([
@@ -94,6 +100,17 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
         </div>
       );
     }
+    if (item.kind === "gift")
+      return (
+        <GiftOrder
+          itemId={item.id}
+          itemName={item.name}
+          cost={tk(item.cost)}
+          defaultDetails={defaultDetails}
+          sizes={SIZED_ITEMS.has(item.id) ? JERSEY_SIZES : undefined}
+          players={SIZED_ITEMS.has(item.id) ? squad : undefined}
+        />
+      );
     return (
       <BuyForm
         itemId={item.id}

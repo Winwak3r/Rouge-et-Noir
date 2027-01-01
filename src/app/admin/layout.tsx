@@ -43,7 +43,6 @@ const GROUPS = [
     icon: "brush",
     links: [
       ["/admin/partenaires", "Partenaires"],
-      ["/admin/fond", "Fond d’écran"],
       ["/admin/instagram", "Instagram"],
     ],
   },

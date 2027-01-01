@@ -144,7 +144,7 @@ export async function Landing() {
         <div className="mt-6 grid w-full flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-10 lg:flex-none lg:grid-cols-[minmax(0,1fr)_auto]">
           <div className="space-y-6 text-center lg:text-left">
             <h1 className={display}>
-              <span className="block whitespace-nowrap text-[7.2vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos du</span>
+              <span className="block whitespace-nowrap text-[6vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos sur le</span>
               <span className="mt-2 block">
                 <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-[8.6vw] leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
                   Stade Rennais F.C.
@@ -159,7 +159,7 @@ export async function Landing() {
               lineClassName={text}
             />
             <Buttons />
-            {/* aligné à gauche, au même niveau que « Le jeu de pronos du » */}
+            {/* aligné à gauche, au même niveau que « Le jeu de pronos sur le » */}
             {/* Même police et même taille que l'accroche ; le ballon (image fournie) au bout de la 2e ligne */}
             <FitLines
               lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}

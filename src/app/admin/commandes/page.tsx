@@ -26,8 +26,10 @@ export default async function AdminOrdersPage() {
   // « Taille : … » en tête des précisions (maillot)
   const split = (d: string | null) => {
     const lines = (d ?? "").split("\n");
-    const size = lines[0]?.startsWith("Taille : ") ? lines.shift()!.slice(9) : null;
-    return { size, rest: lines.join("\n").trim() };
+    const size = lines.find((l) => l.startsWith("Taille : "))?.slice(9) ?? null;
+    const flock = lines.find((l) => l.startsWith("Flocage : "))?.slice(10) ?? null;
+    const rest = lines.filter((l) => !l.startsWith("Taille : ") && !l.startsWith("Flocage : ")).join("\n").trim();
+    return { size, flock, rest };
   };
 
   return (
@@ -35,8 +37,8 @@ export default async function AdminOrdersPage() {
       <div>
         <PageTitle className="page-title">Commandes</PageTitle>
         <p className="mt-1 text-sm text-neutral-600">
-          Cadeaux échangés contre des Triskells dans la Boutique. Une fois le cadeau envoyé, l’adresse est effacée (la taille est
-          gardée).
+          Cadeaux échangés contre des Triskells dans la Boutique. Une fois le cadeau envoyé, l’adresse est effacée (la taille et le flocage sont
+          gardés).
         </p>
       </div>
 
@@ -49,7 +51,7 @@ export default async function AdminOrdersPage() {
         ) : (
           <div className="grid gap-3 lg:grid-cols-2">
             {pending.map((o) => {
-              const { size, rest } = split(o.details);
+              const { size, flock, rest } = split(o.details);
               const fullName = [o.user.firstName, o.user.lastName].filter(Boolean).join(" ");
               return (
                 <article key={o.id} className="card space-y-3">
@@ -64,6 +66,11 @@ export default async function AdminOrdersPage() {
                       {size && (
                         <p className="mt-1 text-base font-bold">
                           <span className="text-neutral-500">Taille :</span> <span className="text-rouge">{size}</span>
+                        </p>
+                      )}
+                      {flock && (
+                        <p className="text-base font-bold">
+                          <span className="text-neutral-500">Flocage :</span> <span className="text-rouge">{flock}</span>
                         </p>
                       )}
                     </div>
@@ -114,7 +121,7 @@ export default async function AdminOrdersPage() {
         ) : (
           <ul className="divide-y divide-neutral-200 text-sm">
             {history.map((o) => {
-              const { size } = split(o.details);
+              const { size, flock } = split(o.details);
               return (
                 <li key={o.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                   <span className="min-w-0">
@@ -122,7 +129,8 @@ export default async function AdminOrdersPage() {
                       {EMOJI.get(o.item)}
                     </span>
                     <strong>{o.label}</strong>
-                    {size && <span className="text-neutral-600"> · {size}</span>} ·{" "}
+                    {size && <span className="text-neutral-600"> · {size}</span>}
+                    {flock && <span className="text-neutral-600"> · floqué {flock}</span>} ·{" "}
                     <Link href={`/admin/participants/${o.user.id}`} className="text-rouge hover:underline">
                       {o.user.pseudo}
                     </Link>{" "}
@@ -131,7 +139,7 @@ export default async function AdminOrdersPage() {
                   <span
                     className={`rounded px-2 py-0.5 text-xs font-semibold ${o.status === "CANCELLED" ? "bg-neutral-100 text-neutral-500" : "bg-green-100 text-green-800"}`}
                   >
-                    {o.status === "CANCELLED" ? "Annulé" : "Envoyé"}
+                    {o.status === "CANCELLED" ? "Annulé et remboursé" : "Envoyé"}
                     {o.handledAt && ` le ${formatDateTime(o.handledAt)}`}
                   </span>
                 </li>
