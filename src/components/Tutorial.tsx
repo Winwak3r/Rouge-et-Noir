@@ -134,6 +134,8 @@ function PrizesVisual({ prizes }: { prizes: Prize[] }) {
           const pic = prize?.picture || "🎁";
           return (
             <div key={p.rank} className="flex min-w-0 flex-col items-center">
+              {/* Nom du partenaire au-dessus de la photo du cadeau */}
+              <span className="mb-0.5 block w-full truncate text-center text-[10px] font-bold text-neutral-700">{prize?.partner || "Un partenaire"}</span>
               <span className="mb-1 block w-full overflow-hidden rounded-lg border-2 bg-white" style={{ borderColor: MEDAL[p.rank] }}>
                 <span className="grid h-11 place-items-center">
                   {isPictureUrl(pic) ? (
@@ -142,9 +144,6 @@ function PrizesVisual({ prizes }: { prizes: Prize[] }) {
                   ) : (
                     <span className="text-2xl">{pic}</span>
                   )}
-                </span>
-                <span className="block truncate border-t border-[#e5e5e5] px-1 py-0.5 text-center text-[10px] font-bold text-[#404040]">
-                  {prize?.partner || "Un partenaire"}
                 </span>
               </span>
               <span className="grid h-7 w-7 place-items-center rounded-full text-xs font-bold text-white" style={{ backgroundColor: p.color }}>

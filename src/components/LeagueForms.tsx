@@ -2,7 +2,7 @@
 
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { createLeagueAction, deleteLeagueAction, joinLeagueAction, leaveLeagueAction, type LeagueState } from "@/app/actions/leagues";
 import { toSquareJpeg } from "./AvatarEditor";
 import { toRewardJpeg } from "./RewardPhoto";
@@ -10,6 +10,7 @@ import { CompetitionsField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
 import { LeagueRecap } from "./LeagueRecap";
+import { QrScanner } from "./QrScanner";
 import { LeaveGuard } from "./LeaveGuard";
 import { MIN_LEAGUE_MATCHES } from "@/lib/league-limits";
 
@@ -37,9 +38,22 @@ function Msg({ state }: { state: LeagueState }) {
   return null;
 }
 
+/** Téléphone ou tablette avec appareil photo : on propose le lecteur de QR code */
+function useCanScan() {
+  const [can, setCan] = useState(false);
+  useEffect(() => {
+    setCan(window.matchMedia("(pointer: coarse)").matches && Boolean(navigator.mediaDevices?.getUserMedia));
+  }, []);
+  return can;
+}
+
 export function JoinLeagueForm({ onDone }: { onDone?: () => void }) {
   const router = useRouter();
   const [state, action, pending] = useActionState<LeagueState, FormData>(joinLeagueAction, {});
+  const canScan = useCanScan();
+  const [scan, setScan] = useState(false);
+  const form = useRef<HTMLFormElement>(null);
+  const input = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (state.success) {
       router.refresh();
@@ -47,15 +61,52 @@ export function JoinLeagueForm({ onDone }: { onDone?: () => void }) {
     }
   }, [state, router, onDone]);
   return (
-    <form action={action} className="space-y-2">
-      <div className="flex gap-2">
-        <input name="code" required placeholder="Code de la ligue (ex. K7PM3QXA)" autoComplete="off" className="input uppercase" aria-label="Code de la ligue" />
-        <button disabled={pending} className="btn-primary shrink-0">
-          {pending ? "…" : "Rejoindre"}
-        </button>
-      </div>
-      <Msg state={state} />
-    </form>
+    <div className="space-y-3">
+      <form ref={form} action={action} className="space-y-2">
+        {canScan && <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Avec un code</p>}
+        <div className="flex gap-2">
+          <input ref={input} name="code" required placeholder="Code de la ligue (ex. K7PM3QXA)" autoComplete="off" className="input uppercase" aria-label="Code de la ligue" />
+          <button disabled={pending} className="btn-primary shrink-0">
+            {pending ? "…" : "Rejoindre"}
+          </button>
+        </div>
+        <Msg state={state} />
+      </form>
+      {/* Téléphones et tablettes : rejoindre en scannant le QR code de l'invitation */}
+      {canScan && (
+        <>
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-wide text-neutral-500">
+            <span className="h-px flex-1 bg-neutral-200" />
+            ou
+            <span className="h-px flex-1 bg-neutral-200" />
+          </div>
+          <button
+            type="button"
+            onClick={() => setScan(true)}
+            className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-rouge px-4 py-3 font-bold text-rouge transition-colors hover:bg-rouge hover:text-white"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
+              <rect x="8" y="8" width="3" height="3" />
+              <rect x="13" y="8" width="3" height="3" />
+              <rect x="8" y="13" width="3" height="3" />
+              <path d="M13 13h3v3" />
+            </svg>
+            Scanner un QR code
+          </button>
+        </>
+      )}
+      {scan && (
+        <QrScanner
+          onClose={() => setScan(false)}
+          onCode={(code) => {
+            setScan(false);
+            if (input.current) input.current.value = code;
+            form.current?.requestSubmit();
+          }}
+        />
+      )}
+    </div>
   );
 }
 

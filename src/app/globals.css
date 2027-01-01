@@ -1027,3 +1027,8 @@ html[data-vv-kb] .bottom-nav { visibility: hidden; }
 /* Barres secondaires qui apparaissent au défilement : masquées pendant un zoom, recalées avec le clavier */
 html[data-vv-zoom] .glass-bar.fixed:not(.bottom-nav) { visibility: hidden; }
 html[data-vv-kb] .glass-bar.fixed:not(.bottom-nav) { transform: translate3d(0, var(--vv-y, 0px), 0); }
+
+/* Lecteur de QR code : ligne de balayage */
+.qr-scan-line { animation: qr-scan 2s ease-in-out infinite alternate; }
+@keyframes qr-scan { from { top: 10%; } to { top: 90%; } }
+@media (prefers-reduced-motion: reduce) { .qr-scan-line { animation: none; top: 50%; } }
