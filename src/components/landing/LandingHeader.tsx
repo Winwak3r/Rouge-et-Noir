@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { InstallButton } from "./InstallApp";
+import { BodyPortal } from "./BodyPortal";
 
 /** Moucheture d'hermine (séparateur du bandeau) */
 function Hermine({ className = "" }: { className?: string }) {
@@ -20,14 +21,15 @@ const btn =
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl font-bold transition-transform hover:scale-[1.03] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-noir";
 
 /**
- * Bandeau blanc de la page visiteur : fixé en haut de l'écran, il reste visible pendant le défilement.
+ * Bandeau blanc de la page visiteur : fixé en haut de l'écran sur toute sa largeur, il reste visible pendant le défilement.
  * Ordinateur : logo, « Je m'inscris », « Je me connecte », hermine, « Télécharger ».
  * Téléphone : logo, « Connexion » et le bouton d'installation (icône).
  */
 export function LandingHeader() {
   return (
+    <BodyPortal>
     <header className="landing-bar fixed inset-x-0 top-0 z-50 bg-white pt-[env(safe-area-inset-top)] text-noir shadow-[0_6px_24px_rgba(0,0,0,0.18)]">
-      <div className="mx-auto flex h-[var(--landing-bar)] max-w-[88rem] items-center gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="flex h-[var(--landing-bar)] w-full items-center gap-3 px-4 sm:px-6 lg:px-12 xl:px-20">
         <Link href="/" aria-label="Rouge & Noir — accueil" className="mr-auto shrink-0">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/logo-clair.png" alt="Rouge & Noir" width={860} height={160} className="h-8 w-auto min-[400px]:h-9 sm:h-11 lg:h-14" />
@@ -47,5 +49,6 @@ export function LandingHeader() {
         </nav>
       </div>
     </header>
+    </BodyPortal>
   );
 }

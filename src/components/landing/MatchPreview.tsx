@@ -22,7 +22,7 @@ function Crest({ team, size = 34 }: { team: PreviewTeam; size?: number }) {
 
 /** En-tête du match : compétition, équipes, classement et le score pronostiqué dans deux cases */
 function MatchTop({ home, away, scoreAvatar }: { home: PreviewTeam; away: PreviewTeam; scoreAvatar?: string | null }) {
-  const box = "grid h-9 w-8 place-items-center rounded-lg bg-black/40 font-display text-2xl font-bold italic ring-1 ring-white/25";
+  const box = "grid h-9 w-8 place-items-center rounded-lg bg-black/40 font-display text-2xl font-bold ring-1 ring-white/25";
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-[9px] text-white/60">
@@ -36,7 +36,7 @@ function MatchTop({ home, away, scoreAvatar }: { home: PreviewTeam; away: Previe
             <span className="rounded bg-white/10 px-1 text-[8px] font-bold text-white/70">{home.rank}</span>
             <Crest team={home} />
           </span>
-          <span className="font-display text-sm font-bold uppercase italic leading-none">{home.short}</span>
+          <span className="font-display text-sm font-bold uppercase leading-none">{home.short}</span>
         </div>
         <div className="flex items-center gap-1">
           <span className={box}>1</span>
@@ -54,7 +54,7 @@ function MatchTop({ home, away, scoreAvatar }: { home: PreviewTeam; away: Previe
             <Crest team={away} />
             <span className="rounded bg-white/10 px-1 text-[8px] font-bold text-white/70">{away.rank}</span>
           </span>
-          <span className="font-display text-sm font-bold uppercase italic leading-none">{away.short}</span>
+          <span className="font-display text-sm font-bold uppercase leading-none">{away.short}</span>
         </div>
       </div>
     </div>
@@ -74,9 +74,9 @@ function Tabs({ active }: { active: 0 | 1 | 2 }) {
   );
 }
 
-const title = "font-display text-[15px] font-bold uppercase italic leading-none tracking-wide text-[#ff3b3b]";
+const title = "font-display text-[15px] font-bold uppercase leading-none tracking-wide text-[#ff3b3b]";
 const Save = () => (
-  <div className="absolute inset-x-0 bottom-0 bg-rouge px-3 pb-4 pt-3 text-center text-[11px] font-bold italic text-white shadow-[0_-8px_20px_rgba(0,0,0,0.4)]">
+  <div className="absolute inset-x-0 bottom-0 bg-rouge px-3 pb-4 pt-3 text-center text-[11px] font-bold text-white shadow-[0_-8px_20px_rgba(0,0,0,0.4)]">
     Enregistrer mon pronostic
   </div>
 );
@@ -90,7 +90,7 @@ function Form({ list, pts }: { list: string; pts: number }) {
           {r}
         </span>
       ))}
-      <span className="ml-1 text-[8px] italic text-white/60">{pts} pts</span>
+      <span className="ml-1 text-[8px] text-white/60">{pts} pts</span>
     </span>
   );
 }
@@ -134,7 +134,7 @@ export function MatchPhone({ home, away }: { home: PreviewTeam; away: PreviewTea
         {probs.map((p) => (
           <div key={p.label} className="rounded-lg bg-white/[0.06] py-1.5 text-center ring-1 ring-white/10">
             <p className="truncate px-1 text-[8px] font-bold uppercase text-white/60">{p.label}</p>
-            <p className="font-display text-2xl font-bold italic leading-none" style={{ color: p.c }}>
+            <p className="font-display text-2xl font-bold leading-none" style={{ color: p.c }}>
               {p.v}
               <span className="text-sm">%</span>
             </p>
@@ -173,8 +173,8 @@ export function ScorerPhone({ home, away, photo }: { home: PreviewTeam; away: Pr
         </span>
         <span className="min-w-0">
           <span className="block text-[8px] font-bold uppercase tracking-wide text-white/50">Mon buteur</span>
-          <span className="block font-display text-lg font-bold italic leading-tight">Valentin Rongier</span>
-          <span className="block text-[10px] font-bold italic text-green-400">+3 pts s’il marque</span>
+          <span className="block font-display text-lg font-bold leading-tight">Valentin Rongier</span>
+          <span className="block text-[10px] font-bold text-green-400">+3 pts s’il marque</span>
         </span>
       </div>
       <div className="rounded-xl bg-white/[0.05] p-2 ring-1 ring-white/10">
@@ -186,11 +186,11 @@ export function ScorerPhone({ home, away, photo }: { home: PreviewTeam; away: Pr
         ].map((p) => (
           <p key={p.n} className={`flex items-center gap-2 border-t border-white/5 py-1 text-[10px] ${p.on ? "text-white" : "text-white/70"}`}>
             <span className={`h-3 w-3 rounded-full ring-2 ${p.on ? "bg-rouge ring-rouge/40" : "ring-white/30"}`} />
-            <span className="font-semibold italic">{p.n}</span>
-            <span className="ml-auto font-bold italic text-orange-400">+{p.pts} pts</span>
+            <span className="font-semibold">{p.n}</span>
+            <span className="ml-auto font-bold text-orange-400">+{p.pts} pts</span>
           </p>
         ))}
-        <p className="mt-1 text-[8px] italic text-white/50">Points figés au coup d’envoi.</p>
+        <p className="mt-1 text-[8px] text-white/50">Points figés au coup d’envoi.</p>
       </div>
     </Phone>
   );

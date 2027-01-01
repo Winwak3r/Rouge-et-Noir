@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type React from "react";
 import { LeaguesPhone, LivePhone } from "./SitePreview";
 import { MatchPhone, ScorerPhone, type PreviewTeam } from "./MatchPreview";
 import { LandingHeader } from "./LandingHeader";
@@ -155,7 +156,15 @@ async function loadPreview(): Promise<{ home: PreviewTeam; away: PreviewTeam; ph
 }
 
 /** « @compte » d'après l'adresse Instagram réglée dans l'administration */
-const instagramHandle = (url: string) => "@" + (url.replace(/\/+$/, "").split("/").pop() ?? "");
+function instagramHandle(url: string): string {
+  try {
+    // https://www.instagram.com/compte/?igsh=… : le compte est le 1er élément du chemin (sans les paramètres)
+    const name = new URL(url).pathname.split("/").filter(Boolean)[0];
+    return name ? `@${name}` : "Instagram";
+  } catch {
+    return "Instagram";
+  }
+}
 
 function InstagramIcon({ className = "" }: { className?: string }) {
   return (
@@ -172,6 +181,18 @@ const strip = "box-decoration-clone bg-black/30 px-3 py-0.5 [-webkit-box-decorat
 // Chaque diapo : plein écran, contenu centré sous le bandeau blanc fixe
 const slide = "relative flex min-h-[100svh] items-center px-5 pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.75rem)] sm:px-8 lg:px-16 lg:pb-16 xl:px-24";
 
+/**
+ * Téléphone (dessiné à 300 px de large) réduit selon l'écran, en gardant sa place exacte dans la mise en page :
+ * 55 % sur téléphone, 75 % sur tablette, 90 % sur ordinateur.
+ */
+function Scaled({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return (
+    <div className={`h-[336px] w-[165px] shrink-0 sm:h-[458px] sm:w-[225px] lg:h-[550px] lg:w-[270px] ${className}`}>
+      <div className="w-[300px] origin-top-left scale-[0.55] sm:scale-75 lg:scale-90">{children}</div>
+    </div>
+  );
+}
+
 function Next({ href, label }: { href: string; label: string }) {
   return (
     <a href={href} aria-label={label} className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 animate-bounce text-white/60 hover:text-white sm:block">
@@ -185,7 +206,7 @@ function Next({ href, label }: { href: string; label: string }) {
 /**
  * Accueil des visiteurs sans compte : un bandeau blanc fixe et quatre diapos plein écran sur le fond rouge & noir.
  * 1. Le jeu : titre, accroche, Instagram, boutons et un téléphone (match en direct et points de la ligue).
- * 2. Les compétitions : deux téléphones inclinés (page d'un match, choix du buteur).
+ * 2. Les compétitions : deux téléphones côte à côte (page d'un match, choix du buteur).
  * 3. Les ligues : téléphone « Mes Ligues » et le clip de présentation.
  * 4. L'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
  */
@@ -212,7 +233,7 @@ export async function Landing() {
         {/* ─── Diapo 1 : le jeu ─── */}
         <section className={slide}>
           <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
-            <div className="rounded-[2rem] bg-black/20 px-5 py-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.25)] ring-1 ring-white/10 sm:px-10 sm:py-12 lg:px-12 lg:py-14 lg:text-left">
+            <div className="py-4 text-center lg:py-8 lg:text-left">
               <h1 className={display}>
                 <span className="block whitespace-nowrap text-[7.6vw] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-[4.6rem]">Le jeu de pronos sur le</span>
                 <span className="mt-3 block">
@@ -225,18 +246,18 @@ export async function Landing() {
                 <span className={strip}>La passion nous rassemble, les pronos nous départagent&nbsp;!</span>
               </p>
               {instagram && (
-                <a
-                  href={instagram}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="group mt-5 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-[15px] font-semibold text-white/90 hover:text-white sm:text-lg lg:text-xl"
-                >
+                <p className="mt-5 flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-[15px] font-semibold text-white/90 sm:text-lg lg:justify-start lg:text-xl">
                   <span>Suis l’actualité du jeu sur Instagram</span>
-                  <span className="inline-flex items-center gap-2">
+                  <a
+                    href={instagram}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-center gap-2 font-bold text-white underline decoration-white/50 underline-offset-4 hover:decoration-white"
+                  >
                     <InstagramIcon className="h-6 w-6 transition-transform group-hover:scale-110 lg:h-7 lg:w-7" />
-                    <span className="font-bold underline-offset-4 group-hover:underline">{instagramHandle(instagram)}</span>
-                  </span>
-                </a>
+                    {instagramHandle(instagram)}
+                  </a>
+                </p>
               )}
               <div className="mt-8">
                 <Buttons />
@@ -252,21 +273,20 @@ export async function Landing() {
           <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
             <div className="space-y-5 text-center lg:space-y-7 lg:text-left">
               <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
-                <span className={strip}>Retrouve toutes les compétitions</span>
+                <span className={strip}>Retrouve toutes les compétitions de la saison.</span>
               </p>
-              <p className={`${display} text-[11vw] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.35)] sm:text-7xl lg:text-[5.4rem]`}>du Stade Rennais</p>
               <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
-                <span className={strip}>Prédis les scores… et un buteur&nbsp;!</span>
+                <span className={strip}>Prédis les scores… et un buteur rennais&nbsp;!</span>
               </p>
             </div>
-            {/* Deux téléphones inclinés : le choix du buteur (petit, derrière) et la page du match (grand) */}
-            <div className="relative mx-auto h-[25rem] w-full max-w-[22rem] sm:h-[34rem] sm:max-w-[32rem] lg:h-[40rem] lg:max-w-none">
-              <div className="absolute bottom-[9%] left-[-4%] origin-bottom-left rotate-[12deg] scale-[0.5] sm:left-[2%] sm:scale-[0.66] lg:left-[4%] lg:scale-[0.78]">
-                <ScorerPhone home={preview.home} away={preview.away} photo={preview.photo} />
-              </div>
-              <div className="absolute right-[-2%] top-[12%] origin-top-right rotate-[16deg] scale-[0.6] sm:right-[2%] sm:scale-[0.8] lg:right-[6%] lg:scale-[0.95]">
+            {/* Deux téléphones droits, côte à côte, qui se chevauchent légèrement : la page du match et le choix du buteur */}
+            <div className="flex justify-center lg:justify-end">
+              <Scaled className="relative z-10">
                 <MatchPhone home={preview.home} away={preview.away} />
-              </div>
+              </Scaled>
+              <Scaled className="-ml-3 sm:-ml-5 lg:-ml-6">
+                <ScorerPhone home={preview.home} away={preview.away} photo={preview.photo} />
+              </Scaled>
             </div>
           </div>
           <Next href="#ligues" label="Découvrir les ligues" />
