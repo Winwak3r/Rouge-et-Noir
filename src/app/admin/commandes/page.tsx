@@ -61,7 +61,11 @@ export default async function AdminOrdersPage() {
                         </span>
                         {o.label}
                       </p>
-                      {size && <p className="mt-0.5 inline-block rounded bg-amber-100 px-2 py-0.5 text-sm font-bold text-amber-900">Taille : {size}</p>}
+                      {size && (
+                        <p className="mt-1 text-base font-bold">
+                          <span className="text-neutral-500">Taille :</span> <span className="text-rouge">{size}</span>
+                        </p>
+                      )}
                     </div>
                     <span className="shrink-0 text-right text-xs text-neutral-500">
                       {formatDateTime(o.createdAt)}

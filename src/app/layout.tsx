@@ -46,7 +46,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const me = await getCurrentUser().catch(() => null);
   // Fenêtre partenaire d'accueil (Administration › Partenaires)
   const splash = await partnerSplash();
-  const showSplash = splash.enabled && (await adsEnabled());
+  // seulement pour un joueur connecté (pas sur les pages de connexion / visiteurs)
+  const showSplash = !!me && splash.enabled && (await adsEnabled());
   const myWp = me
     ? await prisma.user
         .findUnique({ where: { id: me.id }, select: { wallpaper: true } })
