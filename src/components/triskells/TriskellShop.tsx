@@ -119,8 +119,6 @@ export async function TriskellShop({ userId, balance }: { userId: string; balanc
         kind={item.kind}
         leagues={item.kind === "bonus" ? leagues : undefined}
         treasures={item.kind === "bonus" ? treasures : undefined}
-        defaultDetails={item.kind === "gift" ? defaultDetails : undefined}
-        sizes={SIZED_ITEMS.has(item.id) ? JERSEY_SIZES : undefined}
       />
     );
   };
