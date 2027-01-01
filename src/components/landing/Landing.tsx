@@ -177,7 +177,12 @@ function InstagramIcon({ className = "" }: { className?: string }) {
 }
 
 // Chaque diapo : plein écran, contenu centré sous le bandeau blanc fixe
-const slide = "relative flex min-h-[100svh] items-center px-5 pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.75rem)] sm:px-8 lg:px-16 lg:pb-16 xl:px-24";
+const side = "relative flex items-center px-5 sm:px-8 lg:px-16 xl:px-24";
+// 1re diapo : sous le bandeau fixe ; diapos 2 et 3 : resserrées ; la 4e (actus) garde un grand espace au-dessus
+const slide1 = `${side} pb-12 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.5rem)] lg:min-h-[calc(100svh-4rem)]`;
+const slide = `${side} pb-12 pt-4 lg:pt-2`;
+const slide3 = `${side} pb-16 pt-4 lg:pb-20 lg:pt-2`;
+const slide4 = `${side} min-h-[100svh] pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+2rem)]`;
 
 /**
  * Téléphone (dessiné à 300 px de large) réduit selon l'écran, en gardant sa place exacte dans la mise en page :
@@ -226,10 +231,10 @@ export async function Landing() {
       {/* Pleine largeur, au-delà de la colonne centrale du site */}
       <div className="recap-bg relative left-1/2 w-screen -translate-x-1/2 text-white" style={{ marginTop: "calc(-1 * var(--main-pt, 1.5rem))" }}>
         {/* Page visiteur : en-tête du site remplacé par le bandeau blanc, pas de marge en bas, barre d'état blanche */}
-        <style>{"header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #ffffff !important; }"}</style>
+        <style>{"header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #0e0e0e !important; }"}</style>
 
         {/* ─── Diapo 1 : le jeu ─── */}
-        <section className={slide}>
+        <section className={slide1}>
           <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
             <div className="py-4 text-center lg:py-8 lg:text-left">
               <h1 className={display}>
@@ -267,7 +272,7 @@ export async function Landing() {
         </section>
 
         {/* ─── Diapo 2 : les compétitions et le buteur ─── */}
-        <section id="competitions" className={slide}>
+        <section id="competitions" className={`${slide} scroll-mt-[var(--landing-bar)]`}>
           <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
             <div className="space-y-5 text-center lg:space-y-7 lg:text-left">
               <p className={`${text} text-balance text-[6.4vw] leading-[1.25] sm:text-4xl lg:text-[2.9rem]`}>
@@ -291,7 +296,7 @@ export async function Landing() {
         </section>
 
         {/* ─── Diapo 3 : les ligues et le clip de présentation ─── */}
-        <section id="ligues" className={slide}>
+        <section id="ligues" className={`${slide3} scroll-mt-[var(--landing-bar)]`}>
           {/* Téléphone : texte, téléphone puis clip · ordinateur : téléphone à gauche, texte et clip à droite */}
           <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8">
             <p className={`${text} text-center text-[5.6vw] leading-[1.35] sm:text-3xl lg:col-start-2 lg:row-start-1 lg:text-left lg:text-[2.6rem]`}>
@@ -311,7 +316,7 @@ export async function Landing() {
         </section>
 
         {/* ─── Diapo 4 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
-        <section id="actu" className={slide}>
+        <section id="actu" className={slide4}>
           <div className="landing-zoom mx-auto w-full max-w-5xl">
             {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
             <h2 className={`${display} mb-8 text-center`}>

@@ -56,7 +56,7 @@ function DownloadIcon({ className = "" }: { className?: string }) {
   );
 }
 
-const STEPS: Record<Platform, { title: string; steps: ReactNode[] }> = {
+const STEPS: Record<Platform | "installed", { title: string; steps: ReactNode[] }> = {
   ios: {
     title: "Installer Rouge & Noir sur ton iPhone",
     steps: [
@@ -94,6 +94,10 @@ const STEPS: Record<Platform, { title: string; steps: ReactNode[] }> = {
       </>,
     ],
   },
+  installed: {
+    title: "Rouge & Noir est déjà installé",
+    steps: [<>Ouvre-le depuis son icône sur ton écran d’accueil ou dans tes applications.</>],
+  },
   desktop: {
     title: "Installer Rouge & Noir sur ton ordinateur",
     steps: [
@@ -111,12 +115,12 @@ const STEPS: Record<Platform, { title: string; steps: ReactNode[] }> = {
 /**
  * Bouton « Télécharger » : installe le site comme une application avec le navigateur de l'appareil.
  * Chrome, Edge, Android : fenêtre d'installation du navigateur. iPhone, Safari, Firefox : pas d'installation
- * automatique possible, une petite fenêtre explique les étapes. Masqué si le site est déjà ouvert en application.
+ * automatique possible, une petite fenêtre explique les étapes. Toujours affiché (déjà installé : un message le dit).
  */
 export function InstallButton({ className = "", compact = false }: { className?: string; compact?: boolean }) {
   const [ready, setReady] = useState(false);
   const [installed, setInstalled] = useState(false);
-  const [help, setHelp] = useState<Platform | null>(null);
+  const [help, setHelp] = useState<Platform | "installed" | null>(null);
 
   useEffect(() => {
     setReady(true);
@@ -136,8 +140,6 @@ export function InstallButton({ className = "", compact = false }: { className?:
     return () => window.removeEventListener("keydown", onKey);
   }, [help]);
 
-  if (installed) return null;
-
   const install = async () => {
     const ev = window.__rnInstall;
     if (ev) {
@@ -149,7 +151,7 @@ export function InstallButton({ className = "", compact = false }: { className?:
       }
       return;
     }
-    setHelp(detectPlatform());
+    setHelp(installed ? "installed" : detectPlatform());
   };
 
   const info = help ? STEPS[help] : null;
@@ -157,8 +159,8 @@ export function InstallButton({ className = "", compact = false }: { className?:
   return (
     <>
       <button type="button" onClick={install} aria-label="Télécharger l’application Rouge & Noir" className={className}>
-        <DownloadIcon className={compact ? "" : "hidden xl:block"} />
-        {!compact && <span>Télécharger</span>}
+        <DownloadIcon className="h-4 w-4 shrink-0 sm:h-[18px] sm:w-[18px]" />
+        {!compact && <span className="max-[359px]:hidden">Télécharger</span>}
       </button>
       {ready &&
         info &&
