@@ -398,13 +398,13 @@ body::before {
   --wp-size: cover;
   --wp-pos: center;
 }
-:root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-clair.jpg"); }
-:root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-sombre.jpg"); --color-page: #08080a; }
+:root[data-wp-user="trame"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/trame-v2-clair.jpg"); --color-page: #ffffff; }
+:root[data-wp-user="trame"][data-theme="dark"] { --wallpaper: url("/backgrounds/trame-v2-sombre.jpg"); --color-page: #000000; }
 :root[data-wp-user="onde"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/onde-clair.jpg"); --color-page: #ffffff; }
 :root[data-wp-user="onde"][data-theme="dark"] { --wallpaper: url("/backgrounds/onde-sombre.jpg"); --color-page: #000000; }
 /* Maillot third : rose et noir en clair, prune et rose en sombre */
-:root[data-wp-user="third"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/third-clair.jpg"); --color-page: #fda5cf; }
-:root[data-wp-user="third"][data-theme="dark"] { --wallpaper: url("/backgrounds/third-sombre.jpg"); --color-page: #14060e; }
+:root[data-wp-user="third"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/third-v2-clair.jpg"); --color-page: #fda5cf; }
+:root[data-wp-user="third"][data-theme="dark"] { --wallpaper: url("/backgrounds/third-v2-sombre.jpg"); --color-page: #0c0208; }
 /* Téléphone en hauteur : on garde le coin à points rouges de la trame plutôt que le centre vide */
 @media (orientation: portrait) {
   :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"],
@@ -435,12 +435,12 @@ body::before {
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
 .wp-swatch-trame > span, .wp-swatch-onde > span, .wp-swatch-third > span { background-repeat: no-repeat; background-size: cover; background-position: center; }
 .wp-swatch-trame > span { background-position: left bottom; }
-.wp-swatch-trame > span:first-child { background-image: url("/backgrounds/trame-clair-mini.jpg"); }
-.wp-swatch-trame > span:last-child { background-image: url("/backgrounds/trame-sombre-mini.jpg"); }
+.wp-swatch-trame > span:first-child { background-image: url("/backgrounds/trame-v2-clair-mini.jpg"); }
+.wp-swatch-trame > span:last-child { background-image: url("/backgrounds/trame-v2-sombre-mini.jpg"); }
 .wp-swatch-onde > span:first-child { background-image: url("/backgrounds/onde-clair-mini.jpg"); }
 .wp-swatch-onde > span:last-child { background-image: url("/backgrounds/onde-sombre-mini.jpg"); }
-.wp-swatch-third > span:first-child { background-image: url("/backgrounds/third-clair-mini.jpg"); }
-.wp-swatch-third > span:last-child { background-image: url("/backgrounds/third-sombre-mini.jpg"); }
+.wp-swatch-third > span:first-child { background-image: url("/backgrounds/third-v2-clair-mini.jpg"); }
+.wp-swatch-third > span:last-child { background-image: url("/backgrounds/third-v2-sombre-mini.jpg"); }
 
 
 /* Thème clair : en-têtes des matchs (fermés) grisés ; au survol, teinte légère de la couleur de la compétition */
