@@ -97,7 +97,7 @@ export function HomeStickyMatch(props: {
       tabIndex={show ? 0 : -1}
       onClick={() => scrollPageTop("smooth")}
       title="Revenir en haut"
-      className={`fixed inset-x-0 z-[25] w-full border-b ${props.only === "mobile" ? "block lg:hidden" : props.only === "desktop" ? "hidden lg:block" : "block"} border-neutral-200 bg-[var(--header-bg)] text-left shadow-sm transition-all duration-300 ${
+      className={`glass-bar fixed inset-x-0 z-[25] w-full border-b ${props.only === "mobile" ? "block lg:hidden" : props.only === "desktop" ? "hidden lg:block" : "block"} border-neutral-200 bg-[var(--header-bg)] text-left shadow-sm transition-all duration-300 ${
         show ? "translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
       }`}
       style={{ top }}

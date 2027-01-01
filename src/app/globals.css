@@ -977,3 +977,31 @@ body::before {
 .landing-bar { background-color: rgba(14, 14, 14, 0.62); -webkit-backdrop-filter: blur(14px) saturate(1.3); backdrop-filter: blur(14px) saturate(1.3); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06), 0 8px 24px rgba(0, 0, 0, 0.25); }
 /* Sans flou (anciens navigateurs) : noir plus couvrant pour garder le texte lisible */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) { .landing-bar { background-color: rgba(14, 14, 14, 0.9); } }
+
+/* Calendrier « Durée de la ligue » : jour actuel en cercle plein (noir en thème clair, blanc en thème sombre) */
+.cal-today { background-color: #111111; color: #ffffff; }
+:root[data-theme="dark"] .cal-today { background-color: #ffffff; color: #111111; }
+
+/*
+ * Barres des menus et barres fixes translucides (téléphone, iPhone, ordinateur) : fond de l'en-tête à 78 %,
+ * flouté derrière. Le flou est posé sur un pseudo-élément, pas sur la barre : une fenêtre en position fixe
+ * placée dans la barre reste ainsi calée sur l'écran.
+ */
+.glass-bar { isolation: isolate; }
+@supports (background-color: color-mix(in srgb, white 50%, transparent)) {
+  .glass-bar { background-color: transparent !important; }
+  .glass-bar::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: color-mix(in srgb, var(--header-bg) 78%, transparent);
+    -webkit-backdrop-filter: saturate(1.6) blur(18px);
+    backdrop-filter: saturate(1.6) blur(18px);
+  }
+  .status-cap { background-color: color-mix(in srgb, var(--header-bg) 78%, transparent); -webkit-backdrop-filter: saturate(1.6) blur(18px); backdrop-filter: saturate(1.6) blur(18px); }
+}
+
+/* Pas de zoom au double toucher : les barres fixes restent calées sur l'écran */
+html { touch-action: manipulation; }

@@ -2,13 +2,14 @@
 
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect, useState, useTransition } from "react";
+import { useActionState, useEffect, useState, useTransition, type ChangeEvent, type FormEvent } from "react";
 import { createLeagueAction, deleteLeagueAction, joinLeagueAction, leaveLeagueAction, type LeagueState } from "@/app/actions/leagues";
 import { toSquareJpeg } from "./AvatarEditor";
 import { toRewardJpeg } from "./RewardPhoto";
 import { CompetitionsField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
+import { LeagueRecap } from "./LeagueRecap";
 
 /** Envoie la photo d'une récompense (place « 1 » … « 10 » ou « last »), réduite dans le navigateur. */
 async function uploadRewardImage(leagueId: string, slot: string, file: File): Promise<void> {
@@ -76,6 +77,25 @@ export function CreateLeagueForm({
   const [preview, setPreview] = useState<string | null>(null);
   const [imgError, setImgError] = useState<string | null>(null);
   const [rewardPhotos, setRewardPhotos] = useState<Record<string, File>>({});
+  // Récapitulatif avant la création réelle de la ligue
+  const [recap, setRecap] = useState<FormData | null>(null);
+  const review = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    const name = String(fd.get("name") ?? "").trim();
+    const error =
+      name.length < 3
+        ? "Donne un nom à ta ligue (3 caractères au moins)."
+        : fd.getAll("competitions").length === 0
+          ? "Choisis au moins une compétition."
+          : fd.get("duration") === "partial" && !fd.get("endsOn")
+            ? "Choisis dans le calendrier le jour de fin de ta ligue."
+            : fd.get("duration") === "partial" && Number(fd.get("endsMatches") ?? 0) === 0
+              ? "Aucun match n’est prévu d’ici là : choisis un jour de fin plus lointain."
+              : null;
+    setState(error ? { error } : {});
+    if (!error) setRecap(fd);
+  };
 
   // Tout se fait dans une seule fonction : création, PUIS envoi de l'image, PUIS fermeture.
   // (Dans la fenêtre de bienvenue, la création fait disparaître la fenêtre : un envoi déclenché
@@ -84,6 +104,7 @@ export function CreateLeagueForm({
     start(async () => {
       const r = await createLeagueAction({}, fd);
       setState(r);
+      if (!r.leagueId) setRecap(null); // erreur : retour au formulaire, message affiché sous le bouton
       if (r.leagueId && picked) {
         await uploadLeagueImage(r.leagueId, picked).catch((e) => setImgError((e as Error).message));
       }
@@ -107,7 +128,7 @@ export function CreateLeagueForm({
     });
 
   return (
-    <form action={submit} className="space-y-4">
+    <form onSubmit={review} className="space-y-4">
       {/* En-tête de la ligue, comme le profil d'un joueur : photo ronde, nom, description */}
       <div className="flex items-center gap-4 sm:gap-6">
         <label
@@ -161,8 +182,20 @@ export function CreateLeagueForm({
       {matches && <LeagueDurationField matches={matches} />}
       {withRewards && <RewardsField onPhotos={setRewardPhotos} />}
       <button disabled={pending} className="btn-primary">
-        {pending ? "Création…" : "Créer la ligue"}
+        {pending ? "Création…" : "Voir le récapitulatif"}
       </button>
+      {recap && (
+        <LeagueRecap
+          data={recap}
+          photo={preview}
+          rewardPhotos={rewardPhotos}
+          logos={logos}
+          withRewards={withRewards}
+          pending={pending}
+          onEdit={() => setRecap(null)}
+          onConfirm={() => submit(recap)}
+        />
+      )}
       <Msg state={state} />
       {imgError && <p className="text-sm text-orange-700">Ligue créée, mais une photo n’a pas pu être envoyée : {imgError}</p>}
     </form>
@@ -199,14 +232,33 @@ export function RewardsField({
   const highest = defaults ? defaults.ranks.reduce((n, t, i) => (t ? i + 1 : n), 0) : 0;
   const [count, setCount] = useState(Math.max(3, highest));
   const [photos, setPhotos] = useState<Record<string, { file: File; url: string }>>({});
+  // Textes des places 1 à 10 (suivis ici pour pouvoir retirer une place ajoutée et remonter les suivantes)
+  const [values, setValues] = useState<string[]>(() => Array.from({ length: 10 }, (_, i) => defaults?.ranks[i] ?? ""));
+  const publish = (next: Record<string, { file: File; url: string }>) =>
+    onPhotos?.(Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v.file])));
   const pick = (slot: string, file: File | undefined) => {
     setPhotos((p) => {
       const next = { ...p };
       if (file) next[slot] = { file, url: URL.createObjectURL(file) };
       else delete next[slot];
-      onPhotos?.(Object.fromEntries(Object.entries(next).map(([k, v]) => [k, v.file])));
+      publish(next);
       return next;
     });
+  };
+  /** Retire la place `rank` (4e à 10e) : les places suivantes remontent d'un cran, avec leur photo */
+  const removePlace = (rank: number) => {
+    setValues((v) => [...v.slice(0, rank - 1), ...v.slice(rank), ""]);
+    setPhotos((p) => {
+      const next: Record<string, { file: File; url: string }> = {};
+      for (const [k, v] of Object.entries(p)) {
+        const n = Number(k);
+        if (k === "last" || n < rank) next[k] = v;
+        else if (n > rank) next[String(n - 1)] = v;
+      }
+      publish(next);
+      return next;
+    });
+    setCount((c) => Math.max(3, c - 1));
   };
   const places = [...Array.from({ length: count }, (_, i) => ({ key: `reward_${i + 1}`, slot: String(i + 1), rank: i + 1 }))];
   const row = ({ key, slot, rank }: { key: string; slot: string; rank: number }) => {
@@ -229,7 +281,9 @@ export function RewardsField({
         <input
           name={key}
           maxLength={80}
-          defaultValue={(rank === 0 ? defaults?.last : defaults?.ranks[rank - 1]) ?? ""}
+          {...(rank === 0
+            ? { defaultValue: defaults?.last ?? "" }
+            : { value: values[rank - 1], onChange: (e: ChangeEvent<HTMLInputElement>) => setValues((v) => v.map((x, i) => (i === rank - 1 ? e.target.value : x))) })}
           className="min-w-0 flex-1 bg-transparent px-1 py-1 text-sm outline-none placeholder:text-neutral-400"
           placeholder={rank === 1 ? "Ex. Le maillot de la saison" : rank === 0 ? "Ex. Paie sa tournée au Roazhon Park" : "Récompense"}
           aria-label={rank === 0 ? "Récompense du dernier" : `Récompense du ${placeName(rank)}`}
@@ -251,6 +305,20 @@ export function RewardsField({
             <span className="sr-only">{`Photo de la récompense du ${placeName(rank)}`}</span>
             <input type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" className="hidden" onChange={(e) => pick(slot, e.target.files?.[0])} />
           </label>
+        )}
+        {/* Places ajoutées (4e à 10e) : on peut les retirer */}
+        {rank >= 4 && (
+          <button
+            type="button"
+            onClick={() => removePlace(rank)}
+            aria-label={`Retirer la ${placeName(rank)} place`}
+            title={`Retirer la ${placeName(rank)} place`}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-neutral-400 hover:bg-red-50 hover:text-red-600"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+            </svg>
+          </button>
         )}
       </div>
     );

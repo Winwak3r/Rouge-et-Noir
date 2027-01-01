@@ -28,7 +28,7 @@ export function LeagueEndNotice({ notices }: { notices: Notice[] }) {
       {notices.map((n) => (
         <div
           key={n.leagueId}
-          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-rouge px-4 py-3 text-sm text-white shadow-lg shadow-rouge/30"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl bg-rouge/85 px-4 py-3 text-sm text-white shadow-lg shadow-rouge/30 backdrop-blur-md"
         >
           <svg aria-hidden viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" className="shrink-0">
             <path d="M12 9v4M12 17h.01" />

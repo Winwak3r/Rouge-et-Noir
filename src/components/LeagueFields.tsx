@@ -66,7 +66,7 @@ export function CompetitionsField({
               <label
                 key={code}
                 title={COMPETITIONS[code].label}
-                className={`relative grid h-24 w-24 cursor-pointer place-items-center rounded-2xl border-2 bg-white p-3 shadow-sm transition-all sm:h-28 sm:w-28 ${
+                className={`relative block h-[4.5rem] w-[4.5rem] shrink-0 cursor-pointer rounded-2xl border-2 bg-white shadow-sm transition-all sm:h-20 sm:w-20 ${
                   on ? "border-noir ring-2 ring-noir/10" : "border-neutral-300 opacity-45 grayscale hover:opacity-70"
                 }`}
               >
@@ -81,15 +81,15 @@ export function CompetitionsField({
                 />
                 {logos[code] ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logos[code]} alt="" className="h-full w-full object-contain" />
+                  <img src={logos[code]} alt="" className="absolute inset-2 h-[calc(100%-1rem)] w-[calc(100%-1rem)] object-contain" />
                 ) : (
-                  <span aria-hidden className={`grid h-full w-full place-items-center rounded-xl font-display text-3xl font-bold text-white ${COMPETITIONS[code].bgClass}`}>
+                  <span aria-hidden className={`absolute inset-1.5 grid place-items-center rounded-xl font-display text-2xl font-bold text-white ${COMPETITIONS[code].bgClass}`}>
                     {TILE_SHORT[code] ?? code.slice(0, 3)}
                   </span>
                 )}
                 <span
                   aria-hidden
-                  className={`absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full text-sm font-bold text-white shadow ${on ? "bg-rouge" : "hidden"}`}
+                  className={`absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full text-xs font-bold text-white shadow ${on ? "bg-rouge" : "hidden"}`}
                 >
                   ✓
                 </span>

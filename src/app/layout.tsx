@@ -29,8 +29,17 @@ export const metadata: Metadata = {
   icons: { apple: "/apple-touch-icon.png" },
 };
 
+const NO_PINCH_SCRIPT =
+  "['gesturestart','gesturechange'].forEach(function(t){document.addEventListener(t,function(e){e.preventDefault()},{passive:false})});" +
+  "document.addEventListener('touchmove',function(e){if(e.touches&&e.touches.length>1)e.preventDefault()},{passive:false});";
+
 export const viewport: Viewport = {
   viewportFit: "cover", // barre du bas au-dessus de la zone du geste d'accueil (iPhone)
+  // Pas de zoom (pincement ni zoom automatique sur un champ) : sur iPhone, un zoom décalait les barres fixes
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
@@ -59,6 +68,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-screen overflow-x-clip bg-page font-sans text-neutral-900 antialiased">
         {/* Écran de chargement partenaire : en tête de page, avant le site, pour qu'il n'apparaisse jamais derrière */}
         {showSplash && <script dangerouslySetInnerHTML={{ __html: SPLASH_SEEN_SCRIPT }} />}
+        {/* iPhone (Safari ignore « user-scalable=no ») : le pincement est bloqué pour garder les barres fixes en place */}
+        <script dangerouslySetInnerHTML={{ __html: NO_PINCH_SCRIPT }} />
         {showSplash && (
           <PartnerSplash
             name={splash.name}

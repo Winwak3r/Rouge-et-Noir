@@ -101,6 +101,9 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
         // le résumé sous « Jusqu'à la fin de la saison »
         <div className="space-y-3 rounded-xl border border-neutral-200 p-3 sm:grid sm:grid-cols-2 sm:gap-2 sm:space-y-0 sm:p-0">
           <input type="hidden" name="endsOn" value={end ?? ""} />
+          {/* pour le récapitulatif avant création (ignorés par le serveur) */}
+          <input type="hidden" name="endsMatches" value={end ? String(until.length) : ""} />
+          <input type="hidden" name="endsLast" value={lastOne?.label ?? ""} />
           <div className="space-y-3 sm:p-3">
           <div className="flex items-center justify-between">
             <button type="button" onClick={() => shift(-1)} disabled={!canPrev} aria-label="Mois précédent" className="grid h-8 w-8 place-items-center rounded-full hover:bg-neutral-100 disabled:opacity-30 sm:h-9 sm:w-9 sm:border sm:border-neutral-300 sm:bg-[var(--color-surface)] sm:shadow-sm sm:hover:border-rouge sm:hover:text-rouge">
@@ -143,15 +146,11 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
                   aria-label={`${longDay(d)}${isToday ? " (aujourd’hui, création de la ligue)" : ""}${games ? ` : ${games.map((g) => g.label).join(", ")}` : ""}`}
                   className={`relative grid h-10 place-items-center rounded-lg text-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:text-neutral-300 ${
                     on ? "bg-rouge font-bold text-white" : inside ? "bg-rouge/10" : "hover:bg-neutral-100"
-                  } ${games && !on ? "font-bold" : ""} ${isToday ? "sm:font-bold sm:ring-2 sm:ring-inset sm:ring-noir" : ""}`}
+                  } ${games && !on ? "font-bold" : ""}`}
                 >
-                  {isToday && (
-                    <span aria-hidden className={`absolute left-1/2 top-0.5 hidden -translate-x-1/2 text-[8px] font-bold uppercase leading-none sm:block ${on ? "text-white" : "text-rouge"}`}>
-                      auj.
-                    </span>
-                  )}
-                  {Number(d.slice(8))}
-                  {games && <span aria-hidden className={`absolute bottom-1 h-1.5 w-1.5 rounded-full ${on ? "bg-white" : "bg-rouge"}`} />}
+                  {/* Jour actuel (création de la ligue) : cercle plein, noir en thème clair, blanc en thème sombre */}
+                  <span className={isToday && !on ? "cal-today grid h-8 w-8 place-items-center rounded-full font-bold" : ""}>{Number(d.slice(8))}</span>
+                  {games && <span aria-hidden className={`absolute h-1.5 w-1.5 rounded-full ${isToday && !on ? "bottom-0.5 ring-2 ring-[var(--color-surface)]" : "bottom-1"} ${on ? "bg-white" : "bg-rouge"}`} />}
                 </button>
               );
             })}
@@ -160,8 +159,8 @@ export function LeagueDurationField({ matches }: { matches: DurationMatch[] }) {
             <span className="inline-flex items-center gap-1.5">
               <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-rouge" /> jour de match du Stade Rennais
             </span>
-            <span className="hidden items-center gap-1.5 sm:inline-flex">
-              <span aria-hidden className="h-3 w-3 rounded ring-2 ring-inset ring-noir" /> aujourd’hui (création de la ligue)
+            <span className="inline-flex items-center gap-1.5">
+              <span aria-hidden className="cal-today h-3 w-3 rounded-full" /> aujourd’hui (création de la ligue)
             </span>
           </p>
           </div>

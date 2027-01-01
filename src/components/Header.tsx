@@ -106,7 +106,7 @@ export async function Header() {
   const rankText = me && me.scoredMatches > 0 ? ordinalFr(me.rank) : "—";
 
   return (
-    <header className="site-header sticky top-0 z-30 border-b border-neutral-200 bg-[var(--header-bg)] pt-[env(safe-area-inset-top)]">
+    <header className="site-header glass-bar sticky top-0 z-30 border-b border-neutral-200 bg-[var(--header-bg)] pt-[env(safe-area-inset-top)]">
       {user && !user.emailVerifiedAt && <VerifyEmailBanner email={user.email} />}
       {/* Première connexion (ou aucune ligue) : rejoindre ou créer une ligue */}
       {/* Sans ligue : le didacticiel d'abord (première connexion), puis rejoindre ou créer une ligue */}
