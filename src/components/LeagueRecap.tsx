@@ -98,18 +98,23 @@ export function LeagueRecap({
             {/* Compétitions */}
             <div className="grid gap-2 py-4 sm:grid-cols-[7.5rem_minmax(0,1fr)] sm:items-center">
               <dt className={label}>Compétitions</dt>
-              <dd className="flex flex-wrap gap-2">
+              {/* Logos seuls, comme dans la création : même taille, sur une seule ligne */}
+              <dd className="flex flex-nowrap gap-2">
                 {comps.map((c) => (
-                  <span key={c} className="inline-flex items-center gap-2 rounded-xl border border-[#e5e5e5] bg-[#ffffff] py-1 pl-1 pr-3 text-sm font-semibold text-[#111111]">
-                    <span className="relative h-8 w-8 shrink-0">
-                      {logos[c] ? (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={logos[c]} alt="" className="absolute inset-0.5 h-[calc(100%-4px)] w-[calc(100%-4px)] object-contain" />
-                      ) : (
-                        <span className={`absolute inset-0 grid place-items-center rounded-lg font-display text-xs font-bold text-white ${COMPETITIONS[c].bgClass}`}>{SHORT[c]}</span>
-                      )}
-                    </span>
-                    {COMPETITIONS[c].label}
+                  <span
+                    key={c}
+                    title={COMPETITIONS[c].label}
+                    className="relative block h-14 w-14 shrink-0 rounded-xl border-2 border-[#111111] bg-[#ffffff] shadow-sm"
+                  >
+                    <span className="sr-only">{COMPETITIONS[c].label}</span>
+                    {logos[c] ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={logos[c]} alt="" className="absolute inset-1.5 h-[calc(100%-0.75rem)] w-[calc(100%-0.75rem)] object-contain" />
+                    ) : (
+                      <span aria-hidden className={`absolute inset-1 grid place-items-center rounded-lg font-display text-lg font-bold text-white ${COMPETITIONS[c].bgClass}`}>
+                        {SHORT[c]}
+                      </span>
+                    )}
                   </span>
                 ))}
               </dd>

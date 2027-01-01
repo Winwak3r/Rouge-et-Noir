@@ -1,5 +1,6 @@
 "use client";
 
+import { requestLeave } from "./LeaveGuard";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
@@ -33,11 +34,13 @@ export function PageTitle({
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
 
-  const back = () => {
-    const fromSite = document.referrer.startsWith(window.location.origin);
-    if (fromSite && window.history.length > 1) router.back();
-    else router.push("/");
-  };
+  // La page peut demander confirmation avant de partir (formulaire commencé, voir LeaveGuard)
+  const back = () =>
+    requestLeave(() => {
+      const fromSite = document.referrer.startsWith(window.location.origin);
+      if (fromSite && window.history.length > 1) router.back();
+      else router.push("/");
+    });
 
   // Hauteur de l'en-tête du site (la barre compacte se place juste dessous)
   useEffect(() => {

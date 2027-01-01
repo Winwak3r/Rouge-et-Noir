@@ -10,6 +10,7 @@ import { CompetitionsField } from "./LeagueFields";
 import type { CompetitionCode } from "@/lib/competitions";
 import { LeagueDurationField, type DurationMatch } from "./LeagueDurationField";
 import { LeagueRecap } from "./LeagueRecap";
+import { LeaveGuard } from "./LeaveGuard";
 
 /** Envoie la photo d'une récompense (place « 1 » … « 10 » ou « last »), réduite dans le navigateur. */
 async function uploadRewardImage(leagueId: string, slot: string, file: File): Promise<void> {
@@ -79,6 +80,8 @@ export function CreateLeagueForm({
   const [rewardPhotos, setRewardPhotos] = useState<Record<string, File>>({});
   // Récapitulatif avant la création réelle de la ligue
   const [recap, setRecap] = useState<FormData | null>(null);
+  // Formulaire commencé : confirmation avant de quitter la page (page « Créer / Rejoindre »)
+  const [dirty, setDirty] = useState(false);
   const review = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
@@ -117,6 +120,7 @@ export function CreateLeagueForm({
         }
       }
       if (r.leagueId) {
+        setDirty(false); // ligue créée : plus rien à perdre
         if (onDone) {
           router.refresh();
           onDone();
@@ -128,7 +132,14 @@ export function CreateLeagueForm({
     });
 
   return (
-    <form onSubmit={review} className="space-y-4">
+    <form onSubmit={review} onChange={() => setDirty(true)} className="space-y-4">
+      {withRewards && (
+        <LeaveGuard
+          active={dirty && !pending}
+          title="Quitter la création ?"
+          text="Ta ligue n’est pas encore créée : si tu quittes maintenant, toutes les informations saisies seront perdues."
+        />
+      )}
       {/* En-tête de la ligue, comme le profil d'un joueur : photo ronde, nom, description */}
       <div className="flex items-center gap-4 sm:gap-6">
         <label
