@@ -66,7 +66,7 @@ export function JoinLeagueForm({ onDone }: { onDone?: () => void }) {
         {canScan && <p className="text-xs font-bold uppercase tracking-wide text-neutral-500">Avec un code</p>}
         <div className="flex gap-2">
           <input ref={input} name="code" required placeholder="Code de la ligue (ex. K7PM3QXA)" autoComplete="off" className="input uppercase" aria-label="Code de la ligue" />
-          <button disabled={pending} className="btn-primary shrink-0">
+          <button disabled={pending} className="btn-primary shrink-0 !bg-[#1D4ED8] hover:!bg-[#1a44bf] focus-visible:!outline-[#1D4ED8]">
             {pending ? "…" : "Rejoindre"}
           </button>
         </div>
@@ -83,7 +83,7 @@ export function JoinLeagueForm({ onDone }: { onDone?: () => void }) {
           <button
             type="button"
             onClick={() => setScan(true)}
-            className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-rouge px-4 py-3 font-bold text-rouge transition-colors hover:bg-rouge hover:text-white"
+            className="flex w-full items-center justify-center gap-3 rounded-xl border-2 border-[#1D4ED8] px-4 py-3 font-bold text-[#1D4ED8] transition-colors hover:bg-[#1D4ED8] hover:text-white"
           >
             <svg aria-hidden viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" />
