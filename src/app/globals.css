@@ -968,3 +968,8 @@ body::before {
 }
 .rr-ad-text { animation: rr-up 0.45s ease-out 0.7s both; }
 @media (prefers-reduced-motion: reduce) { .rr-ad-in, .rr-ad-text { animation: none; } }
+
+/* Page visiteur : hauteur du bandeau blanc fixe (logo et boutons) */
+:root { --landing-bar: 60px; }
+@media (min-width: 640px) { :root { --landing-bar: 76px; } }
+@media (min-width: 1024px) { :root { --landing-bar: 96px; } }

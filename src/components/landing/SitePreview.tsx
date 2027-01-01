@@ -7,27 +7,51 @@ import type { ReactNode } from "react";
  * Coque de téléphone (encoche, bords arrondis) autour d'un écran sombre. Seul le haut du téléphone est montré
  * (`visible` : part de la hauteur gardée) ; le bas s'efface progressivement (`fade` : longueur du fondu).
  */
-export function Phone({ children, label, visible = 0.84, fade = 0.13 }: { children: ReactNode; label: string; visible?: number; fade?: number }) {
-  const mask = `linear-gradient(to bottom, #000 ${Math.round((1 - fade) * 100)}%, transparent 100%)`;
+export function Phone({
+  children,
+  label,
+  visible = 0.84,
+  fade = 0.13,
+  full = false,
+  className = "w-[270px] sm:w-[300px]",
+  bottom,
+}: {
+  children: ReactNode;
+  label: string;
+  visible?: number;
+  fade?: number;
+  /** Téléphone entier (pas de fondu en bas) */
+  full?: boolean;
+  /** Largeur du téléphone (classes Tailwind) */
+  className?: string;
+  /** Barre collée au bas de l'écran (ex. « Enregistrer mon pronostic ») */
+  bottom?: ReactNode;
+}) {
+  const mask = full ? undefined : `linear-gradient(to bottom, #000 ${Math.round((1 - fade) * 100)}%, transparent 100%)`;
   return (
     <figure
       aria-label={label}
-      className="relative mx-auto w-[270px] shrink-0 overflow-hidden sm:w-[300px]"
-      style={{ aspectRatio: `300 / ${Math.round(611 * visible)}`, maskImage: mask, WebkitMaskImage: mask }}
+      className={`relative mx-auto shrink-0 ${full ? "" : "overflow-hidden"} ${className}`}
+      style={full ? undefined : { aspectRatio: `300 / ${Math.round(611 * visible)}`, maskImage: mask, WebkitMaskImage: mask }}
     >
-      <div className="rounded-[2.6rem] border-[10px] border-[#1d1d1d] bg-[#0f0f0f] shadow-[0_30px_80px_rgba(0,0,0,0.6)] ring-1 ring-white/10">
+      <div className="rounded-[2.6rem] border-[10px] border-[#1d1d1d] bg-[#0f0f0f] shadow-[0_30px_80px_rgba(0,0,0,0.6)] ring-1 ring-white/20">
         <div className="relative aspect-[9/19] overflow-hidden rounded-[1.9rem] bg-[#121212] text-white">
           <div aria-hidden className="absolute left-1/2 top-2 z-10 h-5 w-24 -translate-x-1/2 rounded-full bg-black" />
           <div className="flex h-full flex-col gap-2 px-3 pb-2.5 pt-9">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/logo-sombre.png" alt="" className="mx-auto h-6 w-auto" />
             {children}
           </div>
+          {bottom}
         </div>
       </div>
     </figure>
   );
 }
+
+/** Logo sombre en haut de l'écran des téléphones */
+const PhoneLogo = () => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/brand/logo-sombre.png" alt="" className="mx-auto h-6 w-auto" />
+);
 
 const card = "rounded-xl bg-white/5 p-2 ring-1 ring-white/10";
 const caption = "text-[9px] font-bold uppercase tracking-wide text-white/50";
@@ -39,7 +63,7 @@ const Dot = ({ tone }: { tone: keyof typeof DOT }) => (
 );
 
 /** Écran 1 : SRFC 2 - 1 PSG en direct (buteur rennais : Lepaul), mon prono et les points en direct de la ligue. */
-export function LivePhone() {
+export function LivePhone({ full = false }: { full?: boolean }) {
   // Score en cours 2 - 1, Lepaul a marqué (1 pt) : exact 4 · bon écart 2 · bon résultat 1
   const rows: Array<{ name: string; score: string; sTone: keyof typeof DOT; scorer: string; hit: boolean; total: number; what: string }> = [
     { name: "Kévin", score: "2 - 1", sTone: "exact", scorer: "E. Lepaul", hit: true, total: 5, what: "Bon score + bon buteur" },
@@ -48,7 +72,8 @@ export function LivePhone() {
     { name: "Yann", score: "2 - 0", sTone: "outcome", scorer: "S. Szymański", hit: false, total: 1, what: "Bon résultat" },
   ];
   return (
-    <Phone label="Exemple : un match du Stade Rennais en direct et les points des joueurs de la ligue">
+    <Phone full={full} label="Exemple : un match du Stade Rennais en direct et les points des joueurs de la ligue">
+      <PhoneLogo />
       <div className={card}>
         <p className={caption}>Les potes du Roazhon Park</p>
         <p className="text-sm font-extrabold">
@@ -102,7 +127,7 @@ export function LivePhone() {
 const MEDAL: Record<number, string> = { 1: "#C9A24A", 2: "#B6BCC4", 3: "#A86B45" };
 
 /** Écran 2 : « Mes Ligues » (tuiles des ligues, compétitions jouées, classement de la ligue). */
-export function LeaguesPhone() {
+export function LeaguesPhone({ full = false }: { full?: boolean }) {
   const leagues = [
     { name: "Les potes du RP", img: "/landing/ligue-la-team.png", on: true },
     { name: "Bouge ! Ta classe", img: "/landing/ligue-bouge.png", on: false },
@@ -115,7 +140,8 @@ export function LeaguesPhone() {
     { name: "Yann", pts: 4, ex: 0, color: "#3b82f6" },
   ];
   return (
-    <Phone label="Exemple : la page Mes Ligues avec le classement d'une ligue">
+    <Phone full={full} label="Exemple : la page Mes Ligues avec le classement d'une ligue">
+      <PhoneLogo />
       <div className="flex items-center justify-between">
         <p className="font-display text-2xl font-bold uppercase leading-none text-rouge">Mes ligues</p>
         <span className="rounded-md bg-green-600 px-1.5 py-1 text-[9px] font-bold text-white">+ Créer / Rejoindre</span>

@@ -1,6 +1,13 @@
 import Link from "next/link";
 import { LeaguesPhone, LivePhone } from "./SitePreview";
-import { FitLines } from "./FitLines";
+import { MatchPhone, ScorerPhone, type PreviewTeam } from "./MatchPreview";
+import { LandingHeader } from "./LandingHeader";
+import { INSTALL_CAPTURE_SCRIPT } from "./InstallApp";
+import { prisma } from "@/lib/db";
+import { clubLogo } from "@/lib/club-logo";
+import { clubLogosMode } from "@/lib/club-logo-mode";
+import { playerPhotoUrl } from "@/lib/player-photo";
+import { instagramUrl } from "@/lib/social";
 import { PromoVideo } from "./PromoVideo";
 import { distinctNews, fetchNews, type NewsItem } from "@/lib/news";
 import { NewsImage } from "@/components/NewsImage";
@@ -11,11 +18,11 @@ const SEASON = Number(process.env.SEASON_START_YEAR ?? 2026);
 
 const display = "font-display font-bold uppercase leading-[0.95] tracking-wide";
 // Textes : police Berthold Block (voir globals.css, .font-block), comme sur la maquette
-const text = "font-block leading-snug tracking-wide text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]";
+const text = "font-block tracking-wide text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.35)]";
 
 function Buttons() {
   return (
-    <div className="flex flex-col gap-3 sm:flex-row sm:justify-center lg:justify-start">
+    <div className="flex flex-row flex-wrap justify-center gap-3 lg:justify-start">
       <Link
         href="/inscription"
         className="inline-flex items-center justify-center rounded-xl bg-rouge px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-black/30 transition-transform hover:scale-[1.03] hover:bg-rouge-fonce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
@@ -119,133 +126,194 @@ function NewsTiles({ items }: { items: NewsItem[] | null }) {
   );
 }
 
+/** Logos des clubs et photo du joueur des téléphones de la 2e diapo (exemple Troyes - SRFC) */
+async function loadPreview(): Promise<{ home: PreviewTeam; away: PreviewTeam; photo: string | null }> {
+  const fallback = {
+    home: { name: "Troyes", short: "Troyes", logo: null, rank: "14e" },
+    away: { name: "SRFC", short: "SRFC", logo: null, rank: "6e" },
+    photo: null,
+  };
+  try {
+    const [mode, rennes, troyes, rongier] = await Promise.all([
+      clubLogosMode(),
+      prisma.team.findUnique({ where: { externalId: RENNES_ID }, select: { name: true, logoUrl: true, color1: true, color2: true } }),
+      prisma.team.findFirst({ where: { name: { contains: "Troyes", mode: "insensitive" } }, select: { name: true, logoUrl: true, color1: true, color2: true } }),
+      prisma.player.findFirst({
+        where: { name: { contains: "Rongier", mode: "insensitive" } },
+        orderBy: { isActive: "desc" },
+        select: { id: true, photoUrl: true, externalId: true, officialPhotoUrl: true, customPhotoAt: true },
+      }),
+    ]);
+    return {
+      home: { ...fallback.home, logo: troyes ? clubLogo(troyes, mode) : null },
+      away: { ...fallback.away, logo: rennes ? clubLogo(rennes, mode) : null },
+      photo: rongier ? playerPhotoUrl(rongier) : null,
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+/** « @compte » d'après l'adresse Instagram réglée dans l'administration */
+const instagramHandle = (url: string) => "@" + (url.replace(/\/+$/, "").split("/").pop() ?? "");
+
+function InstagramIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg aria-hidden viewBox="0 0 24 24" className={className}>
+      <rect x="2.2" y="2.2" width="19.6" height="19.6" rx="5.6" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="12" cy="12" r="4.4" fill="none" stroke="currentColor" strokeWidth="2" />
+      <circle cx="17.5" cy="6.5" r="1.3" fill="currentColor" />
+    </svg>
+  );
+}
+
+// Bande sombre derrière une phrase (police Berthold Block), qui suit les retours à la ligne
+const strip = "box-decoration-clone bg-black/30 px-3 py-0.5 [-webkit-box-decoration-break:clone]";
+// Chaque diapo : plein écran, contenu centré sous le bandeau blanc fixe
+const slide = "relative flex min-h-[100svh] items-center px-5 pb-14 pt-[calc(var(--landing-bar)+env(safe-area-inset-top)+1.75rem)] sm:px-8 lg:px-16 lg:pb-16 xl:px-24";
+
+function Next({ href, label }: { href: string; label: string }) {
+  return (
+    <a href={href} aria-label={label} className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 animate-bounce text-white/60 hover:text-white sm:block">
+      <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M6 9l6 6 6-6" />
+      </svg>
+    </a>
+  );
+}
+
 /**
- * Accueil des visiteurs sans compte : trois « pages » plein écran sur le fond rouge & noir animé.
- * 1. Le jeu (titre, accroche, boutons, téléphone : un match en direct et les points des joueurs).
- * 2. Les ligues (téléphone « Mes Ligues ») et le clip de présentation (paysage sur ordinateur, portrait sur téléphone).
- * 3. L'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
+ * Accueil des visiteurs sans compte : un bandeau blanc fixe et quatre diapos plein écran sur le fond rouge & noir.
+ * 1. Le jeu : titre, accroche, Instagram, boutons et un téléphone (match en direct et points de la ligue).
+ * 2. Les compétitions : deux téléphones inclinés (page d'un match, choix du buteur).
+ * 3. Les ligues : téléphone « Mes Ligues » et le clip de présentation.
+ * 4. L'actu SRFC : vrai classement de Ligue 1 et 4 actus en tuiles.
  */
 export async function Landing() {
-  const [standings, news] = await Promise.all([loadStandings(), fetchNews().catch(() => null)]);
+  const [standings, news, preview, instagram] = await Promise.all([
+    loadStandings(),
+    fetchNews().catch(() => null),
+    loadPreview(),
+    instagramUrl().catch(() => null),
+  ]);
   const articles = news ? distinctNews(news, 4) : null;
 
   return (
-    // Pleine largeur, au-delà de la colonne centrale du site
-    <div className="recap-bg relative left-1/2 w-screen -translate-x-1/2 text-white" style={{ marginTop: "calc(-1 * var(--main-pt, 1.5rem))" }}>
-      {/* Page visiteur en plein écran : en-tête du site masqué, pas de marge en bas, bande rouge sous la barre d'état */}
-      <style>{"body > header, header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #b00014 !important; }"}</style>
+    <>
+      {/* Garde l'invitation à installer l'application si le navigateur l'envoie avant le bouton « Télécharger » */}
+      <script dangerouslySetInnerHTML={{ __html: INSTALL_CAPTURE_SCRIPT }} />
+      {/* Hors du bloc pleine largeur (décalé par une transformation) : sa position fixe suit bien l'écran */}
+      <LandingHeader />
+      {/* Pleine largeur, au-delà de la colonne centrale du site */}
+      <div className="recap-bg relative left-1/2 w-screen -translate-x-1/2 text-white" style={{ marginTop: "calc(-1 * var(--main-pt, 1.5rem))" }}>
+        {/* Page visiteur : en-tête du site remplacé par le bandeau blanc, pas de marge en bas, barre d'état blanche */}
+        <style>{"body > header, header.site-header { display: none !important; } main { padding-bottom: 0 !important; } .status-cap { background-color: #ffffff !important; }"}</style>
 
-      {/* ─── Page 1 : le jeu ─── */}
-      <section className="relative flex min-h-[100svh] flex-col px-6 pb-4 pt-6 sm:pb-14 lg:justify-center lg:px-16 lg:py-12 xl:px-24">
-        {/* Ordinateur : logo + contenu forment un bloc centré verticalement, mis à l'échelle de l'écran (.landing-zoom) */}
-        <div className="landing-zoom mx-auto flex w-full max-w-7xl flex-1 flex-col lg:flex-none">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/brand/logo-rouge-noir.png" alt="Rouge & Noir — Les pronostics" className="mx-auto w-full max-w-[27rem]" />
-        <div className="mt-6 grid w-full flex-1 grid-cols-[minmax(0,1fr)] items-center gap-10 lg:mt-10 lg:flex-none lg:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="space-y-6 text-center lg:text-left">
-            <h1 className={display}>
-              <span className="block whitespace-nowrap text-[6vw] text-white sm:text-5xl lg:text-6xl">Le jeu de pronos sur le</span>
-              <span className="mt-2 block">
-                <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-[8.6vw] leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
-                  Stade Rennais F.C.
+        {/* ─── Diapo 1 : le jeu ─── */}
+        <section className={slide}>
+          <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-14">
+            <div className="rounded-[2rem] bg-black/20 px-5 py-8 text-center shadow-[0_20px_60px_rgba(0,0,0,0.25)] ring-1 ring-white/10 sm:px-10 sm:py-12 lg:px-12 lg:py-14 lg:text-left">
+              <h1 className={display}>
+                <span className="block whitespace-nowrap text-[7.6vw] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-[4.6rem]">Le jeu de pronos sur le</span>
+                <span className="mt-3 block">
+                  <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-4 pb-1.5 pt-2.5 text-[10.4vw] leading-none text-[#111111] shadow-[0_10px_30px_rgba(0,0,0,0.4)] sm:text-7xl lg:text-[6.2rem]">
+                    Stade Rennais F.C.
+                  </span>
                 </span>
+              </h1>
+              <p className={`${text} mt-8 text-[5.4vw] leading-[1.7] sm:text-3xl lg:text-[2.15rem]`}>
+                <span className={strip}>La passion nous rassemble, les pronos nous départagent&nbsp;!</span>
+              </p>
+              {instagram && (
+                <a
+                  href={instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group mt-5 inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 font-sans text-[15px] font-semibold text-white/90 hover:text-white sm:text-lg lg:text-xl"
+                >
+                  <span>Suis l’actualité du jeu sur Instagram</span>
+                  <span className="inline-flex items-center gap-2">
+                    <InstagramIcon className="h-6 w-6 transition-transform group-hover:scale-110 lg:h-7 lg:w-7" />
+                    <span className="font-bold underline-offset-4 group-hover:underline">{instagramHandle(instagram)}</span>
+                  </span>
+                </a>
+              )}
+              <div className="mt-8">
+                <Buttons />
+              </div>
+            </div>
+            <LivePhone full />
+          </div>
+          <Next href="#competitions" label="Découvrir les compétitions" />
+        </section>
+
+        {/* ─── Diapo 2 : les compétitions et le buteur ─── */}
+        <section id="competitions" className={slide}>
+          <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-center gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10">
+            <div className="space-y-5 text-center lg:space-y-7 lg:text-left">
+              <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
+                <span className={strip}>Retrouve toutes les compétitions</span>
+              </p>
+              <p className={`${display} text-[11vw] text-white drop-shadow-[0_3px_10px_rgba(0,0,0,0.35)] sm:text-7xl lg:text-[5.4rem]`}>du Stade Rennais</p>
+              <p className={`${text} text-[6.4vw] leading-[1.6] sm:text-4xl lg:text-[2.9rem]`}>
+                <span className={strip}>Prédis les scores… et un buteur&nbsp;!</span>
+              </p>
+            </div>
+            {/* Deux téléphones inclinés : le choix du buteur (petit, derrière) et la page du match (grand) */}
+            <div className="relative mx-auto h-[25rem] w-full max-w-[22rem] sm:h-[34rem] sm:max-w-[32rem] lg:h-[40rem] lg:max-w-none">
+              <div className="absolute bottom-[9%] left-[-4%] origin-bottom-left rotate-[12deg] scale-[0.5] sm:left-[2%] sm:scale-[0.66] lg:left-[4%] lg:scale-[0.78]">
+                <ScorerPhone home={preview.home} away={preview.away} photo={preview.photo} />
+              </div>
+              <div className="absolute right-[-2%] top-[12%] origin-top-right rotate-[16deg] scale-[0.6] sm:right-[2%] sm:scale-[0.8] lg:right-[6%] lg:scale-[0.95]">
+                <MatchPhone home={preview.home} away={preview.away} />
+              </div>
+            </div>
+          </div>
+          <Next href="#ligues" label="Découvrir les ligues" />
+        </section>
+
+        {/* ─── Diapo 3 : les ligues et le clip de présentation ─── */}
+        <section id="ligues" className={slide}>
+          {/* Téléphone : texte, téléphone puis clip · ordinateur : téléphone à gauche, texte et clip à droite */}
+          <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-14 lg:gap-y-8">
+            <p className={`${text} text-center text-[5.6vw] leading-[1.35] sm:text-3xl lg:col-start-2 lg:row-start-1 lg:text-left lg:text-[2.6rem]`}>
+              Crée tes ligues entre potes, avec tes collègues ou en famille.
+              <br />
+              Impose-toi et montre qui est le meilleur supporter&nbsp;!
+            </p>
+            <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:self-center">
+              <LeaguesPhone full />
+            </div>
+            {/* Clip : version paysage sur ordinateur, version portrait sur téléphone */}
+            <div className="lg:col-start-2 lg:row-start-2 lg:self-center">
+              <PromoVideo />
+            </div>
+          </div>
+          <Next href="#actu" label="Voir l’actu SRFC" />
+        </section>
+
+        {/* ─── Diapo 4 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
+        <section id="actu" className={slide}>
+          <div className="landing-zoom mx-auto w-full max-w-5xl">
+            {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
+            <h2 className={`${display} mb-8 text-center`}>
+              <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-5xl leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
+                L’actu SRFC
               </span>
-            </h1>
-            <FitLines
-              lines={["La passion nous rassemble, les pronos nous départagent !"]}
-              mobileLines={["La passion nous rassemble,", "les pronos nous départagent !"]}
-              max={120}
-              mobile={30}
-              lineClassName={text}
-            />
-            <Buttons />
-            {/* aligné à gauche, au même niveau que « Le jeu de pronos sur le » */}
-            {/* Même police et même taille que l'accroche ; le ballon (image fournie) au bout de la 2e ligne */}
-            <FitLines
-              lines={["Retrouve toutes les compétitions du Stade Rennais F.C.", "Prédis les scores… et un buteur !"]}
-              mobileLines={["Retrouve toutes les compétitions", "du Stade Rennais F.C.", "Prédis les scores…", "et un buteur !"]}
-              max={120}
-              mobile={30}
-              className="pt-2 lg:pt-6"
-              lineClassName={text}
-              after={
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src="/landing/ballon.png" alt="" aria-hidden className="ml-3 inline-block h-[1.7em] w-auto align-middle" />
-              }
-            />
-          </div>
-          <LivePhone />
-        </div>
-        </div>
-        <a
-          href="#ligues"
-          aria-label="Découvrir les ligues"
-          className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 animate-bounce text-white/60 hover:text-white sm:block"
-        >
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </a>
-      </section>
-
-      {/* ─── Page 2 : les ligues et le clip de présentation ─── */}
-      <section id="ligues" className="relative flex items-center px-6 pb-12 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
-        {/* Téléphone : texte, téléphone puis clip · ordinateur : téléphone à gauche, texte et clip à droite */}
-        <div className="landing-zoom mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)] items-start gap-10 lg:grid-cols-[auto_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-12">
-          <FitLines
-            lines={["Crée tes ligues entre potes, avec tes collègues", "ou en famille.", "Impose-toi et montre qui est le meilleur supporter !"]}
-            mobileLines={["Crée tes ligues entre potes,", "avec tes collègues ou en famille.", "Impose-toi et montre qui est", "le meilleur supporter !"]}
-            max={120}
-            mobile={30}
-            className="text-center lg:col-start-2 lg:row-start-1 lg:text-left"
-            lineClassName={`${text} leading-relaxed`}
-          />
-          <div className="lg:col-start-1 lg:row-span-2 lg:row-start-1">
-            <LeaguesPhone />
-          </div>
-          {/* Clip : version paysage sur ordinateur, version portrait sur téléphone */}
-          {/* … et sous le clip, l'inscription (reste dans la 2e page) */}
-          <div className="space-y-6 lg:col-start-2 lg:row-start-2 lg:self-center">
-            <PromoVideo />
-            <div className="flex justify-center">
-              <Link
-                href="/inscription"
-                className="inline-flex items-center justify-center rounded-xl bg-rouge px-8 py-3.5 text-base font-bold text-white shadow-lg shadow-black/30 transition-transform hover:scale-[1.03] hover:bg-rouge-fonce focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-              >
-                Je m’inscris maintenant
-              </Link>
+            </h2>
+            {/* Deux tableaux de 5 lignes de même hauteur */}
+            <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
+              <StandingsTable rows={standings} />
+              <div className="relative">
+                <NewsTiles items={articles} />
+              </div>
+            </div>
+            <div className="mt-10 flex justify-center">
+              <Buttons />
             </div>
           </div>
-        </div>
-        <a
-          href="#actu"
-          aria-label="Voir l’actu SRFC"
-          className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 animate-bounce text-white/60 hover:text-white lg:block"
-        >
-          <svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M6 9l6 6 6-6" />
-          </svg>
-        </a>
-      </section>
-
-      {/* ─── Page 3 : l'actu SRFC (vrai classement de Ligue 1 et 4 articles de presse) ─── */}
-      <section id="actu" className="flex items-center px-6 pb-16 pt-6 sm:min-h-[100svh] sm:py-16 lg:px-16 xl:px-24">
-        <div className="landing-zoom mx-auto w-full max-w-5xl">
-          {/* Même forme que « Stade Rennais F.C. » : texte noir sur un bloc blanc incliné, avec ombre */}
-          <h2 className={`${display} mb-8 text-center`}>
-            <span className="inline-block -rotate-1 whitespace-nowrap bg-white px-3 pb-1 pt-2 text-5xl leading-none text-[#111111] shadow-[0_6px_20px_rgba(0,0,0,0.35)] sm:text-6xl lg:text-7xl">
-              L’actu SRFC
-            </span>
-          </h2>
-          {/* Deux tableaux de 5 lignes de même hauteur */}
-          <div className="grid items-stretch gap-8 md:grid-cols-2 md:gap-10">
-            <StandingsTable rows={standings} />
-            <div className="relative">
-              <NewsTiles items={articles} />
-            </div>
-          </div>
-        </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </>
   );
 }
