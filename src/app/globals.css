@@ -364,8 +364,8 @@ body::before {
   --wp-pos: left bottom;
 }
 :root[data-wp-user="terrain"]:not([data-theme="dark"]) {
-  --wallpaper: url("/backgrounds/golf-v3-clair-paysage.webp");
-  --color-page: #c7e1be;
+  --wallpaper: url("/backgrounds/golf-v4-clair-paysage.webp");
+  --color-page: #d3edcc;
   --header-bg: #eef7ea;
   --color-surface: #fbfdfa;
   --color-neutral-50: #eaf4e6;
@@ -378,7 +378,7 @@ body::before {
 :root[data-wp-user="terrain"]:not([data-theme="dark"]) .match-head { background-color: #e6f2e1; }
 :root[data-wp-user="terrain"]:not([data-theme="dark"]) .card { border-color: #c4dcbb; }
 :root[data-wp-user="terrain"][data-theme="dark"] {
-  --wallpaper: url("/backgrounds/golf-v3-sombre-paysage.webp");
+  --wallpaper: url("/backgrounds/golf-v4-sombre-paysage.webp");
   --color-page: #102c14;
   --header-bg: #07200b;
   --color-surface: #0c2610;
@@ -390,8 +390,8 @@ body::before {
   --hbtn-hover: #1c4121;
 }
 @media (orientation: portrait) {
-  :root[data-wp-user="terrain"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/golf-v3-clair-portrait.webp"); --wp-pos: 10% bottom; }
-  :root[data-wp-user="terrain"][data-theme="dark"] { --wallpaper: url("/backgrounds/golf-v3-sombre-portrait.webp"); --wp-pos: 10% bottom; }
+  :root[data-wp-user="terrain"]:not([data-theme="dark"]) { --wallpaper: url("/backgrounds/golf-v4-clair-portrait.webp"); --wp-pos: 10% bottom; }
+  :root[data-wp-user="terrain"][data-theme="dark"] { --wallpaper: url("/backgrounds/golf-v4-sombre-portrait.webp"); --wp-pos: 10% bottom; }
 }
 :root[data-wp-user="terrain"][data-theme="dark"] .match-head { background-color: #123017; }
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #07200b; border-color: #07200b; }
@@ -560,8 +560,8 @@ body::before {
 .wp-swatch > span:first-child { background-color: #ffffff; }
 .wp-swatch > span:last-child { background-color: #0a0a0a; }
 .wp-swatch-terrain > span { background-repeat: no-repeat; background-size: cover; background-position: left bottom; }
-.wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/golf-v3-clair-mini.webp"); }
-.wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/golf-v3-sombre-mini.webp"); }
+.wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/golf-v4-clair-mini.webp"); }
+.wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/golf-v4-sombre-mini.webp"); }
 .wp-swatch-ans125 > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 80%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, center bottom, center; }
 .wp-swatch-ans125 > span:first-child { background-image: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair-mini.webp"), linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%); }
 .wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%); }
