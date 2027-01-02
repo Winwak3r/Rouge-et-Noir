@@ -82,16 +82,6 @@ export const SHOP: ShopItem[] = [
     wallpaper: "third",
   },
   {
-    id: "fond-anim-lumieres",
-    kind: "cosmetic",
-    name: "Thème « Lumières du stade »",
-    description: "Animé. Le toit du stade en arc, ses projecteurs qui s’allument dans la brume et ses panneaux rouges, avec une trame rouge dans les coins. Ciel blanc en clair, nuit noire en sombre.",
-    cost: 75,
-    emoji: "🏟️",
-    available: true,
-    wallpaper: "anim-lumieres",
-  },
-  {
     id: "fond-terrain",
     kind: "cosmetic",
     name: "Thème « Le Terrain »",
@@ -144,22 +134,12 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-trame",
     kind: "cosmetic",
-    name: "Thème « Rouge & Noir »",
+    name: "Thème « La cible »",
     description: "Un joueur qui salue le public et des petits points rouges dans deux coins, aux couleurs du club. Le joueur dessiné au crayon, sur fond blanc en thème clair et sur fond noir en thème sombre.",
     cost: 50,
     emoji: "🔴",
     available: true,
     wallpaper: "trame",
-  },
-  {
-    id: "fond-anim-projecteurs",
-    kind: "cosmetic",
-    name: "Thème « Sous les projecteurs »",
-    description: "Animé. Le toit du stade en arc, ses rampes de projecteurs et ses panneaux rouges ; les faisceaux balayent la brume. Nuit et fumigènes rouges en thème sombre, ciel blanc et charpente en clair.",
-    cost: 75,
-    emoji: "💡",
-    available: true,
-    wallpaper: "anim-projecteurs",
   },
 ];
 

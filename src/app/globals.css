@@ -390,7 +390,7 @@ body::before {
 :root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #101a13; border-color: #101a13; }
 :root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #233629; }
 
-/* Rouge & Noir : dessiné en vectoriel (net sur tous les écrans) : petits points rouges serrés qui descendent le long
+/* La cible (clé « trame ») : dessiné en vectoriel (net sur tous les écrans) : petits points rouges serrés qui descendent le long
    du bord droit depuis le coin haut et remontent le long du bord gauche depuis le coin bas, et la silhouette d'un joueur
    en bas à droite (aplat, comme l'hermine du thème Maillot third). Blanc en clair, noir en sombre. */
 :root[data-wp-user="trame"]:not([data-theme="dark"]), :root[data-wp-user="trame"][data-theme="dark"] {
@@ -399,29 +399,26 @@ body::before {
   --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem, right 5vw bottom 0;
 }
 :root[data-wp-user="trame"]:not([data-theme="dark"]) {
-  /* Thème clair : le joueur au crayon (opacité 42 % pour la lisibilité), sur un fond blanc légèrement rosé en bas
-     et rayé de fines diagonales rouges. --rn-h : hauteur du dessin (largeur = 0,86 × hauteur). */
+  /* Thème clair : le joueur au crayon (opacité 30 % pour la lisibilité), sur un fond blanc légèrement rosé en bas
+     . --rn-h : hauteur du dessin (largeur = 0,86 × hauteur). */
   --rn-h: min(80vh, 780px);
   --wallpaper: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"),
     url("/backgrounds/trame-v3-dessin-clair.webp"),
-    repeating-linear-gradient(-55deg, rgb(226 35 26 / 0.045) 0 2px, transparent 2px 26px),
     linear-gradient(170deg, #ffffff 0%, #f7f7f8 55%, #fdebec 100%);
-  --wp-size: auto min(36vh, 330px), auto min(40vh, 360px), auto var(--rn-h), 100% 100%, 100% 100%;
+  --wp-size: auto min(36vh, 330px), auto min(40vh, 360px), auto var(--rn-h), 100% 100%;
   --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem,
-    right 4vw bottom 0, center, center;
+    right 4vw bottom 0, center;
   --color-page: #ffffff;
 }
 @media (orientation: portrait) { :root[data-wp-user="trame"]:not([data-theme="dark"]) { --rn-h: min(62vh, 560px); } }
 :root[data-wp-user="trame"][data-theme="dark"] {
-  /* Thème sombre : même mise en page que le clair, joueur au crayon blanc (opacité 42 %), fond noir rayé de fines
-     diagonales rouges avec un voile rouge sombre en bas, points rouges. */
+  /* Thème sombre : même mise en page que le clair, joueur au crayon blanc (opacité 30 %), fond noir avec un voile rouge sombre en bas, points rouges. */
   --rn-h: min(80vh, 780px);
   --wallpaper: url("/backgrounds/trame-v3-points-hd-sombre.svg"), url("/backgrounds/trame-v3-points-bg-sombre.svg"),
     url("/backgrounds/trame-v3-dessin-sombre.webp"),
-    repeating-linear-gradient(-55deg, rgb(227 0 15 / 0.07) 0 2px, transparent 2px 26px),
     linear-gradient(170deg, #000000 0%, #070707 55%, #1c0406 100%);
-  --wp-size: auto min(36vh, 330px), auto min(40vh, 360px), auto var(--rn-h), 100% 100%, 100% 100%;
-  --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem, right 4vw bottom 0, center, center;
+  --wp-size: auto min(36vh, 330px), auto min(40vh, 360px), auto var(--rn-h), 100% 100%;
+  --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem, right 4vw bottom 0, center;
   --color-page: #000000;
 }
 @media (orientation: portrait) { :root[data-wp-user="trame"][data-theme="dark"] { --rn-h: min(62vh, 560px); } }
@@ -471,9 +468,6 @@ body::before {
 /* Fonds animés : pas d'image, le canevas animé (AnimatedWallpaper) ou la vidéo (VideoWallpaper) se place derrière le contenu */
 :root[data-wp-user^="anim-"]:not([data-theme="dark"]),
 :root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
-/* « Lumières du stade » : fond de page aux teintes de la vidéo (pendant son chargement) */
-:root[data-wp-user="anim-lumieres"]:not([data-theme="dark"]) { --color-page: #e9e9ec; }
-:root[data-wp-user="anim-lumieres"][data-theme="dark"] { --color-page: #050507; }
 /* Aperçu d'un thème dans la boutique : le thème animé du joueur s'efface le temps de l'essai */
 :root[data-wp-preview] .anim-wp-user { display: none; }
 /* Barre d'aperçu : au-dessus du menu du bas sur téléphone */

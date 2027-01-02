@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from "react";
 import type { AnimKey } from "@/lib/animated-wallpapers";
-import { projecteurs } from "./projecteurs";
 import { drawHat, skyStars } from "./noel";
 
 // Fonds d'écran animés (boutique des Triskells) : un canevas fixe derrière tout le contenu, sans clic possible.
@@ -591,7 +590,6 @@ const SCENES: Record<AnimKey, () => Scene> = {
   "anim-crachin": crachin,
   "anim-confettis": confettis,
   "anim-fumis": fumis,
-  "anim-projecteurs": projecteurs,
 };
 
 /** Scène d'un thème animé ; « Soir de match » reçoit l'écusson du club pour la bannière centrale. */
