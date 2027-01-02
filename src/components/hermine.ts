@@ -1,5 +1,5 @@
-// Thème animé « Hermine plain » : le semis d'hermines des armoiries de Bretagne sur tout l'écran, très pâle ;
-// un reflet traverse lentement le motif en diagonale et fait rougir les hermines sur son passage.
+// Thème animé « La vague bretonne » : le semis d'hermines des armoiries de Bretagne sur tout l'écran, très pâle ;
+// une vague de lumière traverse le motif en diagonale et fait rougir les hermines sur son passage.
 type Ctx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolean; bottom: number; dpr?: number };
 type Scene = { step: (c: Ctx) => void; reset?: () => void };
 
@@ -28,7 +28,6 @@ function herm(c: CanvasRenderingContext2D, s: number) {
 }
 
 export function herminePlain(): Scene {
-  let t = 0;
   const sprites = new Map<string, HTMLCanvasElement>();
   const sprite = (color: string, s: number, dpr: number) => {
     const key = `${color}|${s}|${dpr}`;
@@ -46,9 +45,16 @@ export function herminePlain(): Scene {
     sprites.set(key, c);
     return c;
   };
+  // Horloge réelle (et non au nombre d'images) : même vitesse sur tous les écrans, mouvement régulier
+  let t0 = -1;
+  let frames = 0;
   return {
     reset: () => sprites.clear(),
     step({ x, w, h, dark, dpr = 1 }) {
+      const now = typeof performance !== "undefined" ? performance.now() : frames * 16.7;
+      frames++;
+      if (t0 < 0) t0 = now;
+      const sec = (now - t0) / 1000;
       const p = pal(dark);
       x.fillStyle = p.bg;
       x.fillRect(0, 0, w, h);
@@ -58,22 +64,32 @@ export function herminePlain(): Scene {
       const ink = sprite(p.ink, s, dpr);
       const red = sprite(p.red, s, dpr);
       const half = 13 * s;
-      // Reflet : une diagonale qui balaie l'écran en ~12 s, puis une pause
-      const span = w + h + 500;
-      const band = ((t * 1.1) % (span + 400)) - 250;
+      const size = 26 * s;
+      // La vague : une large bande diagonale qui traverse l'écran en ~6 s, puis 1,5 s de calme
+      const span = w + h;
+      const width = Math.max(160, span * 0.12);
+      const cycle = 7.5;
+      const prog = (sec % cycle) / 6;
+      const band = -width * 2 + prog * (span + width * 4);
       const base = dark ? 0.13 : 0.09;
-      const boost = dark ? 0.45 : 0.38;
+      const boost = dark ? 0.42 : 0.36;
       for (let r = -1; r < h / sy + 1; r++) {
         for (let k = -1; k < w / sx + 1; k++) {
           const cx = k * sx + (r % 2 ? sx / 2 : 0) + 12;
           const cy = r * sy + 20;
-          const glow = Math.max(0, 1 - Math.abs(cx + cy - band) / 130);
-          x.globalAlpha = base + glow * boost;
-          x.drawImage(glow > 0.55 ? red : ink, cx - half, cy - 11 * s, 26 * s, 26 * s);
+          const d = (cx + cy - band) / width;
+          const glow = Math.exp(-d * d * 2.2); // fondu doux (courbe en cloche), sans saut de couleur
+          const px = cx - half;
+          const py = cy - 11 * s;
+          x.globalAlpha = base + glow * boost * (1 - glow * 0.6);
+          x.drawImage(ink, px, py, size, size);
+          if (glow > 0.02) {
+            x.globalAlpha = glow * (base + boost) * 0.95;
+            x.drawImage(red, px, py, size, size);
+          }
         }
       }
       x.globalAlpha = 1;
-      t++;
     },
   };
 }

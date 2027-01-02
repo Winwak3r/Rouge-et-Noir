@@ -134,8 +134,8 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-anim-hermine",
     kind: "cosmetic",
-    name: "Thème « Hermine plain »",
-    description: "Animé. Le semis d’hermines des armoiries de Bretagne sur tout l’écran ; un reflet le traverse lentement et fait rougir les hermines sur son passage. Ivoire en thème clair, noir en thème sombre, menus et tuiles assortis.",
+    name: "Thème « La vague bretonne »",
+    description: "Animé. Le semis d’hermines des armoiries de Bretagne sur tout l’écran ; une vague de lumière le traverse et fait rougir les hermines sur son passage. Ivoire en thème clair, noir en thème sombre, menus et tuiles assortis.",
     cost: 75,
     emoji: "🤍",
     available: true,
