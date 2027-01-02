@@ -272,9 +272,12 @@ export async function saveShopItemAction(_: AdminState, form: FormData): Promise
   const row = await prisma.appSetting.findUnique({ where: { key: SHOP_SETTING } });
   const all = (row?.value && typeof row.value === "object" ? row.value : {}) as Record<string, ShopOverride>;
   const before = applyShopOverrides(all).find((i) => i.id === id);
+  // On n'enregistre que ce qui diffère de l'article d'origine : un nom ou une description laissés tels quels suivent
+  // ensuite les mises à jour du site (sinon l'ancien texte resterait figé dans la base).
+  const description = str(form, "description").slice(0, 300);
   const next: ShopOverride = {
-    name,
-    description: str(form, "description").slice(0, 300),
+    ...(name !== base.name ? { name } : {}),
+    ...(description !== base.description ? { description } : {}),
     cost,
     available: form.get("available") === "on",
     ...(stock === null ? { noStock: true } : { stock }),

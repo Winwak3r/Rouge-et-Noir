@@ -126,7 +126,8 @@ export async function playerLeagueRows(userId: string, viewerId?: string | null)
         competitions: m.league.competitions,
         leagueId: m.league.id,
         until: m.league.endsAt,
-      }).then((s) => ({
+        // écart avec le joueur qui regarde : calculé seulement s'il fait partie de cette ligue
+      }, viewerId).then((s) => ({
         key: m.league.id,
         name: m.league.name,
         general: false,
