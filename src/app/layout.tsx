@@ -9,7 +9,7 @@ import { ScrollTopOnLoad } from "@/components/ScrollTopOnLoad";
 import { THEME_COOKIE, parseTheme } from "@/lib/theme";
 import { wallpapers } from "@/lib/wallpaper";
 import { AnimatedWallpaper } from "@/components/AnimatedWallpaper";
-import { isAnimatedWallpaper, isVideoWallpaper } from "@/lib/animated-wallpapers";
+import { isChristmasPeriod, isAnimatedWallpaper, isVideoWallpaper } from "@/lib/animated-wallpapers";
 import { VideoWallpaper } from "@/components/VideoWallpaper";
 import { SHOP_WALLPAPERS } from "@/lib/triskell-shop";
 import { PartnerSplash, SPLASH_SEEN_SCRIPT } from "@/components/PartnerSplash";
@@ -66,6 +66,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
         .then((u) => (u?.wallpaper && SHOP_WALLPAPERS.some((w) => w.key === u.wallpaper) ? u.wallpaper : undefined))
         .catch(() => undefined)
     : undefined;
+  // Du 15 décembre au 5 janvier : neige de Noël offerte à la place du fond du site (pas du thème personnel)
+  const noel = !myWp && isChristmasPeriod();
   return (
     <html suppressHydrationWarning lang="fr" data-theme={theme} data-wp-light={wp.light} data-wp-dark={wp.dark} data-wp-user={myWp} className={`${inter.variable} ${barlow.variable}`}>
       <body className="min-h-screen overflow-x-clip bg-page font-sans text-neutral-900 antialiased">
@@ -93,8 +95,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             }
           />
         )}
-        {/* Thème animé acheté dans la boutique des Triskells (neige, crachin, confettis, fumigènes, soir de match) */}
+        {/* Thème animé acheté dans la boutique des Triskells (crachin, confettis, fumigènes…) ; sinon, à Noël, la neige offerte */}
         {isAnimatedWallpaper(myWp) && <AnimatedWallpaper kind={myWp} className="anim-wp-user" />}
+        {noel && <AnimatedWallpaper kind="anim-neige" className="anim-wp-noel" />}
         {isVideoWallpaper(myWp) && <VideoWallpaper kind={myWp} className="anim-wp-user" />}
         {/* Téléphone : la page défile dans ce conteneur, le menu du bas (posé dans <body>) ne bouge jamais */}
         {/* iPhone : bande opaque sous la barre d'état ; Safari ne floute plus le contenu qui passe dessous */}

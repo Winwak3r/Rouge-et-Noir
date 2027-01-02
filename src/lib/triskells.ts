@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import { cache } from "react";
 import { prisma } from "@/lib/db";
 import { COMPETITIONS } from "@/lib/competitions";
+import { shopItem } from "@/lib/triskell-shop";
 import { buildLedger, parisDay, type TkLedger, type TkResult, type TkSeason } from "@/lib/triskell-rules";
 
 // Le client Prisma ou celui d'une transaction (achat dans la boutique)
@@ -85,7 +86,14 @@ async function referralThirds(db: Db, filleulIds: string[]) {
   return out;
 }
 
-const purchaseSelect = { id: true, userId: true, label: true, cost: true, status: true, createdAt: true, handledAt: true } as const;
+const purchaseSelect = { id: true, userId: true, item: true, label: true, cost: true, status: true, createdAt: true, handledAt: true } as const;
+
+/** Nom affiché d'un achat : pour un thème, son nom actuel dans la boutique (un thème renommé, comme « Hermine plain »
+ *  devenu « La vague bretonne », s'affiche sous son nouveau nom dans l'historique) ; sinon le nom enregistré à l'achat. */
+function withCurrentLabel<T extends { item: string; label: string }>(p: T): T {
+  const it = shopItem(p.item);
+  return it?.kind === "cosmetic" ? { ...p, label: it.name } : p;
+}
 
 /** Relevé complet d'un joueur. `db` : à passer dans une transaction (achat). */
 export async function triskellLedger(userId: string, db: Db = prisma): Promise<TkLedger> {
@@ -94,7 +102,7 @@ export async function triskellLedger(userId: string, db: Db = prisma): Promise<T
     db.predictionResult.findMany({ where: { userId, match: realMatch }, select: resultSelect }),
     loadSeasons(db),
     db.user.findMany({ where: { referredById: userId }, select: { id: true, pseudo: true } }),
-    db.triskellPurchase.findMany({ where: { userId }, select: purchaseSelect }),
+    db.triskellPurchase.findMany({ where: { userId }, select: purchaseSelect }).then((l) => l.map(withCurrentLabel)),
     db.triskellVisit.findMany({ where: { userId }, select: { day: true } }),
     db.triskellGrant.findMany({ where: { userId }, select: { amount: true, label: true, createdAt: true } }),
   ]);
@@ -128,7 +136,7 @@ export async function allTriskellLedgers() {
     }),
     prisma.predictionResult.findMany({ where: { match: realMatch }, select: resultSelect }),
     loadSeasons(prisma),
-    prisma.triskellPurchase.findMany({ select: purchaseSelect }),
+    prisma.triskellPurchase.findMany({ select: purchaseSelect }).then((l) => l.map(withCurrentLabel)),
     prisma.triskellVisit.findMany({ select: { userId: true, day: true } }),
     prisma.triskellGrant.findMany({ select: { userId: true, amount: true, label: true, createdAt: true } }),
   ]);

@@ -28,3 +28,10 @@ export const videoWallpaperFiles = (key: VideoKey) => {
     dark: { src: `/backgrounds/${base}-sombre.mp4`, mini: `/backgrounds/${base}-sombre-mini.mp4`, poster: `/backgrounds/${base}-sombre.jpg` },
   };
 };
+
+/** Période de Noël (du 15 décembre au 5 janvier inclus, heure de Paris) : le thème « Neige de Noël » remplace
+ *  gratuitement le fond du site pour tous ceux qui n'ont pas choisi de thème personnel (visiteurs compris). */
+export function isChristmasPeriod(now: Date = new Date()): boolean {
+  const md = new Intl.DateTimeFormat("fr-CA", { timeZone: "Europe/Paris", month: "2-digit", day: "2-digit" }).format(now); // « MM-JJ »
+  return md >= "12-15" || md <= "01-05";
+}

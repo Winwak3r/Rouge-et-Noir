@@ -3,7 +3,7 @@
 type Ctx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolean; bottom: number; dpr?: number };
 type Scene = { step: (c: Ctx) => void; reset?: () => void };
 
-const pal = (dark: boolean) => (dark ? { bg: "#0a0a0a", ink: "#f1ede8", red: "#e3061c" } : { bg: "#faf8f5", ink: "#141414", red: "#d10a1f" });
+const pal = (dark: boolean) => (dark ? { bg: "#0a0a0a", ink: "#f1ede8", red: "#ff1a2e" } : { bg: "#faf8f5", ink: "#141414", red: "#ed0022" });
 
 /** Une moucheture d'hermine (trois points en trèfle et la queue évasée), centrée, hauteur ≈ 22·s */
 function herm(c: CanvasRenderingContext2D, s: number) {
@@ -72,7 +72,6 @@ export function herminePlain(): Scene {
       const prog = (sec % cycle) / 6;
       const band = -width * 2 + prog * (span + width * 4);
       const base = dark ? 0.13 : 0.09;
-      const boost = dark ? 0.42 : 0.36;
       for (let r = -1; r < h / sy + 1; r++) {
         for (let k = -1; k < w / sx + 1; k++) {
           const cx = k * sx + (r % 2 ? sx / 2 : 0) + 12;
@@ -81,10 +80,11 @@ export function herminePlain(): Scene {
           const glow = Math.exp(-d * d * 2.2); // fondu doux (courbe en cloche), sans saut de couleur
           const px = cx - half;
           const py = cy - 11 * s;
-          x.globalAlpha = base + glow * boost * (1 - glow * 0.6);
+          // Au passage de la vague, le gris s'efface et l'hermine vire au rouge vif (presque opaque au sommet)
+          x.globalAlpha = base * (1 - glow);
           x.drawImage(ink, px, py, size, size);
           if (glow > 0.02) {
-            x.globalAlpha = glow * (base + boost) * 0.95;
+            x.globalAlpha = Math.min(1, glow * 0.95);
             x.drawImage(red, px, py, size, size);
           }
         }

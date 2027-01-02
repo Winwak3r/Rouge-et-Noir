@@ -354,8 +354,8 @@ body::before {
   --wp-pos: top center;
 }
 /* Le golf (clé « terrain ») : le n° 9 dans sa célébration « golf », face au but, dans la surface de réparation ;
-   une seule image plein écran (crayon teinté vert en clair, pelouse #2B442E la nuit en sombre), atténuée pour
-   garder le texte lisible. Tout le site prend la couleur du gazon. */
+   une seule image plein écran (crayon gris en clair, pelouse de nuit en sombre), à 60 % d'opacité sur la couleur
+   de page pour garder le texte lisible. Menus et tuiles gris-vert (clair) ou vert nuit (sombre). */
 :root[data-wp-user="terrain"]:not([data-theme="dark"]),
 :root[data-wp-user="terrain"][data-theme="dark"] {
   --wp-repeat: no-repeat;
@@ -366,34 +366,34 @@ body::before {
   :root[data-wp-user="terrain"]:not([data-theme="dark"]), :root[data-wp-user="terrain"][data-theme="dark"] { --wp-pos: 12% bottom; }
 }
 :root[data-wp-user="terrain"]:not([data-theme="dark"]) {
-  --wallpaper: url("/backgrounds/golf-clair.webp");
-  --color-page: #e8efe8;
-  --header-bg: #f4f8f4;
-  --color-surface: #f8fbf8;
-  --color-neutral-50: #edf3ed;
-  --color-neutral-100: #e1eae2;
-  --color-neutral-200: #cbdacd;
-  --color-neutral-300: #b0c6b3;
-  --hbtn-bg: #d6e2d7;
-  --hbtn-hover: #c6d6c8;
+  --wallpaper: url("/backgrounds/golf-v2-clair.webp");
+  --color-page: #f1f4f1;
+  --header-bg: #fbfcfb;
+  --color-surface: #ffffff;
+  --color-neutral-50: #f1f3f1;
+  --color-neutral-100: #e6e9e6;
+  --color-neutral-200: #d4d9d4;
+  --color-neutral-300: #bcc3bc;
+  --hbtn-bg: #e4e8e4;
+  --hbtn-hover: #d7ddd7;
 }
-:root[data-wp-user="terrain"]:not([data-theme="dark"]) .match-head { background-color: #e3ece4; }
-:root[data-wp-user="terrain"]:not([data-theme="dark"]) .card { border-color: #c2d3c4; }
+:root[data-wp-user="terrain"]:not([data-theme="dark"]) .match-head { background-color: #eef1ee; }
+:root[data-wp-user="terrain"]:not([data-theme="dark"]) .card { border-color: #d9ded9; }
 :root[data-wp-user="terrain"][data-theme="dark"] {
-  --wallpaper: url("/backgrounds/golf-sombre.webp");
-  --color-page: #142418;
-  --header-bg: #213524;
-  --color-surface: #1c2e1f;
-  --color-neutral-50: #223826;
-  --color-neutral-100: #29422d;
-  --color-neutral-200: #34513a;
-  --color-neutral-300: #436447;
-  --hbtn-bg: #2c4630;
-  --hbtn-hover: #36543b;
+  --wallpaper: url("/backgrounds/golf-v2-sombre.webp");
+  --color-page: #021c0e;
+  --header-bg: #06190d;
+  --color-surface: #0d2a18;
+  --color-neutral-50: #12301c;
+  --color-neutral-100: #183822;
+  --color-neutral-200: #21452c;
+  --color-neutral-300: #2c5439;
+  --hbtn-bg: #143320;
+  --hbtn-hover: #1b3f29;
 }
-:root[data-wp-user="terrain"][data-theme="dark"] .match-head { background-color: #24392a; }
-:root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #1a2b1d; border-color: #1a2b1d; }
-:root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #29422d; }
+:root[data-wp-user="terrain"][data-theme="dark"] .match-head { background-color: #123020; }
+:root[data-wp-user="terrain"][data-theme="dark"] .bonus-card { background-color: #06190d; border-color: #06190d; }
+:root[data-wp-user="terrain"][data-theme="dark"] .pickers-dialog { background-color: #183822; }
 
 /* La cible (clé « trame ») : dessiné en vectoriel (net sur tous les écrans) : petits points rouges serrés qui descendent le long
    du bord droit depuis le coin haut et remontent le long du bord gauche depuis le coin bas, et la silhouette d'un joueur
@@ -547,7 +547,7 @@ body::before {
 :root[data-wp-user^="anim-"]:not([data-theme="dark"]),
 :root[data-wp-user^="anim-"][data-theme="dark"] { --wallpaper: none; }
 /* Aperçu d'un thème dans la boutique : le thème animé du joueur s'efface le temps de l'essai */
-:root[data-wp-preview] .anim-wp-user { display: none; }
+:root[data-wp-preview] :is(.anim-wp-user, .anim-wp-noel) { display: none; }
 /* Barre d'aperçu : au-dessus du menu du bas sur téléphone */
 .theme-preview-bar { bottom: 1rem; }
 @media (max-width: 639px) { .theme-preview-bar { bottom: calc(4.75rem + env(safe-area-inset-bottom)); } }
@@ -558,8 +558,8 @@ body::before {
 .wp-swatch > span:first-child { background-color: #ffffff; }
 .wp-swatch > span:last-child { background-color: #0a0a0a; }
 .wp-swatch-terrain > span { background-repeat: no-repeat; background-size: cover; background-position: 15% bottom; }
-.wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/golf-clair-mini.webp"); }
-.wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/golf-sombre-mini.webp"); }
+.wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/golf-v2-clair-mini.webp"); }
+.wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/golf-v2-sombre-mini.webp"); }
 .wp-swatch-ans125 > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 80%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, center bottom, center; }
 .wp-swatch-ans125 > span:first-child { background-image: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair-mini.webp"), linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%); }
 .wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%); }
