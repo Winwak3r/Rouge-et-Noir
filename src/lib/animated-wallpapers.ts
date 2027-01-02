@@ -2,7 +2,7 @@
 // « use client » ne peut pas être appelée côté serveur).
 //  - dessinés dans un canevas (src/components/AnimatedWallpaper.tsx) ;
 //  - ou vidéo en boucle, une par thème clair / sombre (src/components/VideoWallpaper.tsx).
-export const ANIM_KEYS = ["anim-neige", "anim-crachin", "anim-confettis", "anim-fumis", "anim-1901", "anim-lignes"] as const;
+export const ANIM_KEYS = ["anim-neige", "anim-crachin", "anim-confettis", "anim-fumis", "anim-1901"] as const;
 /** Aucun thème vidéo en vente pour l'instant (le lecteur reste prêt pour les prochains). */
 export const VIDEO_KEYS = [] as readonly string[];
 /** Thèmes qui n'existent qu'en thème sombre (en clair, le fond habituel du site reste affiché). */

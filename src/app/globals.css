@@ -353,17 +353,17 @@ body::before {
   --wp-size: auto;
   --wp-pos: top center;
 }
-/* Le golf (clé « terrain ») : le n° 9 dessiné au crayon (opacité 35 %) dans sa célébration « golf », face au but, dans la surface
+/* Le golf (clé « terrain ») : le n° 9 dessiné au crayon (opacité 35 %) dans sa célébration « golf », face à un but vu de face (cadre, montants arrière et filet), dans la surface
    de réparation tracée au trait sur la pelouse #2B442E (une seule image, le joueur devant les lignes). Tout le site prend la couleur du gazon. */
 :root[data-wp-user="terrain"]:not([data-theme="dark"]),
 :root[data-wp-user="terrain"][data-theme="dark"] {
   --rn-h: min(80vh, 780px);
   --wp-repeat: no-repeat;
   --wp-size: auto var(--rn-h), cover;
-  --wp-pos: right 0 bottom 0, center bottom;
+  --wp-pos: center bottom, center bottom;
 }
 @media (orientation: portrait) {
-  :root[data-wp-user="terrain"]:not([data-theme="dark"]), :root[data-wp-user="terrain"][data-theme="dark"] { --rn-h: min(46vh, 420px); --wp-pos: 22% bottom, center bottom; }
+  :root[data-wp-user="terrain"]:not([data-theme="dark"]), :root[data-wp-user="terrain"][data-theme="dark"] { --rn-h: min(40vh, 380px); --wp-pos: 18% bottom, center bottom; }
 }
 :root[data-wp-user="terrain"]:not([data-theme="dark"]) {
   --wallpaper: url("/backgrounds/golf-scene-clair.webp"), url("/backgrounds/golf-clair.svg");
@@ -469,9 +469,12 @@ body::before {
 :root[data-wp-user="ans125"][data-theme="dark"] .match-head { background-color: #2f1016; }
 :root[data-wp-user="ans125"][data-theme="dark"] .bonus-card { background-color: #1c080b; border-color: #1c080b; }
 :root[data-wp-user="ans125"][data-theme="dark"] .pickers-dialog { background-color: #36131a; }
-/* Thèmes animés « 1901 » et « Les lignes du stade » : fond de page aux teintes de la scène (le canevas peint le reste) */
-:root[data-wp-user="anim-1901"]:not([data-theme="dark"]), :root[data-wp-user="anim-lignes"]:not([data-theme="dark"]) { --color-page: #f7f4ef; }
-:root[data-wp-user="anim-1901"][data-theme="dark"], :root[data-wp-user="anim-lignes"][data-theme="dark"] { --color-page: #070707; }
+/* Thème animé « 1901 » : fond de page aux teintes de la scène (le canevas peint le reste) */
+:root[data-wp-user="anim-1901"]:not([data-theme="dark"]) { --color-page: #f7f4ef; }
+:root[data-wp-user="anim-1901"][data-theme="dark"] { --color-page: #070707; }
+/* Fumigènes : titres et sous-titres en noir (clair) ou en blanc (sombre), lisibles devant la fumée rouge */
+:root[data-wp-user="anim-fumis"]:not([data-theme="dark"]) :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #111111; }
+:root[data-wp-user="anim-fumis"][data-theme="dark"] :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #ffffff; }
 /* Maillot third : dessiné en vectoriel (net sur tous les écrans), chaque élément calé sur son coin :
    points en haut à droite, petits points serrés qui remontent le long du bord gauche, grande hermine en bas à droite.
    Rose et points noirs en clair ; nuit prune (dégradé) et points roses en sombre. */
@@ -916,6 +919,11 @@ body::before {
 .desk-nav-item:focus-visible { outline: 2px solid var(--color-rouge); outline-offset: -3px; }
 /* rubrique affichée : barre rouge du site en bas du bloc */
 .desk-nav-item.is-active { box-shadow: inset 0 -4px 0 var(--color-rouge); }
+/* Blocs translucides : on voit le flou de l'en-tête vitré (et le fond d'écran) au travers, comme le reste de la barre */
+@supports (background-color: color-mix(in srgb, white 50%, transparent)) {
+  .desk-nav-item { background-color: color-mix(in srgb, var(--hbtn-bg) 50%, transparent); }
+  .desk-nav-item:hover { background-color: color-mix(in srgb, var(--hbtn-hover) 72%, transparent); }
+}
 @media (min-width: 1024px) {
   .desk-nav-item { white-space: nowrap; padding: 0.5rem 1rem; font-size: 13px; }
 }

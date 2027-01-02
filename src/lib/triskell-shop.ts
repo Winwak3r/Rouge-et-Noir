@@ -142,16 +142,6 @@ export const SHOP: ShopItem[] = [
     wallpaper: "anim-1901",
   },
   {
-    id: "fond-anim-lignes",
-    kind: "cosmetic",
-    name: "Thème « Les lignes du stade »",
-    description: "Animé. Le Roazhon Park au centre de son enceinte dessinée au trait : les anneaux respirent doucement et un point rouge fait le tour du stade. Ivoire en thème clair, nuit noire en thème sombre.",
-    cost: 75,
-    emoji: "🏟️",
-    available: true,
-    wallpaper: "anim-lignes",
-  },
-  {
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « La cible »",

@@ -1,8 +1,6 @@
 // Thèmes animés à identité graphique :
 //  - « 1901 » : l'année de fondation du club en grands chiffres au trait ; un projecteur au fond de l'image
 //    les éclaire un par un (chaque chiffre éclairé devient plein, un filet rouge se trace dessous), puis tous ensemble.
-//  - « Les lignes du stade » : l'enceinte dessinée en anneaux concentriques qui respirent, le Roazhon Park du logo
-//    Rouge & Noir au centre, et un point rouge qui fait le tour de l'anneau rouge.
 type Ctx = { x: CanvasRenderingContext2D; w: number; h: number; dark: boolean; bottom: number; top?: number };
 type Scene = { step: (c: Ctx) => void; reset?: () => void };
 
@@ -109,73 +107,6 @@ export function an1901(): Scene {
       x.fillStyle = p.ink;
       x.font = `600 ${Math.max(11, Math.round(size / 18))}px ${titleFont()}`;
       x.fillText("DEPUIS", x0, y - size * 0.86);
-      x.globalAlpha = 1;
-      t++;
-    },
-  };
-}
-
-const stadium: Partial<Record<"clair" | "sombre", HTMLImageElement>> = {};
-const stadiumImg = (dark: boolean) => {
-  const k = dark ? "sombre" : "clair";
-  if (!stadium[k] && typeof Image !== "undefined") {
-    const im = new Image();
-    im.src = `/backgrounds/roazhon-${k}.webp`;
-    stadium[k] = im;
-  }
-  return stadium[k];
-};
-
-export function lignesStade(): Scene {
-  let t = 0;
-  return {
-    step({ x, w, h, dark, bottom }) {
-      const p = pal(dark);
-      x.fillStyle = p.bg;
-      x.fillRect(0, 0, w, h);
-      const ground = h - bottom;
-      const s = Math.min(w / 900, ground / 560) * 1.15;
-      const ox = w / 2;
-      const oy = ground * 0.56;
-      const n = Math.ceil(Math.max(w, ground) / (34 * s)) + 2;
-      for (let i = 0; i < n; i++) {
-        const rx = (250 + i * 34) * s;
-        const ry = (125 + i * 17) * s;
-        const red = i === 2;
-        x.strokeStyle = red ? p.red : p.ink;
-        x.globalAlpha = red ? 0.85 : dark ? 0.18 : 0.14;
-        x.lineWidth = red ? 1.7 : 1;
-        x.beginPath();
-        for (let a = 0; a <= 6.3; a += 0.05) {
-          const wv = Math.sin(a * 3 + t * 0.02 + i * 0.5) * 2.6 * s;
-          const px = ox + Math.cos(a) * (rx + wv);
-          const py = oy + Math.sin(a) * (ry + wv);
-          if (a) x.lineTo(px, py);
-          else x.moveTo(px, py);
-        }
-        x.closePath();
-        x.stroke();
-      }
-      x.globalAlpha = 1;
-      const im = stadiumImg(dark);
-      if (im?.complete && im.naturalWidth) {
-        const iw = 380 * s;
-        const ih = (iw * im.naturalHeight) / im.naturalWidth;
-        x.globalAlpha = 0.6;
-        x.drawImage(im, ox - iw / 2, oy - ih / 2 - 6 * s, iw, ih);
-        x.globalAlpha = 1;
-      }
-      const a = t * 0.012;
-      const px = ox + Math.cos(a) * (250 + 2 * 34) * s;
-      const py = oy + Math.sin(a) * (125 + 2 * 17) * s;
-      x.fillStyle = p.red;
-      x.beginPath();
-      x.arc(px, py, Math.max(3, 5 * s), 0, 7);
-      x.fill();
-      x.globalAlpha = 0.25;
-      x.beginPath();
-      x.arc(px, py, Math.max(7, 12 * s), 0, 7);
-      x.fill();
       x.globalAlpha = 1;
       t++;
     },
