@@ -422,6 +422,48 @@ body::before {
   --color-page: #000000;
 }
 @media (orientation: portrait) { :root[data-wp-user="trame"][data-theme="dark"] { --rn-h: min(62vh, 560px); } }
+/* 125 ans : joueur de dos bras ouverts (crayon, opacité 30 %), points bordeaux (#972733 / #69262D) dans deux coins,
+   menus et tuiles aux teintes bordeaux. Ivoire en clair, nuit bordeaux en sombre. */
+:root[data-wp-user="ans125"]:not([data-theme="dark"]), :root[data-wp-user="ans125"][data-theme="dark"] {
+  --rn-h: min(80vh, 780px);
+  --wp-repeat: no-repeat;
+  --wp-size: auto min(36vh, 330px), auto min(40vh, 360px), auto var(--rn-h), 100% 100%;
+  --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem, right 4vw bottom 0, center;
+}
+@media (orientation: portrait) {
+  :root[data-wp-user="ans125"]:not([data-theme="dark"]), :root[data-wp-user="ans125"][data-theme="dark"] { --rn-h: min(50vh, 480px); --wp-pos: right 0.5rem top calc(env(safe-area-inset-top) + 0.5rem), left 0.5rem bottom 0.5rem, center bottom, center; }
+}
+:root[data-wp-user="ans125"]:not([data-theme="dark"]) {
+  --wallpaper: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair.webp"),
+    linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%);
+  --color-page: #f7f0ee;
+  --header-bg: #fcf8f7;
+  --color-surface: #fffbfa;
+  --color-neutral-50: #f7eeec;
+  --color-neutral-100: #f0e1df;
+  --color-neutral-200: #e5cdcb;
+  --color-neutral-300: #d6b3b1;
+  --hbtn-bg: #ecd9d7;
+  --hbtn-hover: #e2c7c5;
+}
+:root[data-wp-user="ans125"]:not([data-theme="dark"]) .match-head { background-color: #f5e6e6; }
+:root[data-wp-user="ans125"]:not([data-theme="dark"]) .card { border-color: #e3c6c6; }
+:root[data-wp-user="ans125"][data-theme="dark"] {
+  --wallpaper: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre.webp"),
+    linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%);
+  --color-page: #170609;
+  --header-bg: #1c080b;
+  --color-surface: #250c10;
+  --color-neutral-50: #2c0f14;
+  --color-neutral-100: #36131a;
+  --color-neutral-200: #481a22;
+  --color-neutral-300: #5c222c;
+  --hbtn-bg: #3d161d;
+  --hbtn-hover: #4c1c25;
+}
+:root[data-wp-user="ans125"][data-theme="dark"] .match-head { background-color: #2f1016; }
+:root[data-wp-user="ans125"][data-theme="dark"] .bonus-card { background-color: #1c080b; border-color: #1c080b; }
+:root[data-wp-user="ans125"][data-theme="dark"] .pickers-dialog { background-color: #36131a; }
 /* Maillot third : dessiné en vectoriel (net sur tous les écrans), chaque élément calé sur son coin :
    points en haut à droite, petits points serrés qui remontent le long du bord gauche, grande hermine en bas à droite.
    Rose et points noirs en clair ; nuit prune (dégradé) et points roses en sombre. */
@@ -482,6 +524,9 @@ body::before {
 .wp-swatch-terrain > span { background-repeat: no-repeat; background-size: auto 115%; background-position: 40% 45%; }
 .wp-swatch-terrain > span:first-child { background-image: url("/backgrounds/terrain-clair.svg"); }
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
+.wp-swatch-ans125 > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 80%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, center bottom, center; }
+.wp-swatch-ans125 > span:first-child { background-image: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair-mini.webp"), linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%); }
+.wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%); }
 .wp-swatch-trame > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 72%; background-position: right 3px top 3px, left 3px bottom 3px, right 10% bottom 0; }
 .wp-swatch-trame > span:first-child { background-color: #ffffff; background-image: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"), url("/backgrounds/trame-v3-dessin-clair-mini.webp"), linear-gradient(170deg, #ffffff 0%, #f7f7f8 55%, #fdebec 100%);
   background-size: auto 50%, auto 58%, auto 86%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, right 6% bottom 0, center; }

@@ -141,6 +141,16 @@ export const SHOP: ShopItem[] = [
     available: true,
     wallpaper: "trame",
   },
+  {
+    id: "fond-125-ans",
+    kind: "cosmetic",
+    name: "Thème « 125 ans »",
+    description: "Pour les 125 ans du club : un joueur de dos, bras ouverts face au public, dessiné au crayon, avec des points bordeaux dans deux coins. Ivoire et bordeaux en thème clair, nuit bordeaux en thème sombre.",
+    cost: 50,
+    emoji: "🎂",
+    available: true,
+    wallpaper: "ans125",
+  },
 ];
 
 // Ordre d'affichage de la boutique
