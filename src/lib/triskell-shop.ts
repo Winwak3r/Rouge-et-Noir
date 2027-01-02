@@ -85,7 +85,7 @@ export const SHOP: ShopItem[] = [
     id: "fond-terrain",
     kind: "cosmetic",
     name: "Thème « Le golf »",
-    description: "La célébration du golf dessinée au crayon, face au but, dans la surface de réparation tracée sur la pelouse. Menus et tuiles assortis : gris-vert en thème clair, vert nuit en thème sombre.",
+    description: "La célébration du golf dessinée au crayon, sur la pelouse. Vert tendre en thème clair, pelouse de nuit en thème sombre, menus et tuiles assortis.",
     cost: 50,
     emoji: "⛳",
     available: true,
