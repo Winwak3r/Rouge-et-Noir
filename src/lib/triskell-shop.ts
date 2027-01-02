@@ -145,7 +145,7 @@ export const SHOP: ShopItem[] = [
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « Rouge & Noir »",
-    description: "Quelques points rouges dans deux coins, le reste épuré : le plus sobre des thèmes, aux couleurs du club. Blanc en thème clair, noir en thème sombre.",
+    description: "Des petits points rouges dans deux coins et la silhouette d’un joueur qui salue le public, le reste épuré, aux couleurs du club. Blanc en thème clair, noir en thème sombre.",
     cost: 50,
     emoji: "🔴",
     available: true,
