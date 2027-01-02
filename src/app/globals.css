@@ -464,6 +464,9 @@ body::before {
 :root[data-wp-user="ans125"][data-theme="dark"] .match-head { background-color: #2f1016; }
 :root[data-wp-user="ans125"][data-theme="dark"] .bonus-card { background-color: #1c080b; border-color: #1c080b; }
 :root[data-wp-user="ans125"][data-theme="dark"] .pickers-dialog { background-color: #36131a; }
+/* Thèmes animés « 1901 » et « Les lignes du stade » : fond de page aux teintes de la scène (le canevas peint le reste) */
+:root[data-wp-user="anim-1901"]:not([data-theme="dark"]), :root[data-wp-user="anim-lignes"]:not([data-theme="dark"]) { --color-page: #f7f4ef; }
+:root[data-wp-user="anim-1901"][data-theme="dark"], :root[data-wp-user="anim-lignes"][data-theme="dark"] { --color-page: #070707; }
 /* Maillot third : dessiné en vectoriel (net sur tous les écrans), chaque élément calé sur son coin :
    points en haut à droite, petits points serrés qui remontent le long du bord gauche, grande hermine en bas à droite.
    Rose et points noirs en clair ; nuit prune (dégradé) et points roses en sombre. */

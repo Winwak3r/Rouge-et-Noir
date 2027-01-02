@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { AnimKey } from "@/lib/animated-wallpapers";
 import { drawHat, skyStars } from "./noel";
+import { an1901, lignesStade } from "./identite";
 
 // Fonds d'écran animés (boutique des Triskells) : un canevas fixe derrière tout le contenu, sans clic possible.
 // Léger : nombre de particules selon la taille de l'écran, pause quand l'onglet est caché, image fixe si le joueur
@@ -590,6 +591,8 @@ const SCENES: Record<AnimKey, () => Scene> = {
   "anim-crachin": crachin,
   "anim-confettis": confettis,
   "anim-fumis": fumis,
+  "anim-1901": an1901,
+  "anim-lignes": lignesStade,
 };
 
 /** Scène d'un thème animé ; « Soir de match » reçoit l'écusson du club pour la bannière centrale. */
