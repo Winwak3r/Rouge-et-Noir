@@ -145,7 +145,7 @@ export const SHOP: ShopItem[] = [
     id: "fond-125-ans",
     kind: "cosmetic",
     name: "Thème « 125 ans »",
-    description: "Pour les 125 ans du club : un joueur de dos, bras ouverts face au public, dessiné au crayon, avec des points bordeaux dans deux coins. Ivoire et bordeaux en thème clair, nuit bordeaux en thème sombre.",
+    description: "Pour les 125 ans du club : un joueur de dos, bras ouverts face au public, dessiné au crayon, avec des points bordeaux dans deux coins. Ivoire et bordeaux en thème clair, rouge profond en thème sombre.",
     cost: 50,
     emoji: "🎂",
     available: true,

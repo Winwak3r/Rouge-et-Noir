@@ -422,8 +422,15 @@ body::before {
   --color-page: #000000;
 }
 @media (orientation: portrait) { :root[data-wp-user="trame"][data-theme="dark"] { --rn-h: min(62vh, 560px); } }
+/* 125 ans : titres et sous-titres en capitales romaines à empattements évasés, proches du lettrage des maillots du
+   125e anniversaire (police libre « Cinzel », SIL OFL ; grasse pour les titres). Les chiffres des scores gardent la police du club. */
+@font-face { font-family: "Cinzel"; src: url("/fonts/cinzel-latin-700-normal.woff2") format("woff2"); font-weight: 400 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Cinzel"; src: url("/fonts/cinzel-latin-900-normal.woff2") format("woff2"); font-weight: 800 900; font-style: normal; font-display: swap; }
+:root[data-wp-user="ans125"] { --font-display: "Cinzel", var(--font-barlow), var(--font-inter), system-ui, sans-serif; }
+:root[data-wp-user="ans125"] :is(.font-display, .page-title):is(.font-bold, .page-title, .font-extrabold, .font-black) { font-weight: 900; }
+:root[data-wp-user="ans125"] :is(.font-display, .page-title) { letter-spacing: 0.02em; }
 /* 125 ans : joueur de dos bras ouverts (crayon, opacité 30 %), points bordeaux (#972733 / #69262D) dans deux coins,
-   menus et tuiles aux teintes bordeaux. Ivoire en clair, nuit bordeaux en sombre. */
+   menus et tuiles aux teintes bordeaux. Ivoire en clair ; en sombre, fond rouge #900319 avec menus et tuiles bordeaux très foncé. */
 :root[data-wp-user="ans125"]:not([data-theme="dark"]), :root[data-wp-user="ans125"][data-theme="dark"] {
   --rn-h: min(80vh, 780px);
   --wp-repeat: no-repeat;
@@ -450,8 +457,8 @@ body::before {
 :root[data-wp-user="ans125"]:not([data-theme="dark"]) .card { border-color: #e3c6c6; }
 :root[data-wp-user="ans125"][data-theme="dark"] {
   --wallpaper: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre.webp"),
-    linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%);
-  --color-page: #170609;
+    linear-gradient(#900319, #900319);
+  --color-page: #900319;
   --header-bg: #1c080b;
   --color-surface: #250c10;
   --color-neutral-50: #2c0f14;
@@ -526,7 +533,7 @@ body::before {
 .wp-swatch-terrain > span:last-child { background-image: url("/backgrounds/terrain-sombre.svg"); }
 .wp-swatch-ans125 > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 80%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, center bottom, center; }
 .wp-swatch-ans125 > span:first-child { background-image: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair-mini.webp"), linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%); }
-.wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%); }
+.wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(#900319, #900319); }
 .wp-swatch-trame > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 72%; background-position: right 3px top 3px, left 3px bottom 3px, right 10% bottom 0; }
 .wp-swatch-trame > span:first-child { background-color: #ffffff; background-image: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"), url("/backgrounds/trame-v3-dessin-clair-mini.webp"), linear-gradient(170deg, #ffffff 0%, #f7f7f8 55%, #fdebec 100%);
   background-size: auto 50%, auto 58%, auto 86%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, right 6% bottom 0, center; }
