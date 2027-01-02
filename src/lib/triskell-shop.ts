@@ -84,10 +84,10 @@ export const SHOP: ShopItem[] = [
   {
     id: "fond-terrain",
     kind: "cosmetic",
-    name: "Thème « Le Terrain »",
-    description: "La pelouse vue des tribunes : bandes de tonte, ligne médiane et rond central. Tout le site prend la couleur du gazon.",
+    name: "Thème « Le golf »",
+    description: "La célébration du golf dessinée au crayon, face au but, dans la surface de réparation tracée sur la pelouse. Tout le site prend la couleur du gazon : vert tendre en thème clair, vert profond en thème sombre.",
     cost: 50,
-    emoji: "🏟️",
+    emoji: "⛳",
     available: true,
     wallpaper: "terrain",
   },
