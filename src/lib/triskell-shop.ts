@@ -132,6 +132,16 @@ export const SHOP: ShopItem[] = [
     wallpaper: "anim-hermine",
   },
   {
+    id: "fond-bleu",
+    kind: "cosmetic",
+    name: "Thème « Bleu historique »",
+    description: "Le drapeau breton aux couleurs du bleu historique : canton d’hermines, bandes horizontales et frise d’hermines blanches en bas de l’écran. Bleus clairs en thème clair, bleus nuit en thème sombre, menus et tuiles assortis.",
+    cost: 50,
+    emoji: "💙",
+    available: true,
+    wallpaper: "bleu",
+  },
+  {
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « La cible »",

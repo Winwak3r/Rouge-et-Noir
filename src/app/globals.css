@@ -502,6 +502,45 @@ body::before {
 /* Fumigènes : titres et sous-titres en noir (clair) ou en blanc (sombre), lisibles devant la fumée rouge */
 :root[data-wp-user="anim-fumis"]:not([data-theme="dark"]) :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #111111; }
 :root[data-wp-user="anim-fumis"][data-theme="dark"] :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #ffffff; }
+/* Bleu historique : le Gwenn ha du en bleus (canton d'hermines en haut à gauche, bandes horizontales, frise de carrés
+   marine à hermine blanche en bas). Dessiné en vectoriel, calé sur une hauteur de bande --bh (4 bandes = canton). */
+:root[data-wp-user="bleu"]:not([data-theme="dark"]), :root[data-wp-user="bleu"][data-theme="dark"] {
+  --bh: clamp(48px, 9.5vh, 104px);
+  --wp-repeat: no-repeat, repeat-x, repeat;
+  --wp-size: calc(var(--bh) * 6.4) calc(var(--bh) * 4), calc(var(--bh) * 2.2) var(--bh), auto;
+  --wp-pos: left top, left bottom, left top;
+}
+:root[data-wp-user="bleu"]:not([data-theme="dark"]) {
+  --wallpaper: url("/backgrounds/bleu-canton-clair.svg"), url("/backgrounds/bleu-bande-clair.svg"),
+    repeating-linear-gradient(to bottom, #d6e6f5 0 var(--bh), #c4d9ee var(--bh) calc(var(--bh) * 2));
+  --color-page: #d6e6f5;
+  --header-bg: #f4f8fc;
+  --color-surface: #ffffff;
+  --color-neutral-50: #edf3fa;
+  --color-neutral-100: #e0eaf5;
+  --color-neutral-200: #cadbee;
+  --color-neutral-300: #adc8e4;
+  --hbtn-bg: #dde8f4;
+  --hbtn-hover: #cddcee;
+}
+:root[data-wp-user="bleu"]:not([data-theme="dark"]) .match-head { background-color: #e8f0f9; }
+:root[data-wp-user="bleu"]:not([data-theme="dark"]) .card { border-color: #c2d6ec; }
+:root[data-wp-user="bleu"][data-theme="dark"] {
+  --wallpaper: url("/backgrounds/bleu-canton-sombre.svg"), url("/backgrounds/bleu-bande-sombre.svg"),
+    repeating-linear-gradient(to bottom, #1d4f7e 0 var(--bh), #17436d var(--bh) calc(var(--bh) * 2));
+  --color-page: #17436d;
+  --header-bg: #0a2036;
+  --color-surface: #0f2a45;
+  --color-neutral-50: #13314f;
+  --color-neutral-100: #183a5c;
+  --color-neutral-200: #20476f;
+  --color-neutral-300: #2b5785;
+  --hbtn-bg: #163656;
+  --hbtn-hover: #1d4268;
+}
+:root[data-wp-user="bleu"][data-theme="dark"] .match-head { background-color: #132f4c; }
+:root[data-wp-user="bleu"][data-theme="dark"] .bonus-card { background-color: #0a2036; border-color: #0a2036; }
+:root[data-wp-user="bleu"][data-theme="dark"] .pickers-dialog { background-color: #183a5c; }
 /* Maillot third : dessiné en vectoriel (net sur tous les écrans), chaque élément calé sur son coin :
    points en haut à droite, petits points serrés qui remontent le long du bord gauche, grande hermine en bas à droite.
    Rose et points noirs en clair ; nuit prune (dégradé) et points roses en sombre. */
@@ -565,6 +604,9 @@ body::before {
 .wp-swatch-ans125 > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 80%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, center bottom, center; }
 .wp-swatch-ans125 > span:first-child { background-image: url("/backgrounds/ans125-points-hd-clair.svg"), url("/backgrounds/ans125-points-bg-clair.svg"), url("/backgrounds/ans125-joueur-clair-mini.webp"), linear-gradient(170deg, #fbf7f5 0%, #f6eeec 55%, #efdcdd 100%); }
 .wp-swatch-ans125 > span:last-child { background-image: url("/backgrounds/ans125-points-hd-sombre.svg"), url("/backgrounds/ans125-points-bg-sombre.svg"), url("/backgrounds/ans125-joueur-sombre-mini.webp"), linear-gradient(170deg, #140507 0%, #1d080b 55%, #3a1016 100%); }
+.wp-swatch-bleu > span { --bh: 14%; background-repeat: no-repeat, repeat-x, repeat; background-size: 52% 40%, 22% 10%, auto; background-position: left top, left bottom, left top; }
+.wp-swatch-bleu > span:first-child { background-image: url("/backgrounds/bleu-canton-clair.svg"), url("/backgrounds/bleu-bande-clair.svg"), repeating-linear-gradient(to bottom, #d6e6f5 0 10%, #c4d9ee 10% 20%); }
+.wp-swatch-bleu > span:last-child { background-image: url("/backgrounds/bleu-canton-sombre.svg"), url("/backgrounds/bleu-bande-sombre.svg"), repeating-linear-gradient(to bottom, #1d4f7e 0 10%, #17436d 10% 20%); }
 .wp-swatch-trame > span { background-repeat: no-repeat; background-size: auto 50%, auto 58%, auto 72%; background-position: right 3px top 3px, left 3px bottom 3px, right 10% bottom 0; }
 .wp-swatch-trame > span:first-child { background-color: #ffffff; background-image: url("/backgrounds/trame-v3-points-hd-clair.svg"), url("/backgrounds/trame-v3-points-bg-clair.svg"), url("/backgrounds/trame-v3-dessin-clair-mini.webp"), linear-gradient(170deg, #ffffff 0%, #f7f7f8 55%, #fdebec 100%);
   background-size: auto 50%, auto 58%, auto 86%, 100% 100%; background-position: right 3px top 3px, left 3px bottom 3px, right 6% bottom 0, center; }
