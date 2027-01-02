@@ -135,7 +135,7 @@ export const SHOP: ShopItem[] = [
     id: "fond-trame",
     kind: "cosmetic",
     name: "Thème « La cible »",
-    description: "Un joueur qui salue le public et des petits points rouges dans deux coins, aux couleurs du club. Le joueur dessiné au crayon, sur fond blanc en thème clair et sur fond noir en thème sombre.",
+    description: "La célébration de la fléchette après un but : le joueur vise la cible, dessiné au crayon, avec des petits points rouges dans deux coins. Sur fond blanc en thème clair et sur fond noir en thème sombre.",
     cost: 50,
     emoji: "🔴",
     available: true,
