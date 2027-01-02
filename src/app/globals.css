@@ -469,9 +469,34 @@ body::before {
 :root[data-wp-user="ans125"][data-theme="dark"] .match-head { background-color: #2f1016; }
 :root[data-wp-user="ans125"][data-theme="dark"] .bonus-card { background-color: #1c080b; border-color: #1c080b; }
 :root[data-wp-user="ans125"][data-theme="dark"] .pickers-dialog { background-color: #36131a; }
-/* Thème animé « 1901 » : fond de page aux teintes de la scène (le canevas peint le reste) */
-:root[data-wp-user="anim-1901"]:not([data-theme="dark"]) { --color-page: #f7f4ef; }
-:root[data-wp-user="anim-1901"][data-theme="dark"] { --color-page: #070707; }
+/* Thème animé « Hermine plain » : fond de page aux teintes de la scène, menus et tuiles ivoire (clair) ou noir chaud (sombre) */
+:root[data-wp-user="anim-hermine"]:not([data-theme="dark"]) {
+  --color-page: #faf8f5;
+  --header-bg: #fdfcfa;
+  --color-surface: #ffffff;
+  --color-neutral-50: #f4f1ec;
+  --color-neutral-100: #ece7e0;
+  --color-neutral-200: #dfd8ce;
+  --color-neutral-300: #cbc2b5;
+  --hbtn-bg: #ece7df;
+  --hbtn-hover: #e1d9ce;
+}
+:root[data-wp-user="anim-hermine"]:not([data-theme="dark"]) .match-head { background-color: #f3efe9; }
+:root[data-wp-user="anim-hermine"]:not([data-theme="dark"]) .card { border-color: #e2dbd0; }
+:root[data-wp-user="anim-hermine"][data-theme="dark"] {
+  --color-page: #0a0a0a;
+  --header-bg: #100f0e;
+  --color-surface: #161514;
+  --color-neutral-50: #1d1b19;
+  --color-neutral-100: #262320;
+  --color-neutral-200: #332f2b;
+  --color-neutral-300: #433e38;
+  --hbtn-bg: #24211e;
+  --hbtn-hover: #2f2b27;
+}
+:root[data-wp-user="anim-hermine"][data-theme="dark"] .match-head { background-color: #1f1c1a; }
+:root[data-wp-user="anim-hermine"][data-theme="dark"] .bonus-card { background-color: #100f0e; border-color: #100f0e; }
+:root[data-wp-user="anim-hermine"][data-theme="dark"] .pickers-dialog { background-color: #262320; }
 /* Fumigènes : titres et sous-titres en noir (clair) ou en blanc (sombre), lisibles devant la fumée rouge */
 :root[data-wp-user="anim-fumis"]:not([data-theme="dark"]) :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #111111; }
 :root[data-wp-user="anim-fumis"][data-theme="dark"] :is(.page-title, .font-display.text-rouge, :is(h1, h2, h3).text-rouge) { color: #ffffff; }
