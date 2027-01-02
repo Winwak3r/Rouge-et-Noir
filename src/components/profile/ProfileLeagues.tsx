@@ -35,18 +35,18 @@ function LeaderGap({ r }: { r: ProfileLeagueRow }) {
   if (first) {
     if (r.secondPoints === null) return <Gap value="Seul" tone="text-green-700" label="dans la ligue" />;
     const lead = r.points - r.secondPoints;
-    if (lead <= 0) return <Gap value="=" tone="text-neutral-700" label="à égalité avec le 2e" />;
+    if (lead <= 0) return <Gap value="=" tone="text-neutral-800" label="à égalité avec le 2e" />;
     return <Gap value={pts(lead)} tone="text-green-700" label="d’avance sur le 2e" />;
   }
   return <Gap value={pts(r.leaderPoints - r.points)} tone="text-red-700" label="de retard sur le 1er" />;
 }
 
-/** Écart avec le joueur qui regarde (vu de son côté : rouge si le joueur du profil le devance) */
+/** Écart avec le joueur qui regarde : vert si le joueur du profil a de l’avance, rouge s’il a du retard, gris foncé à égalité */
 function ViewerGap({ r }: { r: ProfileLeagueRow }) {
   if (r.viewerPoints === null) return null;
   const d = r.points - r.viewerPoints;
-  if (d === 0) return <Gap value="=" tone="text-neutral-700" label="à égalité avec toi" />;
-  return d > 0 ? <Gap value={pts(d)} tone="text-red-700" label="d’avance sur toi" /> : <Gap value={pts(-d)} tone="text-green-700" label="de retard sur toi" />;
+  if (d === 0) return <Gap value="=" tone="text-neutral-800" label="à égalité avec toi" />;
+  return d > 0 ? <Gap value={pts(d)} tone="text-green-700" label="d’avance sur toi" /> : <Gap value={pts(-d)} tone="text-red-700" label="de retard sur toi" />;
 }
 
 /**
